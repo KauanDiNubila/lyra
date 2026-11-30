@@ -1,33 +1,31 @@
-import { useState, type FormEvent } from 'react'
-import { Plus, Trash2, X } from 'lucide-react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Plus, X } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
 import { parseNumber } from '../numbers.ts'
-import type { Food } from '../foods/foodApi.ts'
-import { FoodPicker } from '../foods/FoodPicker.tsx'
-import { unitLabels } from '../foods/formatNutrients.ts'
 import { useAsyncResource } from '../useAsyncResource.ts'
 import { useSubmit } from '../useSubmit.ts'
+import { MealEditor } from './MealEditor.tsx'
 import { createPlan, fetchPlan, replacePlan } from './planApi.ts'
-import {
-  emptyForm,
-  emptyMeal,
-  formFromPlan,
-  newKey,
-  toRequest,
-  type ISOTimeString,
-  type ItemDraft,
-  type MealDraft,
-  type PlanFormState,
-} from './planDraft.ts'
+import { emptyForm, emptyMeal, formFromPlan, toRequest, type MealDraft, type PlanFormState, type PlanTarget } from './planDraft.ts'
 
 type Props = {
-  planId: string | null
+  target: PlanTarget
+  isOpen: boolean
   onClose: () => void
   onSaved: () => void
 }
@@ -39,31 +37,62 @@ const TARGET_FIELDS: { key: 'kcal' | 'protein' | 'carbohydrate' | 'fat'; label: 
   { key: 'fat', label: 'Gordura (g)' },
 ]
 
-export function PlanEditor({ planId, onClose, onSaved }: Props) {
-  const isNew = planId === 'new'
+export function PlanEditor({ target, isOpen, onClose, onSaved }: Props) {
+  const [isDirty, setIsDirty] = useState(false)
+  const [isConfirmingDiscard, setIsConfirmingDiscard] = useState(false)
+
+  function requestClose() {
+    if (isDirty) setIsConfirmingDiscard(true)
+    else onClose()
+  }
+
+  function discard() {
+    setIsConfirmingDiscard(false)
+    onClose()
+  }
 
   return (
-    <Sheet open={planId !== null} onOpenChange={(isOpen) => !isOpen && onClose()}>
+    <Sheet open={isOpen} onOpenChange={(open) => !open && requestClose()}>
       <SheetContent side="bottom" showCloseButton={false} className="gap-0 overflow-y-auto data-[side=bottom]:h-dvh border-0 bg-background p-0">
         <SheetHeader className="glass sticky top-0 z-10 flex-row items-start justify-between gap-3 border-x-0 border-t-0">
           <div className="flex flex-col gap-0.5">
-            <SheetTitle className="text-lg">{isNew ? 'Novo plano' : 'Editar plano'}</SheetTitle>
+            <SheetTitle className="text-lg">{target.kind === 'new' ? 'Novo plano' : 'Editar plano'}</SheetTitle>
             <SheetDescription>As metas do dia e o que comer em cada refeição.</SheetDescription>
           </div>
-          <SheetClose asChild>
-            <Button variant="ghost" size="icon-lg" aria-label="Fechar">
-              <X aria-hidden />
-            </Button>
-          </SheetClose>
+          <Button variant="ghost" size="icon-lg" aria-label="Fechar" onClick={requestClose}>
+            <X aria-hidden />
+          </Button>
         </SheetHeader>
-        {isNew && <PlanForm initial={emptyForm()} planId={null} onSaved={onSaved} />}
-        {planId !== null && !isNew && <ExistingPlan planId={planId} onSaved={onSaved} />}
+        {target.kind === 'new' ? (
+          <PlanForm initial={emptyForm()} planId={null} onDirtyChange={setIsDirty} onSaved={onSaved} />
+        ) : (
+          <ExistingPlan key={target.planId} planId={target.planId} onDirtyChange={setIsDirty} onSaved={onSaved} />
+        )}
+        <AlertDialog open={isConfirmingDiscard} onOpenChange={setIsConfirmingDiscard}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Descartar as alterações?</AlertDialogTitle>
+              <AlertDialogDescription>O que você mudou neste plano ainda não foi salvo e vai se perder.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Continuar editando</AlertDialogCancel>
+              <AlertDialogAction variant="destructive" onClick={discard}>
+                Descartar
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </SheetContent>
     </Sheet>
   )
 }
 
-function ExistingPlan({ planId, onSaved }: { planId: string; onSaved: () => void }) {
+type FormHandlers = {
+  onDirtyChange: (isDirty: boolean) => void
+  onSaved: () => void
+}
+
+function ExistingPlan({ planId, onDirtyChange, onSaved }: FormHandlers & { planId: string }) {
   const { resource: plan, reload } = useAsyncResource(`plan:${planId}`, (signal) => fetchPlan(planId, signal))
 
   if (plan.status === 'error') {
@@ -77,22 +106,23 @@ function ExistingPlan({ planId, onSaved }: { planId: string; onSaved: () => void
     )
   }
   if (plan.status !== 'success') return <Spinner className="mx-auto my-10 size-6 text-muted-foreground" aria-label="Carregando o plano" />
-  return <PlanForm initial={formFromPlan(plan.data)} planId={planId} onSaved={onSaved} />
+  return <PlanForm initial={formFromPlan(plan.data)} planId={planId} onDirtyChange={onDirtyChange} onSaved={onSaved} />
 }
 
-type PlanFormProps = {
-  initial: PlanFormState
-  planId: string | null
-  onSaved: () => void
-}
-
-function PlanForm({ initial, planId, onSaved }: PlanFormProps) {
+function PlanForm({ initial, planId, onDirtyChange, onSaved }: FormHandlers & { initial: PlanFormState; planId: string | null }) {
+  const [start] = useState(initial)
   const [form, setForm] = useState(initial)
   const { run, isRunning, error } = useSubmit()
   const request = toRequest(form)
+  const isDirty = JSON.stringify(form) !== JSON.stringify(start)
 
-  function updateMeal(key: number, change: Partial<MealDraft>) {
-    setForm((current) => ({ ...current, meals: current.meals.map((meal) => (meal.key === key ? { ...meal, ...change } : meal)) }))
+  useEffect(() => {
+    onDirtyChange(isDirty)
+    return () => onDirtyChange(false)
+  }, [isDirty, onDirtyChange])
+
+  function updateMeal(key: number, update: (meal: MealDraft) => MealDraft) {
+    setForm((current) => ({ ...current, meals: current.meals.map((meal) => (meal.key === key ? update(meal) : meal)) }))
   }
 
   function removeMeal(key: number) {
@@ -112,7 +142,14 @@ function PlanForm({ initial, planId, onSaved }: PlanFormProps) {
       {error && <ErrorAlert title="Não foi possível salvar o plano">{error}</ErrorAlert>}
       <Field>
         <FieldLabel htmlFor="plan-name">Nome do plano</FieldLabel>
-        <Input id="plan-name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
+        <Input
+          id="plan-name"
+          value={form.name}
+          onChange={(event) => {
+            const name = event.target.value
+            setForm((current) => ({ ...current, name }))
+          }}
+        />
       </Field>
       <section className="flex flex-col gap-3">
         <h3 className="font-semibold">Metas do dia</h3>
@@ -127,7 +164,10 @@ function PlanForm({ initial, planId, onSaved }: PlanFormProps) {
                 min={0}
                 step="any"
                 value={form[key] ?? ''}
-                onChange={(event) => setForm({ ...form, [key]: parseNumber(event.target.value) })}
+                onChange={(event) => {
+                  const value = parseNumber(event.target.value)
+                  setForm((current) => ({ ...current, [key]: value }))
+                }}
               />
             </Field>
           ))}
@@ -141,11 +181,11 @@ function PlanForm({ initial, planId, onSaved }: PlanFormProps) {
             meal={meal}
             position={index + 1}
             canRemove={form.meals.length > 1}
-            onChange={(change) => updateMeal(meal.key, change)}
+            onChange={(update) => updateMeal(meal.key, update)}
             onRemove={() => removeMeal(meal.key)}
           />
         ))}
-        <Button type="button" variant="outline" onClick={() => setForm({ ...form, meals: [...form.meals, emptyMeal()] })}>
+        <Button type="button" variant="outline" onClick={() => setForm((current) => ({ ...current, meals: [...current.meals, emptyMeal()] }))}>
           <Plus aria-hidden />
           Adicionar refeição
         </Button>
@@ -156,112 +196,10 @@ function PlanForm({ initial, planId, onSaved }: PlanFormProps) {
       </Button>
       {!request && (
         <p className="text-center text-sm text-muted-foreground">
-          Para salvar: dê um nome, preencha as quatro metas, e cada refeição precisa de um nome e de pelo menos um alimento com quantidade.
+          Para salvar: dê um nome, preencha as quatro metas, e cada refeição precisa de um nome diferente das outras e de pelo menos um
+          alimento com quantidade.
         </p>
       )}
     </form>
-  )
-}
-
-type MealEditorProps = {
-  meal: MealDraft
-  position: number
-  canRemove: boolean
-  onChange: (change: Partial<MealDraft>) => void
-  onRemove: () => void
-}
-
-function MealEditor({ meal, position, canRemove, onChange, onRemove }: MealEditorProps) {
-  const [isPicking, setIsPicking] = useState(false)
-
-  function addFood(food: Food) {
-    const item: ItemDraft = {
-      key: newKey(),
-      foodId: food.id,
-      foodName: food.name,
-      unit: food.referenceAmount.unit,
-      amount: food.referenceAmount.amount,
-    }
-    onChange({ items: [...meal.items, item] })
-    setIsPicking(false)
-  }
-
-  function updateItem(key: number, amount: number | null) {
-    onChange({ items: meal.items.map((item) => (item.key === key ? { ...item, amount } : item)) })
-  }
-
-  return (
-    <Card className="gap-3 px-4">
-      <div className="grid grid-cols-[1fr_auto] items-end gap-3">
-        <Field>
-          <FieldLabel htmlFor={`meal-name-${meal.key}`}>Refeição {position}</FieldLabel>
-          <Input
-            id={`meal-name-${meal.key}`}
-            placeholder="Ex.: Café da manhã"
-            value={meal.name}
-            onChange={(event) => onChange({ name: event.target.value })}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor={`meal-time-${meal.key}`}>Horário</FieldLabel>
-          <Input
-            id={`meal-time-${meal.key}`}
-            type="time"
-            value={meal.time?.slice(0, 5) ?? ''}
-            onChange={(event) => onChange({ time: (event.target.value || null) as ISOTimeString | null })}
-          />
-        </Field>
-      </div>
-      {meal.items.length > 0 && (
-        <ul className="flex flex-col divide-y rounded-lg border">
-          {meal.items.map((item) => (
-            <li key={item.key} className="flex items-center gap-2 py-1.5 pr-1 pl-3">
-              <span className="min-w-0 flex-1 truncate text-sm">{item.foodName}</span>
-              <Input
-                aria-label={`Quantidade de ${item.foodName} (${unitLabels[item.unit]})`}
-                type="number"
-                inputMode="decimal"
-                min={0}
-                step="any"
-                className="w-20"
-                value={item.amount ?? ''}
-                onChange={(event) => updateItem(item.key, parseNumber(event.target.value))}
-              />
-              <span className="w-10 text-xs text-muted-foreground">{unitLabels[item.unit]}</span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-lg"
-                aria-label={`Remover ${item.foodName}`}
-                onClick={() => onChange({ items: meal.items.filter((other) => other.key !== item.key) })}
-              >
-                <X aria-hidden />
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {isPicking ? (
-        <FoodPicker
-          onSelect={addFood}
-          whenEmpty={<p className="text-sm text-muted-foreground">Nenhum alimento encontrado.</p>}
-          backLabel="Cancelar"
-          onBack={() => setIsPicking(false)}
-        />
-      ) : (
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={() => setIsPicking(true)}>
-            <Plus aria-hidden />
-            Adicionar alimento
-          </Button>
-          {canRemove && (
-            <Button type="button" variant="ghost" className="ml-auto text-destructive" onClick={onRemove}>
-              <Trash2 aria-hidden />
-              Remover refeição
-            </Button>
-          )}
-        </div>
-      )}
-    </Card>
   )
 }

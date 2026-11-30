@@ -20,11 +20,13 @@ import { Spinner } from '@/components/ui/spinner'
 import { useAsyncResource } from '../useAsyncResource.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { activatePlan, deletePlan, fetchPlans, type PlanSummary } from './planApi.ts'
+import type { PlanTarget } from './planDraft.ts'
 import { PlanEditor } from './PlanEditor.tsx'
 
 export function PlansPage() {
   const { resource: plans, reload } = useAsyncResource('plans', fetchPlans)
-  const [editing, setEditing] = useState<string | null>(null)
+  const [editing, setEditing] = useState<PlanTarget>({ kind: 'new' })
+  const [isEditorOpen, setIsEditorOpen] = useState(false)
   const action = useSubmit()
 
   function run(change: () => Promise<unknown>) {
@@ -34,8 +36,13 @@ export function PlansPage() {
     })
   }
 
+  function edit(target: PlanTarget) {
+    setEditing(target)
+    setIsEditorOpen(true)
+  }
+
   function showSaved() {
-    setEditing(null)
+    setIsEditorOpen(false)
     reload()
   }
 
@@ -46,7 +53,7 @@ export function PlansPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Plano</h1>
           <p className="text-sm text-muted-foreground">O plano ativo preenche o seu diário todo dia.</p>
         </div>
-        <Button onClick={() => setEditing('new')}>
+        <Button onClick={() => edit({ kind: 'new' })}>
           <Plus aria-hidden />
           Novo plano
         </Button>
@@ -68,7 +75,7 @@ export function PlansPage() {
             <EmptyDescription>Cadastre o plano da sua nutricionista: as metas do dia e o que comer em cada refeição.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button onClick={() => setEditing('new')}>Criar meu plano</Button>
+            <Button onClick={() => edit({ kind: 'new' })}>Criar meu plano</Button>
           </EmptyContent>
         </Empty>
       )}
@@ -80,12 +87,12 @@ export function PlansPage() {
               key={plan.id}
               plan={plan}
               isBusy={action.isRunning}
-              onEdit={() => setEditing(plan.id)}
+              onEdit={() => edit({ kind: 'existing', planId: plan.id })}
               onActivate={() => run(() => activatePlan(plan.id))}
               onDelete={() => run(() => deletePlan(plan.id))}
             />
           ))}
-      <PlanEditor planId={editing} onClose={() => setEditing(null)} onSaved={showSaved} />
+      <PlanEditor target={editing} isOpen={isEditorOpen} onClose={() => setIsEditorOpen(false)} onSaved={showSaved} />
     </div>
   )
 }

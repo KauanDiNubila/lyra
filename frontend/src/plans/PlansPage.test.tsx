@@ -125,4 +125,36 @@ describe('the plan editor', () => {
     await waitFor(() => expect(calls('/api/plans/plan-1', 'PUT')).toHaveLength(1))
     expect(body('/api/plans/plan-1', 'PUT').meals.map((meal: { name: string }) => meal.name)).toEqual(['Almoço'])
   })
+
+  it('closes at once when nothing changed', async () => {
+    serve([])
+    render(<PlansPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Criar meu plano' }))
+    await screen.findByRole('form', { name: 'Plano' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+
+    await waitFor(() => expect(screen.queryByRole('form', { name: 'Plano' })).not.toBeInTheDocument())
+    expect(screen.queryByText('Descartar as alterações?')).not.toBeInTheDocument()
+  })
+
+  it('asks before discarding changes, on the close button and on Escape', async () => {
+    serve([])
+    render(<PlansPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Criar meu plano' }))
+    const form = await screen.findByRole('form', { name: 'Plano' })
+    type(form, 'Nome do plano', 'Rascunho')
+
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    const dialog = await screen.findByRole('alertdialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Continuar editando' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(within(form).getByLabelText('Nome do plano')).toHaveValue('Rascunho')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Descartar' }))
+
+    await waitFor(() => expect(screen.queryByRole('form', { name: 'Plano' })).not.toBeInTheDocument())
+    expect(calls('/api/plans', 'POST')).toHaveLength(0)
+  })
 })

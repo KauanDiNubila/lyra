@@ -17,6 +17,8 @@ export type MealDraft = {
   items: ItemDraft[]
 }
 
+export type PlanTarget = { kind: 'new' } | { kind: 'existing'; planId: string }
+
 export type PlanFormState = {
   name: string
   kcal: number | null
