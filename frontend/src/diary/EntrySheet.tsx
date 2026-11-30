@@ -21,20 +21,22 @@ import { formatReference, quantityLabel } from '../foods/formatNutrients.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { changeEntry, removeEntry, type DiaryEntry } from './diaryApi.ts'
 import { planNote } from './diaryFormat.ts'
-import { buildChange, canRemove, canSkip, toAmount } from './entryChange.ts'
+import { parseNumber } from '../numbers.ts'
+import { buildChange, canRemove, canSkip } from './entryChange.ts'
 import { suggestMeals } from './meals.ts'
 
 type Props = {
   entry: DiaryEntry | null
+  isOpen: boolean
   mealNames: string[]
   onClose: () => void
   onChanged: () => void
 }
 
-export function EntrySheet({ entry, mealNames, onClose, onChanged }: Props) {
+export function EntrySheet({ entry, isOpen, mealNames, onClose, onChanged }: Props) {
   return (
-    <Sheet open={entry !== null} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <SheetContent side="bottom" className="glass bg-(--glass-sheet) mx-auto max-w-lg rounded-t-3xl border-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent side="bottom" className="glass mx-auto bg-(--glass-surface) [--glass-tint:var(--glass-sheet)] max-w-lg rounded-t-3xl border-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
         {entry && <EntryForm key={entry.id} entry={entry} mealNames={mealNames} onChanged={onChanged} />}
       </SheetContent>
     </Sheet>
@@ -45,7 +47,7 @@ function EntryForm({ entry, mealNames, onChanged }: { entry: DiaryEntry; mealNam
   const [amountText, setAmountText] = useState(String(entry.quantity.amount))
   const [mealName, setMealName] = useState(entry.mealName)
   const { run, isRunning, error } = useSubmit()
-  const change = buildChange(entry, toAmount(amountText), mealName)
+  const change = buildChange(entry, parseNumber(amountText), mealName)
 
   function save(event: FormEvent) {
     event.preventDefault()

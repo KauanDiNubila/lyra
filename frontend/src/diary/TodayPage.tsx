@@ -14,12 +14,18 @@ import { useDiaryDay, type LoadedDay } from './useDiaryDay.ts'
 export function TodayPage() {
   const [date, setDate] = useState<string>(() => todayIso())
   const [selected, setSelected] = useState<DiaryEntry | null>(null)
+  const [isEditing, setIsEditing] = useState(false)
   const { day, reload, fill } = useDiaryDay(date)
   const isToday = date === todayIso()
   const mealNames = day.status === 'success' ? day.data.day.meals.map((meal) => meal.name) : []
 
+  function edit(entry: DiaryEntry) {
+    setSelected(entry)
+    setIsEditing(true)
+  }
+
   function showChanged() {
-    setSelected(null)
+    setIsEditing(false)
     reload()
   }
 
@@ -50,8 +56,14 @@ export function TodayPage() {
           </Button>
         </div>
       )}
-      {day.status === 'success' && <DayContent loaded={day.data} onFill={fill} onSelect={setSelected} />}
-      <EntrySheet entry={selected} mealNames={mealNames} onClose={() => setSelected(null)} onChanged={showChanged} />
+      {day.status === 'success' && <DayContent loaded={day.data} onFill={fill} onSelect={edit} />}
+      <EntrySheet
+        entry={selected}
+        isOpen={isEditing}
+        mealNames={mealNames}
+        onClose={() => setIsEditing(false)}
+        onChanged={showChanged}
+      />
     </div>
   )
 }
