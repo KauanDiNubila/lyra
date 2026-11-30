@@ -80,6 +80,17 @@ class PlanPersistenceAdapter implements PlanRepository {
                 .map(PlanPersistenceAdapter::toDomain);
     }
 
+    @Override
+    @Transactional
+    public boolean delete(UserId user, UUID id) {
+        int deleted = entityManager
+                .createQuery("delete from DietPlanJpaEntity p where p.id = :id and p.userId = :user")
+                .setParameter("id", id)
+                .setParameter("user", user.value())
+                .executeUpdate();
+        return deleted > 0;
+    }
+
     private static DietPlanJpaEntity toEntity(UserId owner, DietPlan plan) {
         DietPlanJpaEntity entity = new DietPlanJpaEntity();
         entity.setId(plan.getId());

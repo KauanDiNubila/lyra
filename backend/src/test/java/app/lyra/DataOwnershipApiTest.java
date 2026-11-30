@@ -109,6 +109,7 @@ class DataOwnershipApiTest {
                         .content(planJson("Roubado", "00000000-0000-0000-0000-000000000000")))
                 .andExpect(status().isNotFound());
         perform(bruno, post("/api/plans/" + anaPlan + "/activation")).andExpect(status().isNotFound());
+        perform(bruno, delete("/api/plans/" + anaPlan)).andExpect(status().isNotFound());
 
         perform(ana, get("/api/plans/" + anaPlan))
                 .andExpect(status().isOk())

@@ -9,6 +9,7 @@ import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.Quantity;
 import app.lyra.plan.application.port.in.ActivatePlanUseCase;
+import app.lyra.plan.application.port.in.DeletePlanUseCase;
 import app.lyra.plan.application.port.in.CreatePlanUseCase;
 import app.lyra.plan.application.port.in.GetPlanUseCase;
 import app.lyra.plan.application.port.in.ListPlansUseCase;
@@ -40,6 +41,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -145,6 +147,16 @@ class PlanControllerTest extends SignedInControllerTest {
                 return PLAN.activated();
             };
         }
+
+        @Bean
+        DeletePlanUseCase deletePlan() {
+            return (userId, id) -> {
+                CALLERS.add(userId);
+                if (!id.equals(PLAN_ID)) {
+                    throw new PlanNotFoundException(id);
+                }
+            };
+        }
     }
 
     @Test
@@ -154,8 +166,9 @@ class PlanControllerTest extends SignedInControllerTest {
         mvc.perform(post("/api/plans").contentType(MediaType.APPLICATION_JSON).content(VALID_PLAN));
         mvc.perform(put("/api/plans/" + PLAN_ID).contentType(MediaType.APPLICATION_JSON).content(VALID_PLAN));
         mvc.perform(post("/api/plans/" + PLAN_ID + "/activation"));
+        mvc.perform(delete("/api/plans/" + PLAN_ID));
 
-        assertThat(CALLERS).hasSize(5).containsOnly(SIGNED_IN);
+        assertThat(CALLERS).hasSize(6).containsOnly(SIGNED_IN);
     }
 
 
@@ -280,6 +293,20 @@ class PlanControllerTest extends SignedInControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(PLAN_ID.toString()))
                 .andExpect(jsonPath("$.active").value(true));
+    }
+
+    @Test
+    void deleteAnswersNoContent() throws Exception {
+        mvc.perform(delete("/api/plans/" + PLAN_ID))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void deleteOfAnUnknownPlanIsANotFoundProblem() throws Exception {
+        mvc.perform(delete("/api/plans/00000000-0000-0000-0000-0000000000ff"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Plan not found: 00000000-0000-0000-0000-0000000000ff"));
     }
 
     @Test

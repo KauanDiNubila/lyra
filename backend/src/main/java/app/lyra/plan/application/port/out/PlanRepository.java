@@ -18,4 +18,6 @@ public interface PlanRepository {
     List<DietPlan> findAll(UserId user);
 
     Optional<DietPlan> findActive(UserId user);
+
+    boolean delete(UserId user, UUID id);
 }
