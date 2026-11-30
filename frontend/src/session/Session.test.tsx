@@ -22,6 +22,10 @@ function serve({ me, logout }: Server = {}) {
   })
 }
 
+function openAccount() {
+  fireEvent.click(screen.getByRole('button', { name: 'Conta' }))
+}
+
 beforeEach(() => {
   fetchMock.mockReset()
   vi.stubGlobal('fetch', fetchMock)
@@ -50,7 +54,7 @@ describe('opening the app', () => {
 
     expect(await screen.findByText('Ana Souza')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Peso' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Conta' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Entrar com Google' })).not.toBeInTheDocument()
   })
 
@@ -113,6 +117,7 @@ describe('signing out', () => {
     render(<App />)
     await screen.findByText('Ana Souza')
 
+    openAccount()
     fireEvent.click(screen.getByRole('button', { name: 'Sair' }))
 
     expect(await screen.findByRole('link', { name: 'Entrar com Google' })).toBeInTheDocument()
@@ -128,6 +133,7 @@ describe('signing out', () => {
     serve({ logout: () => new Promise((resolve) => { answer = resolve }) })
     render(<App />)
     await screen.findByText('Ana Souza')
+    openAccount()
     const button = screen.getByRole('button', { name: 'Sair' })
 
     fireEvent.click(button)
@@ -144,16 +150,18 @@ describe('signing out', () => {
     render(<App />)
     await screen.findByText('Ana Souza')
 
+    openAccount()
     fireEvent.click(screen.getByRole('button', { name: 'Sair' }))
 
     expect(await screen.findByText('Não foi possível sair')).toBeInTheDocument()
     expect(screen.getByText('Invalid CSRF token')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Peso' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Entrar com Google' })).not.toBeInTheDocument()
   })
 })
 
 describe('a session that ends while the user is in the app', () => {
   it('sends the user back to the sign in page when any call answers 401', async () => {
+    window.history.replaceState(null, '', '/#peso')
     let signedIn = true
     fetchMock.mockImplementation(async (url) => {
       const path = String(url)
@@ -173,11 +181,13 @@ describe('a session that ends while the user is in the app', () => {
   })
 
   it('does not keep the screens of the last user after the session ended', async () => {
+    window.history.replaceState(null, '', '/#peso')
     serve()
     render(<App />)
     await screen.findByText('Ana Souza')
     expect(await screen.findByRole('heading', { name: 'Peso' })).toBeInTheDocument()
 
+    openAccount()
     fireEvent.click(screen.getByRole('button', { name: 'Sair' }))
 
     await screen.findByRole('link', { name: 'Entrar com Google' })
