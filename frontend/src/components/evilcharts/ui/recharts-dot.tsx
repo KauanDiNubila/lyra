@@ -109,8 +109,8 @@ DefaultDot.displayName = "DefaultDot";
 
 const PrimaryBorderDot = React.memo(
   ({ cx, cy, dotId, fillOpacity, gradientUrl, className, maskId }: DotVariantProps) => {
-    const r = 6;
-    const strokeWidth = 5;
+    const r = 5;
+    const strokeWidth = 4;
     return (
       <g className={cn(className, "text-background")} mask={maskId ? `url(#${maskId})` : undefined}>
         <defs>
