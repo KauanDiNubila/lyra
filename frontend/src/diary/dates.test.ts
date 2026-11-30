@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { shiftDay, todayIso } from './dates.ts'
+import { shiftDay, todayIso, weekOf } from './dates.ts'
 
 describe('todayIso', () => {
   it('uses the local date, not the UTC date', () => {
@@ -20,5 +20,35 @@ describe('shiftDay', () => {
     ['2028-02-28', 1, '2028-02-29'],
   ])('moves %s by %i day to %s', (date, days, expected) => {
     expect(shiftDay(date, days)).toBe(expected)
+  })
+})
+
+describe('weekOf', () => {
+  it('lists the seven days from Monday to Sunday', () => {
+    expect(weekOf('2026-11-26')).toEqual([
+      '2026-11-23',
+      '2026-11-24',
+      '2026-11-25',
+      '2026-11-26',
+      '2026-11-27',
+      '2026-11-28',
+      '2026-11-29',
+    ])
+  })
+
+  it('starts on the Monday before a Sunday', () => {
+    expect(weekOf('2026-11-29')[0]).toBe('2026-11-23')
+  })
+
+  it('crosses the end of the month', () => {
+    expect(weekOf('2026-12-01')).toEqual([
+      '2026-11-30',
+      '2026-12-01',
+      '2026-12-02',
+      '2026-12-03',
+      '2026-12-04',
+      '2026-12-05',
+      '2026-12-06',
+    ])
   })
 })

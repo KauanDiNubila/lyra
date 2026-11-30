@@ -16,3 +16,26 @@ export function shiftDay(isoDate: string, days: number): ISODateString {
   const [year, month, day] = isoDate.split('-').map(Number)
   return toIsoDate(new Date(year, month - 1, day + days))
 }
+
+export function weekOf(isoDate: string): ISODateString[] {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  const daysSinceMonday = (new Date(year, month - 1, day).getDay() + 6) % 7
+  const monday = shiftDay(isoDate, -daysSinceMonday)
+  return [0, 1, 2, 3, 4, 5, 6].map((offset) => shiftDay(monday, offset))
+}
+
+const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' })
+const fullDate = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+
+function toDate(isoDate: string): Date {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
+export function formatWeekday(isoDate: string): string {
+  return weekday.format(toDate(isoDate)).replace('.', '')
+}
+
+export function formatFullDate(isoDate: string): string {
+  return fullDate.format(toDate(isoDate))
+}
