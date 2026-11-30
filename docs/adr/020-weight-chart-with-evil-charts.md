@@ -39,6 +39,8 @@ Opção 1, com o line chart do Evil Charts no estilo de **linha com brilho**.
 - O código vem do registry pelo CLI do shadcn (`npx shadcn@latest add @evilcharts/recharts-line-chart`) e fica no projeto, como os componentes do shadcn. Os comentários do código copiado são removidos, pela regra do projeto de não ter comentários.
 - As cores vão no `config` como variáveis dos tokens (`var(--accent)`, `var(--muted-foreground)`), nunca em hex. O Evil Charts gera variáveis CSS com escopo `.dark`, o mesmo seletor do nosso tema.
 - O gráfico é carregado **só quando a aba Peso abre** (`React.lazy`), para o Recharts não entrar no carregamento inicial.
+- A média usa o **mesmo lime nos dois temas**, por decisão do autor, para o gráfico ter a mesma cara no claro e no escuro. No tema claro, o lime sobre o branco fica em cerca de 1,2:1, abaixo dos 3:1 que a WCAG pede para elementos gráficos (1.4.11). Foram testadas e descartadas duas alternativas: um verde-lima escurecido (3,7:1, mas com outra cor) e o lime com um contorno escuro por baixo (passa no contraste, mas ficou pesado). O peso do dia continua na cor do texto secundário, legível nos dois temas. **Limite:** vale até a revisão de acessibilidade do app; nela, a linha do claro volta a ser avaliada.
+- O peso do dia mostra uma bolinha em cada registro só quando cabem: até 31 pontos, o que cobre o período de 30 dias. Em 90 dias e em "Tudo" fica só a linha fina, para os pontos não virarem um borrão.
 - A média móvel é calculada no frontend, por dia do calendário: a média dos pesos registrados nos 7 dias que terminam naquele dia. Não muda o backend nem o contrato.
 
 ## Consequências
@@ -47,6 +49,7 @@ Opção 1, com o line chart do Evil Charts no estilo de **linha com brilho**.
 - Bom: a animação de revelar já cai para "nenhuma" com o "reduzir movimento".
 - Bom: backend e contrato intactos.
 - Ruim: o Recharts é a opção mais pesada entre as pesquisadas. O carregamento sob demanda limita o custo à aba Peso.
+- Ruim: no tema claro, a linha da média fica abaixo do contraste recomendado, com risco de sumir sob sol forte ou em telas de pouco brilho (decisão registrada acima, com limite).
 - Ruim: o código copiado do registry é nosso a partir de agora. Uma atualização do Evil Charts não chega sozinha, e reaplicar o CLI traria os comentários de volta.
 - Neutro: o chunk do gráfico entra no precache do service worker, como os outros chunks do app.
 
