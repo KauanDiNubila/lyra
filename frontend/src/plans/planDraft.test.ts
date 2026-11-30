@@ -33,6 +33,7 @@ describe('turning the form into a request', () => {
     ['a missing target', (form: PlanFormState) => { form.fat = null }],
     ['no meals', (form: PlanFormState) => { form.meals = [] }],
     ['a blank meal name', (form: PlanFormState) => { form.meals[1].name = ' ' }],
+    ['two meals with the same name', (form: PlanFormState) => { form.meals[1].name = ' almoço ' }],
     ['a meal without items', (form: PlanFormState) => { form.meals[1].items = [] }],
     ['a missing quantity', (form: PlanFormState) => { form.meals[0].items[0].amount = null }],
     ['a quantity of zero', (form: PlanFormState) => { form.meals[0].items[0].amount = 0 }],
