@@ -14,6 +14,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       workbox: {
         navigateFallbackDenylist: [/^\/api/, /^\/oauth2/, /^\/login/],
+        globIgnores: ['**/node_modules/**/*', '**/zxing_reader-*', '**/ponyfill-*'],
       },
       manifest: {
         name: 'Lyra',
