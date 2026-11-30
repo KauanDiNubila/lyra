@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildChange, canRemove, canSkip } from './entryChange.ts'
-import { adjustedRice, lunchRice, skippedBeans } from './testSupport.ts'
+import { buildChange, buildNewEntry, buildQuickEntry, canRemove, canSkip } from './entryChange.ts'
+import { adjustedRice, lunchRice, milkshake, rice, skippedBeans } from './testSupport.ts'
 
 describe('the actions of an entry', () => {
   it('skips only entries from the plan that are not skipped yet', () => {
@@ -37,5 +37,43 @@ describe('buildChange', () => {
   it('accepts zero only for an entry from the plan', () => {
     expect(buildChange(lunchRice, 0, 'Almoço')).toBeNull()
     expect(buildChange(adjustedRice, 0, 'Almoço')).toEqual({ quantity: { amount: 0, unit: 'GRAM' } })
+  })
+})
+
+describe('swapping the food of an entry', () => {
+  it('sends the new food with the quantity in its unit', () => {
+    expect(buildChange(adjustedRice, 1, 'Almoço', milkshake)).toEqual({ foodId: 'milkshake', quantity: { amount: 1, unit: 'PORTION' } })
+  })
+})
+
+describe('buildNewEntry', () => {
+  it('logs the food in its unit and trims the meal', () => {
+    expect(buildNewEntry(rice, 120, ' Lanche ')).toEqual({ foodId: 'rice', mealName: 'Lanche', quantity: { amount: 120, unit: 'GRAM' } })
+  })
+
+  it('needs a positive quantity and a meal', () => {
+    expect(buildNewEntry(rice, 0, 'Lanche')).toBeNull()
+    expect(buildNewEntry(rice, null, 'Lanche')).toBeNull()
+    expect(buildNewEntry(rice, 100, '')).toBeNull()
+  })
+})
+
+describe('buildQuickEntry', () => {
+  const fields = { name: ' Pringles ', portions: '1', kcal: '150', protein: '1.5', carbohydrate: '14', fat: '9.5' }
+
+  it('reads the numbers of one portion', () => {
+    expect(buildQuickEntry(fields, 'Lanche')).toEqual({
+      name: 'Pringles',
+      mealName: 'Lanche',
+      portions: 1,
+      macros: { kcal: 150, protein: 1.5, carbohydrate: 14, fat: 9.5 },
+    })
+  })
+
+  it('needs a name, every number and at least some portion', () => {
+    expect(buildQuickEntry({ ...fields, name: 'P' }, 'Lanche')).toBeNull()
+    expect(buildQuickEntry({ ...fields, fat: '' }, 'Lanche')).toBeNull()
+    expect(buildQuickEntry({ ...fields, portions: '0' }, 'Lanche')).toBeNull()
+    expect(buildQuickEntry({ ...fields, kcal: '-1' }, 'Lanche')).toBeNull()
   })
 })

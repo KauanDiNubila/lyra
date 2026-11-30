@@ -14,16 +14,17 @@ import {
 import { Button } from '@/components/ui/button'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
+import type { Food } from '../foods/foodApi.ts'
+import { FoodPicker } from '../foods/FoodPicker.tsx'
 import { formatReference, quantityLabel } from '../foods/formatNutrients.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { changeEntry, removeEntry, type DiaryEntry } from './diaryApi.ts'
 import { planNote } from './diaryFormat.ts'
 import { parseNumber } from '../numbers.ts'
 import { buildChange, canRemove, canSkip } from './entryChange.ts'
-import { suggestMeals } from './meals.ts'
+import { MealSelect } from './MealSelect.tsx'
 
 type Props = {
   entry: DiaryEntry | null
@@ -46,8 +47,22 @@ export function EntrySheet({ entry, isOpen, mealNames, onClose, onChanged }: Pro
 function EntryForm({ entry, mealNames, onChanged }: { entry: DiaryEntry; mealNames: string[]; onChanged: () => void }) {
   const [amountText, setAmountText] = useState(String(entry.quantity.amount))
   const [mealName, setMealName] = useState(entry.mealName)
+  const [swapFor, setSwapFor] = useState<Food | null>(null)
+  const [isPicking, setIsPicking] = useState(false)
   const { run, isRunning, error } = useSubmit()
-  const change = buildChange(entry, parseNumber(amountText), mealName)
+  const change = buildChange(entry, parseNumber(amountText), mealName, swapFor)
+  const unit = swapFor?.referenceAmount.unit ?? entry.quantity.unit
+
+  function pick(food: Food) {
+    setSwapFor(food)
+    setAmountText(String(food.referenceAmount.amount))
+    setIsPicking(false)
+  }
+
+  function undoSwap() {
+    setSwapFor(null)
+    setAmountText(String(entry.quantity.amount))
+  }
 
   function save(event: FormEvent) {
     event.preventDefault()
@@ -71,17 +86,40 @@ function EntryForm({ entry, mealNames, onChanged }: { entry: DiaryEntry; mealNam
     })
   }
 
+  if (isPicking) {
+    return (
+      <div className="flex flex-col gap-4">
+        <SheetHeader className="pb-0">
+          <SheetTitle className="text-lg">Trocar {entry.foodName}</SheetTitle>
+          <SheetDescription>Escolha o alimento que você comeu no lugar.</SheetDescription>
+        </SheetHeader>
+        <div className="flex flex-col gap-3 px-4">
+          <FoodPicker
+            onSelect={pick}
+            whenEmpty={
+              <p className="text-sm text-muted-foreground">
+                Nenhum alimento encontrado. Para um alimento novo, use Adicionar no card da refeição e depois exclua esta entrada.
+              </p>
+            }
+            backLabel="Voltar"
+            onBack={() => setIsPicking(false)}
+          />
+        </div>
+      </div>
+    )
+  }
+
   return (
     <form onSubmit={save} aria-label="Editar entrada" className="flex flex-col gap-4">
       <SheetHeader className="pb-0">
-        <SheetTitle className="text-lg">{entry.foodName}</SheetTitle>
-        <SheetDescription>{planNote(entry) ?? 'Extra, fora do plano'}</SheetDescription>
+        <SheetTitle className="text-lg">{swapFor ? swapFor.name : entry.foodName}</SheetTitle>
+        <SheetDescription>{swapFor ? `No lugar de ${entry.foodName}` : (planNote(entry) ?? 'Extra, fora do plano')}</SheetDescription>
       </SheetHeader>
       <div className="flex flex-col gap-4 px-4">
         {error && <ErrorAlert title="Não foi possível salvar">{error}</ErrorAlert>}
         <FieldGroup className="grid grid-cols-2 gap-3">
           <Field>
-            <FieldLabel htmlFor="entry-amount">{quantityLabel(entry.quantity.unit)}</FieldLabel>
+            <FieldLabel htmlFor="entry-amount">{quantityLabel(unit)}</FieldLabel>
             <Input
               id="entry-amount"
               type="number"
@@ -92,28 +130,23 @@ function EntryForm({ entry, mealNames, onChanged }: { entry: DiaryEntry; mealNam
               onChange={(event) => setAmountText(event.target.value)}
             />
           </Field>
-          <Field>
-            <FieldLabel htmlFor="entry-meal">Refeição</FieldLabel>
-            <Select value={mealName} onValueChange={setMealName}>
-              <SelectTrigger id="entry-meal" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {suggestMeals(mealNames).map((name) => (
-                  <SelectItem key={name} value={name}>
-                    {name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
+          <MealSelect id="entry-meal" value={mealName} mealNames={mealNames} onChange={setMealName} />
         </FieldGroup>
         <Button type="submit" size="lg" disabled={!change || isRunning}>
           {isRunning && <Spinner aria-hidden />}
           Salvar
         </Button>
+        {swapFor ? (
+          <Button type="button" variant="ghost" onClick={undoSwap}>
+            Desfazer a troca
+          </Button>
+        ) : (
+          <Button type="button" variant="outline" onClick={() => setIsPicking(true)}>
+            Trocar alimento
+          </Button>
+        )}
         <div className="flex gap-2">
-          {canSkip(entry) && (
+          {canSkip(entry) && !swapFor && (
             <Button type="button" variant="outline" className="flex-1" disabled={isRunning} onClick={skip}>
               Pular
             </Button>

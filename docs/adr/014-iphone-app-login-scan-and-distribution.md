@@ -1,7 +1,7 @@
 # ADR-014: App para iPhone: login por token, escaneamento e distribuição
 
 - **Data**: 2026-11-25
-- **Status**: Proposta
+- **Status**: Proposta. A leitura pela câmera na web foi alterada pela [ADR-019](019-camera-barcode-scan-on-the-web.md).
 - **Decisores**: Kauan Di Nubila
 - **Tags**: ios, app, autenticação, distribuição, arquitetura
 

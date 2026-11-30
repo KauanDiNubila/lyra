@@ -1,13 +1,16 @@
 import { useState } from 'react'
+import { Plus } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Spinner } from '@/components/ui/spinner'
+import { AddSheet } from './AddSheet.tsx'
 import { DateStrip } from './DateStrip.tsx'
 import { DaySummary } from './DaySummary.tsx'
 import { formatFullDate, todayIso } from './dates.ts'
 import type { DiaryEntry } from './diaryApi.ts'
 import { MealCard } from './MealCard.tsx'
+import { mealForHour } from './meals.ts'
 import { EntrySheet } from './EntrySheet.tsx'
 import { useDiaryDay, type LoadedDay } from './useDiaryDay.ts'
 
@@ -15,6 +18,8 @@ export function TodayPage() {
   const [date, setDate] = useState<string>(() => todayIso())
   const [selected, setSelected] = useState<DiaryEntry | null>(null)
   const [isEditing, setIsEditing] = useState(false)
+  const [addingTo, setAddingTo] = useState('')
+  const [isAdding, setIsAdding] = useState(false)
   const { day, reload, fill } = useDiaryDay(date)
   const isToday = date === todayIso()
   const mealNames = day.status === 'success' ? day.data.day.meals.map((meal) => meal.name) : []
@@ -29,8 +34,22 @@ export function TodayPage() {
     reload()
   }
 
+  function add(mealName: string) {
+    setAddingTo(mealName)
+    setIsAdding(true)
+  }
+
+  function showAdded() {
+    setIsAdding(false)
+    reload()
+  }
+
+  function addNow() {
+    add(mealForHour(new Date().getHours()))
+  }
+
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5 pb-16 md:pb-20">
       <div className="flex items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{isToday ? 'Hoje' : 'Diário'}</h1>
@@ -56,13 +75,31 @@ export function TodayPage() {
           </Button>
         </div>
       )}
-      {day.status === 'success' && <DayContent loaded={day.data} onFill={fill} onSelect={edit} />}
+      {day.status === 'success' && (
+        <DayContent loaded={day.data} onFill={fill} onSelect={edit} onAdd={add} onAddNow={addNow} />
+      )}
+      <Button
+        size="icon-lg"
+        className="fixed right-4 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+4.75rem)] z-10 size-14 rounded-full bg-accent text-accent-foreground shadow-lg hover:bg-accent/90 md:right-8 md:bottom-8"
+        onClick={addNow}
+      >
+        <Plus className="size-6" aria-hidden />
+        <span className="sr-only">Adicionar alimento</span>
+      </Button>
       <EntrySheet
         entry={selected}
         isOpen={isEditing}
         mealNames={mealNames}
         onClose={() => setIsEditing(false)}
         onChanged={showChanged}
+      />
+      <AddSheet
+        date={date}
+        mealName={addingTo}
+        isOpen={isAdding}
+        mealNames={mealNames}
+        onClose={() => setIsAdding(false)}
+        onAdded={showAdded}
       />
     </div>
   )
@@ -72,9 +109,11 @@ type DayContentProps = {
   loaded: LoadedDay
   onFill: () => void
   onSelect: (entry: DiaryEntry) => void
+  onAdd: (mealName: string) => void
+  onAddNow: () => void
 }
 
-function DayContent({ loaded, onFill, onSelect }: DayContentProps) {
+function DayContent({ loaded, onFill, onSelect, onAdd, onAddNow }: DayContentProps) {
   const { day, hasNoPlan, fillFailure } = loaded
 
   if (day.meals.length === 0) {
@@ -91,13 +130,18 @@ function DayContent({ loaded, onFill, onSelect }: DayContentProps) {
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            {hasNoPlan ? (
-              <Button asChild>
-                <a href="#plano">Ir para o plano</a>
+            <div className="flex flex-wrap justify-center gap-2">
+              {hasNoPlan ? (
+                <Button asChild>
+                  <a href="#plano">Ir para o plano</a>
+                </Button>
+              ) : (
+                <Button onClick={onFill}>Preencher com o plano</Button>
+              )}
+              <Button variant="outline" onClick={onAddNow}>
+                Adicionar alimento
               </Button>
-            ) : (
-              <Button onClick={onFill}>Preencher com o plano</Button>
-            )}
+            </div>
           </EmptyContent>
         </Empty>
       </div>
@@ -108,7 +152,7 @@ function DayContent({ loaded, onFill, onSelect }: DayContentProps) {
     <>
       <DaySummary day={day} />
       {day.meals.map((meal) => (
-        <MealCard key={meal.name} meal={meal} onSelect={onSelect} />
+        <MealCard key={meal.name} meal={meal} onSelect={onSelect} onAdd={() => onAdd(meal.name)} />
       ))}
     </>
   )

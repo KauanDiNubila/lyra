@@ -1,7 +1,20 @@
-import type { EntryChange } from '../diary/diaryApi.ts'
+import type { EntryChange, NewEntry, NewQuickEntry } from '../diary/diaryApi.ts'
 import type { User } from '../session/sessionApi.ts'
 import type { Weight } from '../weight/weightApi.ts'
-import { changeStored, dayOf, fillFromPlan, MOCK_FOODS, MOCK_PLAN, removeStored, seedEntries, type DiaryState } from './mockDiary.ts'
+import {
+  addStored,
+  changeStored,
+  dayOf,
+  fillFromPlan,
+  lookupMockBarcode,
+  MOCK_FOODS,
+  MOCK_PLAN,
+  quickAddStored,
+  removeStored,
+  searchMockFoods,
+  seedEntries,
+  type DiaryState,
+} from './mockDiary.ts'
 
 const USER: User = { id: 'mock-user', email: 'demo@lyra.app', name: 'Demo Lyra' }
 
@@ -52,6 +65,23 @@ export function createMockFetch(state: MockState): typeof fetch {
       return new Response(null, { status: 204 })
     }
 
+    if (path.startsWith('/api/foods?query=')) {
+      return json(searchMockFoods(state, decodeURIComponent(path.slice('/api/foods?query='.length))))
+    }
+    const barcode = path.match(/^\/api\/foods\/barcode\/(\d+)$/)?.[1]
+    if (barcode === '9999999999999') return problem(503, 'Service unavailable', 'Open Food Facts is unavailable')
+    if (barcode) {
+      const found = lookupMockBarcode(state, barcode)
+      return found ? json(found) : problem(404, 'Not found', 'Product not found')
+    }
+    const newEntryDate = path.match(/^\/api\/diary\/(\d{4}-\d{2}-\d{2})\/(entries|quick-entries)$/)
+    if (newEntryDate && method === 'POST') {
+      const body = JSON.parse(String(init?.body))
+      return newEntryDate[2] === 'entries'
+        ? json(addStored(state, newEntryDate[1], body as NewEntry), 201)
+        : json(quickAddStored(state, newEntryDate[1], body as NewQuickEntry), 201)
+    }
+
     const diaryDate = path.match(/^\/api\/diary\/(\d{4}-\d{2}-\d{2})(\/plan)?$/)
     if (diaryDate && !diaryDate[2] && method === 'GET') return json(dayOf(state, diaryDate[1]))
     if (diaryDate && diaryDate[2] && method === 'POST') {
@@ -77,7 +107,7 @@ export function createMockFetch(state: MockState): typeof fetch {
 export function installMockApi(): void {
   window.fetch = createMockFetch({
     signedIn: true,
-    foods: MOCK_FOODS,
+    foods: [...MOCK_FOODS],
     plan: MOCK_PLAN,
     entries: seedEntries(),
     weights: [
