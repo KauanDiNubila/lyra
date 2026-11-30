@@ -1,7 +1,7 @@
 import { EvilLineChart } from '@/components/evilcharts/charts/recharts-line-chart'
 import type { ChartConfig } from '@/components/evilcharts/ui/recharts-chart'
-import type { TrendPoint } from './weightTrend.ts'
-import { formatShortDate } from './weightRules.ts'
+import { AVERAGE_DAYS, type TrendPoint } from './weightTrend.ts'
+import { formatShortDate, roundToTenth } from './weightRules.ts'
 
 const config = {
   kilograms: {
@@ -9,22 +9,18 @@ const config = {
     colors: { light: ['var(--muted-foreground)'], dark: ['var(--muted-foreground)'] },
   },
   average: {
-    label: 'Média de 7 dias (kg)',
+    label: `Média de ${AVERAGE_DAYS} dias (kg)`,
     colors: { light: ['var(--accent)'], dark: ['var(--accent)'] },
   },
 } satisfies ChartConfig
 
 const MAX_POINTS_WITH_DOTS = 31
 
-function oneDecimal(value: number): number {
-  return Math.round(value * 10) / 10
-}
-
 export default function WeightChart({ points }: { points: TrendPoint[] }) {
   const rows = points.map((point) => ({
     day: formatShortDate(point.date),
-    kilograms: oneDecimal(point.kilograms),
-    average: oneDecimal(point.average),
+    kilograms: roundToTenth(point.kilograms),
+    average: roundToTenth(point.average),
   }))
 
   return (

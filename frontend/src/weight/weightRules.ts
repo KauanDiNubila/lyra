@@ -40,3 +40,7 @@ export function formatShortDate(isoDate: string): string {
   const [year, month, day] = isoDate.split('-').map(Number)
   return shortDate.format(new Date(year, month - 1, day)).replace(' de ', ' ').replace('.', '')
 }
+
+export function roundToTenth(value: number): number {
+  return Math.round(value * 10) / 10
+}

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TrendPoint } from './weightTrend.ts'
-import { formatShortDate } from './weightRules.ts'
+import { formatShortDate, roundToTenth } from './weightRules.ts'
 import { WeightTrend } from './WeightTrend.tsx'
 
 vi.mock('./WeightChart.tsx', () => ({
@@ -42,12 +42,25 @@ describe('the weight trend', () => {
   it('asks for a second weight before drawing the trend', () => {
     render(<WeightTrend weights={weights.slice(0, 1)} />)
 
-    expect(screen.getByText('Registre pelo menos dois pesos neste período para ver a tendência.')).toBeInTheDocument()
+    expect(screen.getByText('Registre pelo menos dois pesos para ver a tendência.')).toBeInTheDocument()
+  })
+
+  it('points to a longer period when the recent days have no trend', () => {
+    render(<WeightTrend weights={[weights[0], { date: '2026-09-01', kilograms: 87 }]} />)
+
+    expect(screen.getByText('Menos de dois pesos nos últimos 30 dias. Escolha um período maior para ver a tendência.')).toBeInTheDocument()
   })
 })
 
 describe('formatShortDate', () => {
   it('shows the day and the short month', () => {
     expect(formatShortDate('2026-11-03')).toBe('3 nov')
+  })
+})
+
+describe('roundToTenth', () => {
+  it('rounds to one decimal only for display', () => {
+    expect(roundToTenth(82.4666)).toBe(82.5)
+    expect(roundToTenth(82.44)).toBe(82.4)
   })
 })

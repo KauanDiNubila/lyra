@@ -4,7 +4,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { todayIso } from '../diary/dates.ts'
 import type { Weight } from './weightApi.ts'
-import { formatKilograms } from './weightRules.ts'
+import { formatKilograms, roundToTenth } from './weightRules.ts'
 import { AVERAGE_DAYS, isPeriodKey, PERIODS, trendOf, withinPeriod, type PeriodKey } from './weightTrend.ts'
 
 const WeightChart = lazy(() => import('./WeightChart.tsx'))
@@ -20,7 +20,7 @@ export function WeightTrend({ weights }: { weights: Weight[] }) {
       <div className="flex flex-col gap-3">
         <div>
           <h2 className="text-sm text-muted-foreground">Média de {AVERAGE_DAYS} dias</h2>
-          <p className="text-3xl font-semibold tracking-tight whitespace-nowrap">{latest ? formatKilograms(Math.round(latest.average * 10) / 10) : '—'}</p>
+          <p className="text-3xl font-semibold tracking-tight whitespace-nowrap">{latest ? formatKilograms(roundToTenth(latest.average)) : '—'}</p>
         </div>
         <ToggleGroup
           type="single"
@@ -43,10 +43,14 @@ export function WeightTrend({ weights }: { weights: Weight[] }) {
           <WeightChart points={points} />
         </Suspense>
       ) : (
-        <p className="py-6 text-center text-sm text-muted-foreground">
-          Registre pelo menos dois pesos neste período para ver a tendência.
-        </p>
+        <p className="py-6 text-center text-sm text-muted-foreground">{emptyMessage(period, trend.length)}</p>
       )}
     </Card>
   )
+}
+
+function emptyMessage(period: PeriodKey, totalWeights: number): string {
+  if (totalWeights < 2) return 'Registre pelo menos dois pesos para ver a tendência.'
+  const label = PERIODS.find((item) => item.key === period)?.label.toLowerCase()
+  return `Menos de dois pesos nos últimos ${label}. Escolha um período maior para ver a tendência.`
 }
