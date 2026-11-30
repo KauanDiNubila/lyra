@@ -33,14 +33,14 @@ O que pesa na escolha:
 
 Opção 1, com o line chart do Evil Charts no estilo de **linha com brilho**.
 
-- O gráfico mostra a **média móvel de 7 dias** como linha lime com brilho, e o peso de cada dia como pontos e uma linha fina na cor do texto secundário. O tooltip usa a variação de vidro.
+- O gráfico mostra a **média móvel de 7 dias** como linha lime com brilho, e o peso de cada dia como uma linha fina na cor do texto secundário. O tooltip usa a variação de vidro.
 - O período é escolhido por chips (30 dias, 90 dias, tudo), que funcionam melhor no toque do que o seletor de arrastar.
 - Entra a dependência **`recharts`**, que o Evil Charts exige. O `motion` já estava aprovado na ADR-017.
 - O código vem do registry pelo CLI do shadcn (`npx shadcn@latest add @evilcharts/recharts-line-chart`) e fica no projeto, como os componentes do shadcn. Os comentários do código copiado são removidos, pela regra do projeto de não ter comentários.
 - As cores vão no `config` como variáveis dos tokens (`var(--accent)`, `var(--muted-foreground)`), nunca em hex. O Evil Charts gera variáveis CSS com escopo `.dark`, o mesmo seletor do nosso tema.
 - O gráfico é carregado **só quando a aba Peso abre** (`React.lazy`), para o Recharts não entrar no carregamento inicial.
 - A média usa o **mesmo lime nos dois temas**, por decisão do autor, para o gráfico ter a mesma cara no claro e no escuro. No tema claro, o lime sobre o branco fica em cerca de 1,2:1, abaixo dos 3:1 que a WCAG pede para elementos gráficos (1.4.11). Foram testadas e descartadas duas alternativas: um verde-lima escurecido (3,7:1, mas com outra cor) e o lime com um contorno escuro por baixo (passa no contraste, mas ficou pesado). O peso do dia continua na cor do texto secundário, legível nos dois temas. **Limite:** vale até a revisão de acessibilidade do app; nela, a linha do claro volta a ser avaliada.
-- O peso do dia mostra uma bolinha em cada registro só quando cabem: até 31 pontos, o que cobre o período de 30 dias. Em 90 dias e em "Tudo" fica só a linha fina, para os pontos não virarem um borrão.
+- O gráfico não marca cada dia com uma bolinha, em nenhum período: em 90 dias os pontos encostariam uns nos outros no celular, e uma regra diferente por período ficaria incoerente. As bolinhas só aparecem no dia apontado, nas duas linhas, ao tocar ou passar o mouse.
 - A média móvel é calculada no frontend, por dia do calendário: a média dos pesos registrados nos 7 dias que terminam naquele dia. Não muda o backend nem o contrato.
 
 ## Consequências

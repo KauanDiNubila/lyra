@@ -14,8 +14,6 @@ const config = {
   },
 } satisfies ChartConfig
 
-const MAX_POINTS_WITH_DOTS = 31
-
 export default function WeightChart({ points }: { points: TrendPoint[] }) {
   const rows = points.map((point) => ({
     day: formatShortDate(point.date),
@@ -27,12 +25,17 @@ export default function WeightChart({ points }: { points: TrendPoint[] }) {
     <EvilLineChart data={rows} config={config} className="h-56 w-full" xDataKey="day" animationType="left-to-right">
       <EvilLineChart.Grid />
       <EvilLineChart.XAxis dataKey="day" />
-      <EvilLineChart.YAxis domain={['dataMin - 1', 'dataMax + 1']} tickFormatter={(value: number) => String(Math.round(value))} />
+      <EvilLineChart.YAxis
+        allowDecimals={false}
+        domain={[(lowest: number) => Math.floor(lowest - 1), (highest: number) => Math.ceil(highest + 1)]}
+      />
       <EvilLineChart.Tooltip variant="frosted-glass" />
       <EvilLineChart.Line dataKey="kilograms" strokeWidth={1}>
-        {rows.length <= MAX_POINTS_WITH_DOTS && <EvilLineChart.Dot variant="border" />}
+        <EvilLineChart.ActiveDot variant="border" />
       </EvilLineChart.Line>
-      <EvilLineChart.Line dataKey="average" strokeWidth={2.5} glowing />
+      <EvilLineChart.Line dataKey="average" strokeWidth={2.5} glowing>
+        <EvilLineChart.ActiveDot variant="colored-border" />
+      </EvilLineChart.Line>
     </EvilLineChart>
   )
 }
