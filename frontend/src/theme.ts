@@ -4,8 +4,8 @@ export const THEME_CHOICES = ['system', 'light', 'dark'] as const
 
 export type ThemeChoice = (typeof THEME_CHOICES)[number]
 
-const STORAGE_KEY = 'lyra-theme'
-const DARK_QUERY = '(prefers-color-scheme: dark)'
+export const STORAGE_KEY = 'lyra-theme'
+export const DARK_QUERY = '(prefers-color-scheme: dark)'
 
 export function isThemeChoice(value: string | null): value is ThemeChoice {
   return THEME_CHOICES.some((choice) => choice === value)
@@ -24,9 +24,8 @@ function applyTheme(choice: ThemeChoice) {
   const root = document.documentElement
   const dark = isDark(choice, window.matchMedia(DARK_QUERY).matches)
   root.classList.toggle('dark', dark)
-  root.style.colorScheme = dark ? 'dark' : 'light'
   const background = getComputedStyle(root).getPropertyValue('--background').trim()
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background)
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', background))
 }
 
 export function useTheme(): { choice: ThemeChoice; choose: (choice: ThemeChoice) => void } {
