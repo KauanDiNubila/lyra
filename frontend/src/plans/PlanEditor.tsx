@@ -9,7 +9,7 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTi
 import { Spinner } from '@/components/ui/spinner'
 import { parseNumber } from '../numbers.ts'
 import type { Food } from '../foods/foodApi.ts'
-import { FoodSearch } from '../foods/FoodSearch.tsx'
+import { FoodPicker } from '../foods/FoodPicker.tsx'
 import { unitLabels } from '../foods/formatNutrients.ts'
 import { useAsyncResource } from '../useAsyncResource.ts'
 import { useSubmit } from '../useSubmit.ts'
@@ -173,7 +173,6 @@ type MealEditorProps = {
 
 function MealEditor({ meal, position, canRemove, onChange, onRemove }: MealEditorProps) {
   const [isPicking, setIsPicking] = useState(false)
-  const [query, setQuery] = useState('')
 
   function addFood(food: Food) {
     const item: ItemDraft = {
@@ -185,7 +184,6 @@ function MealEditor({ meal, position, canRemove, onChange, onRemove }: MealEdito
     }
     onChange({ items: [...meal.items, item] })
     setIsPicking(false)
-    setQuery('')
   }
 
   function updateItem(key: number, amount: number | null) {
@@ -244,17 +242,12 @@ function MealEditor({ meal, position, canRemove, onChange, onRemove }: MealEdito
         </ul>
       )}
       {isPicking ? (
-        <div className="flex flex-col gap-2">
-          <FoodSearch
-            query={query}
-            onQueryChange={setQuery}
-            onSelect={addFood}
-            whenEmpty={<p className="text-sm text-muted-foreground">Nenhum alimento encontrado.</p>}
-          />
-          <Button type="button" variant="ghost" onClick={() => setIsPicking(false)}>
-            Cancelar
-          </Button>
-        </div>
+        <FoodPicker
+          onSelect={addFood}
+          whenEmpty={<p className="text-sm text-muted-foreground">Nenhum alimento encontrado.</p>}
+          backLabel="Cancelar"
+          onBack={() => setIsPicking(false)}
+        />
       ) : (
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={() => setIsPicking(true)}>
