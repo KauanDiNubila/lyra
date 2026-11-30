@@ -40,7 +40,7 @@ export function WeightTrend({ weights }: { weights: Weight[] }) {
       </div>
       {points.length >= 2 ? (
         <Suspense fallback={<Spinner className="mx-auto my-20 size-6 text-muted-foreground" aria-label="Carregando o gráfico" />}>
-          <WeightChart points={points} />
+          <WeightChart key={period} points={points} />
         </Suspense>
       ) : (
         <p className="py-6 text-center text-sm text-muted-foreground">{emptyMessage(period, trend.length)}</p>
