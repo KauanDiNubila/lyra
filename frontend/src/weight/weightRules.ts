@@ -3,6 +3,7 @@ import type { Weight } from './weightApi.ts'
 const kilograms = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
 const signedKilograms = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2, signDisplay: 'exceptZero' })
 const longDate = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+const shortDate = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' })
 
 export const MIN_KILOGRAMS = 20
 export const MAX_KILOGRAMS = 500
@@ -33,4 +34,13 @@ export function newestFirst(weights: Weight[]): WeightRow[] {
       return { ...weight, change }
     })
     .reverse()
+}
+
+export function formatShortDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  return shortDate.format(new Date(year, month - 1, day)).replace(' de ', ' ').replace('.', '')
+}
+
+export function roundToTenth(value: number): number {
+  return Math.round(value * 10) / 10
 }
