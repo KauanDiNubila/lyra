@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { afterEach } from 'vitest'
+import { installFakeMatchMedia, resetSystemTheme } from './themeTestSupport.ts'
 
 configure({ asyncUtilTimeout: 3000 })
 
@@ -11,4 +12,9 @@ HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
   this.open = false
 }
 
-afterEach(cleanup)
+installFakeMatchMedia()
+
+afterEach(() => {
+  cleanup()
+  resetSystemTheme()
+})

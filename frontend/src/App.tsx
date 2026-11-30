@@ -7,6 +7,7 @@ import { PlansPage } from './plans/PlansPage.tsx'
 import { AccountSheet } from './session/AccountSheet.tsx'
 import { LoginPage } from './session/LoginPage.tsx'
 import { useSession } from './session/useSession.ts'
+import { useTheme } from './theme.ts'
 import { useHashTab, type Tab } from './useHashTab.ts'
 import { WeightPage } from './weight/WeightPage.tsx'
 
@@ -19,6 +20,7 @@ const NAV: { tab: Tab; label: string; icon: LucideIcon }[] = [
 function App() {
   const { session, retry, signOut, deleteAccount } = useSession()
   const tab = useHashTab()
+  const theme = useTheme()
 
   if (session.status === 'loading') {
     return (
@@ -62,7 +64,7 @@ function App() {
             ))}
           </nav>
           <span className="ml-auto truncate text-sm text-muted-foreground">{session.user.name}</span>
-          <AccountSheet user={session.user} signOut={signOut} deleteAccount={deleteAccount} />
+          <AccountSheet user={session.user} theme={theme.choice} onThemeChange={theme.choose} signOut={signOut} deleteAccount={deleteAccount} />
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-6">
