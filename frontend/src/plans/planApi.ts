@@ -1,4 +1,4 @@
-import { readJson, send } from '../http.ts'
+import { ensureOk, readJson, send } from '../http.ts'
 import type { Quantity } from '../foods/foodApi.ts'
 
 export type Targets = {
@@ -72,4 +72,9 @@ export async function replacePlan(id: string, request: PlanRequest): Promise<Pla
 export async function activatePlan(id: string): Promise<Plan> {
   const response = await send(`/api/plans/${id}/activation`, { method: 'POST' })
   return readJson<Plan>(response)
+}
+
+export async function deletePlan(id: string): Promise<void> {
+  const response = await send(`/api/plans/${id}`, { method: 'DELETE' })
+  await ensureOk(response)
 }

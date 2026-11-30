@@ -1,9 +1,9 @@
 import { CalendarDays, ClipboardList, Scale, type LucideIcon } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Spinner } from '@/components/ui/spinner'
 import { TodayPage } from './diary/TodayPage.tsx'
+import { PlansPage } from './plans/PlansPage.tsx'
 import { AccountSheet } from './session/AccountSheet.tsx'
 import { LoginPage } from './session/LoginPage.tsx'
 import { useSession } from './session/useSession.ts'
@@ -67,23 +67,9 @@ function App() {
       </header>
       <main className="mx-auto max-w-3xl px-4 py-6">
         {tab === 'hoje' && <TodayPage />}
-        {tab === 'plano' && <ComingSoon title="Plano" />}
+        {tab === 'plano' && <PlansPage />}
         {tab === 'peso' && <WeightPage />}
       </main>
-    </div>
-  )
-}
-
-function ComingSoon({ title }: { title: string }) {
-  return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-      <Empty className="rounded-xl border bg-card">
-        <EmptyHeader>
-          <EmptyTitle>Em construção</EmptyTitle>
-          <EmptyDescription>Esta tela chega nas próximas versões.</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
     </div>
   )
 }
