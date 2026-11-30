@@ -14,16 +14,20 @@ import {
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { isThemeChoice, type ThemeChoice } from '../theme.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { downloadExport, type User } from './sessionApi.ts'
 
 type Props = {
   user: User
+  theme: ThemeChoice
+  onThemeChange: (theme: ThemeChoice) => void
   signOut: () => Promise<void>
   deleteAccount: () => Promise<void>
 }
 
-export function AccountSheet({ user, signOut, deleteAccount }: Props) {
+export function AccountSheet({ user, theme, onThemeChange, signOut, deleteAccount }: Props) {
   const exit = useSubmit()
   const download = useSubmit()
   const removal = useSubmit()
@@ -44,6 +48,29 @@ export function AccountSheet({ user, signOut, deleteAccount }: Props) {
           <SheetDescription>{user.email}</SheetDescription>
         </SheetHeader>
         <div className="flex flex-col gap-3 px-4">
+          <div className="flex flex-col gap-2">
+            <span id="theme-label" className="text-sm font-medium">
+              Tema
+            </span>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              aria-labelledby="theme-label"
+              className="w-full"
+              value={theme}
+              onValueChange={(value) => isThemeChoice(value) && onThemeChange(value)}
+            >
+              <ToggleGroupItem value="system" className="flex-1 data-[state=on]:bg-accent data-[state=on]:text-accent-foreground">
+                Sistema
+              </ToggleGroupItem>
+              <ToggleGroupItem value="light" className="flex-1 data-[state=on]:bg-accent data-[state=on]:text-accent-foreground">
+                Claro
+              </ToggleGroupItem>
+              <ToggleGroupItem value="dark" className="flex-1 data-[state=on]:bg-accent data-[state=on]:text-accent-foreground">
+                Escuro
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </div>
           {exit.error && <ErrorAlert title="Não foi possível sair">{exit.error}</ErrorAlert>}
           {download.error && <ErrorAlert title="Não foi possível exportar">{download.error}</ErrorAlert>}
           {removal.error && <ErrorAlert title="Não foi possível excluir a conta">{removal.error}</ErrorAlert>}

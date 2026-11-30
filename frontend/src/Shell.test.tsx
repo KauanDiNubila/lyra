@@ -101,3 +101,23 @@ describe('the account sheet', () => {
     expect(calls('/api/me', 'DELETE')).toHaveLength(0)
   })
 })
+
+describe('the theme', () => {
+  afterEach(() => {
+    localStorage.clear()
+    document.documentElement.classList.remove('dark')
+  })
+
+  it('switches to dark and remembers the choice', async () => {
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Conta' }))
+    const dark = await screen.findByRole('radio', { name: 'Escuro' })
+
+    fireEvent.click(dark)
+
+    await waitFor(() => expect(document.documentElement).toHaveClass('dark'))
+    expect(localStorage.getItem('lyra-theme')).toBe('dark')
+    expect(screen.getByRole('radio', { name: 'Escuro' })).toBeChecked()
+  })
+})
+
