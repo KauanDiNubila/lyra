@@ -1,0 +1,70 @@
+import type { Macros } from '../diary/diaryApi.ts'
+import type { Quantity } from '../foods/foodApi.ts'
+import type { Plan, PlanRequest, PlanSummary } from '../plans/planApi.ts'
+import type { DiaryState } from './mockDiary.ts'
+
+export type PlanItem = { foodId: string; quantity: Quantity }
+
+export type MockPlan = {
+  id: string
+  name: string
+  active: boolean
+  targets: Macros
+  meals: { name: string; time: string | null; items: PlanItem[] }[]
+}
+
+export const MOCK_PLAN: MockPlan = {
+  id: 'plan-1',
+  name: 'Plano da nutricionista',
+  active: true,
+  targets: { kcal: 2000, protein: 140, carbohydrate: 220, fat: 60 },
+  meals: [
+    { name: 'Café da manhã', time: '07:30', items: [{ foodId: 'oats', quantity: { amount: 40, unit: 'GRAM' } }, { foodId: 'banana', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'egg', quantity: { amount: 100, unit: 'GRAM' } }] },
+    { name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'beans', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'chicken', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' } }] },
+    { name: 'Lanche', time: '16:00', items: [{ foodId: 'yogurt', quantity: { amount: 170, unit: 'GRAM' } }] },
+    { name: 'Jantar', time: '20:00', items: [{ foodId: 'rice', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'fish', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' } }] },
+  ],
+}
+
+export function activePlan(state: DiaryState): MockPlan | null {
+  return state.plans.find((plan) => plan.active) ?? null
+}
+
+let nextPlanId = 100
+
+export function listPlans(state: DiaryState): PlanSummary[] {
+  return state.plans.map(({ id, name, active }) => ({ id, name, active }))
+}
+
+export function planOf(state: DiaryState, id: string): Plan | null {
+  const plan = state.plans.find((item) => item.id === id)
+  if (!plan) return null
+  const foodName = (foodId: string) => state.foods.find((food) => food.id === foodId)?.name ?? foodId
+  return {
+    ...plan,
+    meals: plan.meals.map((meal) => ({
+      ...meal,
+      items: meal.items.map((item) => ({ ...item, foodName: foodName(item.foodId) })),
+    })),
+  }
+}
+
+export function savePlan(state: DiaryState, id: string | null, request: PlanRequest): Plan | null {
+  const existing = id === null ? null : state.plans.find((item) => item.id === id)
+  if (id !== null && !existing) return null
+  const saved: MockPlan = { id: existing?.id ?? `plan-${nextPlanId++}`, active: existing?.active ?? false, ...request }
+  state.plans = existing ? state.plans.map((item) => (item.id === saved.id ? saved : item)) : [...state.plans, saved]
+  return planOf(state, saved.id)
+}
+
+export function activate(state: DiaryState, id: string): Plan | null {
+  if (!state.plans.some((item) => item.id === id)) return null
+  state.plans = state.plans.map((item) => ({ ...item, active: item.id === id }))
+  return planOf(state, id)
+}
+
+export function removePlan(state: DiaryState, id: string): boolean {
+  const before = state.plans.length
+  state.plans = state.plans.filter((item) => item.id !== id)
+  return state.plans.length < before
+}

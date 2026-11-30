@@ -1,13 +1,7 @@
 import { shiftDay, todayIso } from '../diary/dates.ts'
 import type { DiaryDay, DiaryEntry, EntryChange, Macros, Meal, NewEntry, NewQuickEntry, Origin } from '../diary/diaryApi.ts'
 import type { Food, Quantity } from '../foods/foodApi.ts'
-
-export type PlanItem = { foodId: string; quantity: Quantity }
-
-export type MockPlan = {
-  targets: Macros
-  meals: { name: string; items: PlanItem[] }[]
-}
+import { activePlan, MOCK_PLAN, type MockPlan, type PlanItem } from './mockPlans.ts'
 
 export type StoredEntry = {
   id: string
@@ -20,7 +14,7 @@ export type StoredEntry = {
 
 export type DiaryState = {
   foods: Food[]
-  plan: MockPlan | null
+  plans: MockPlan[]
   entries: StoredEntry[]
 }
 
@@ -41,16 +35,6 @@ export const MOCK_FOODS: Food[] = [
   food('yogurt', 'Iogurte natural', 'GRAM', 51, 4.1, 1.9, 3),
   food('chocolate', 'Chocolate ao leite', 'GRAM', 540, 7.2, 59.6, 30.3),
 ]
-
-export const MOCK_PLAN: MockPlan = {
-  targets: { kcal: 2000, protein: 140, carbohydrate: 220, fat: 60 },
-  meals: [
-    { name: 'Café da manhã', items: [{ foodId: 'oats', quantity: { amount: 40, unit: 'GRAM' } }, { foodId: 'banana', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'egg', quantity: { amount: 100, unit: 'GRAM' } }] },
-    { name: 'Almoço', items: [{ foodId: 'rice', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'beans', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'chicken', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' } }] },
-    { name: 'Lanche', items: [{ foodId: 'yogurt', quantity: { amount: 170, unit: 'GRAM' } }] },
-    { name: 'Jantar', items: [{ foodId: 'rice', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'fish', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' } }] },
-  ],
-}
 
 let nextId = 1
 
@@ -131,7 +115,7 @@ export function dayOf(state: DiaryState, date: string): DiaryDay {
   })
   const total = sum(meals.map((meal) => meal.total))
   const plannedTotal = sum(meals.map((meal) => meal.plannedTotal))
-  const targets = state.plan?.targets ?? null
+  const targets = activePlan(state)?.targets ?? null
   return {
     date,
     meals,
@@ -145,8 +129,9 @@ export function dayOf(state: DiaryState, date: string): DiaryDay {
 
 export function fillFromPlan(state: DiaryState, date: string): DiaryDay | null {
   if (state.entries.some((entry) => entry.date === date)) return dayOf(state, date)
-  if (state.plan === null) return null
-  state.entries = [...state.entries, ...fromPlan(date, state.plan)]
+  const plan = activePlan(state)
+  if (plan === null) return null
+  state.entries = [...state.entries, ...fromPlan(date, plan)]
   return dayOf(state, date)
 }
 

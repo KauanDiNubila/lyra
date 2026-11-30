@@ -17,6 +17,8 @@ export type MealDraft = {
   items: ItemDraft[]
 }
 
+export type PlanTarget = { kind: 'new' } | { kind: 'existing'; planId: string }
+
 export type PlanFormState = {
   name: string
   kcal: number | null
@@ -67,9 +69,11 @@ export function toRequest(form: PlanFormState): PlanRequest | null {
   if (form.meals.length === 0) return null
 
   const meals: PlanRequest['meals'] = []
+  const usedNames = new Set<string>()
   for (const meal of form.meals) {
     const mealName = meal.name.trim()
-    if (mealName === '' || meal.items.length === 0) return null
+    if (mealName === '' || meal.items.length === 0 || usedNames.has(mealName.toLowerCase())) return null
+    usedNames.add(mealName.toLowerCase())
     const items: PlanRequest['meals'][number]['items'] = []
     for (const item of meal.items) {
       if (item.amount === null || item.amount <= 0) return null
