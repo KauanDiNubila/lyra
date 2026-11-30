@@ -121,7 +121,7 @@ export function createMockFetch(state: MockState): typeof fetch {
   }
 }
 
-export function demoWeights(today: string): Weight[] {
+function demoWeights(today: string): Weight[] {
   const days = Array.from({ length: 90 }, (_, index) => index).filter((index) => index % 3 !== 1)
   return days.map((index) => {
     const trend = 86 - (index / 89) * 4
