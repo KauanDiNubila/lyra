@@ -2,12 +2,14 @@ package app.lyra.plan.adapter.in.web;
 
 import app.lyra.plan.application.port.in.ActivatePlanUseCase;
 import app.lyra.plan.application.port.in.CreatePlanUseCase;
+import app.lyra.plan.application.port.in.DeletePlanUseCase;
 import app.lyra.plan.application.port.in.GetPlanUseCase;
 import app.lyra.plan.application.port.in.ListPlansUseCase;
 import app.lyra.plan.application.port.in.ReplacePlanUseCase;
 import app.lyra.shared.domain.UserId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,6 +32,7 @@ class PlanController {
     private final GetPlanUseCase getPlanUseCase;
     private final ReplacePlanUseCase replacePlanUseCase;
     private final ActivatePlanUseCase activatePlanUseCase;
+    private final DeletePlanUseCase deletePlanUseCase;
     private final PlanResponseFactory responses;
 
     @GetMapping
@@ -51,6 +54,12 @@ class PlanController {
     @PutMapping("/{id}")
     PlanResponse replacePlan(UserId userId, @PathVariable UUID id, @RequestBody PlanRequest request) {
         return responses.of(userId, replacePlanUseCase.replace(userId, id, request.name(), request.toTargets(), request.toMeals()));
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deletePlan(UserId userId, @PathVariable UUID id) {
+        deletePlanUseCase.delete(userId, id);
     }
 
     @PostMapping("/{id}/activation")

@@ -49,6 +49,16 @@ class InMemoryPlanRepository implements PlanRepository {
         return plansOf(user).stream().filter(DietPlan::isActive).findFirst();
     }
 
+    @Override
+    public boolean delete(UserId user, UUID id) {
+        Stored current = plans.get(id);
+        if (current == null || !current.owner().equals(user)) {
+            return false;
+        }
+        plans.remove(id);
+        return true;
+    }
+
     private List<DietPlan> plansOf(UserId user) {
         return plans.values().stream().filter(stored -> stored.owner().equals(user)).map(Stored::plan).toList();
     }

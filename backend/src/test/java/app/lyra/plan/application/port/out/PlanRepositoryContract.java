@@ -139,6 +139,44 @@ public interface PlanRepositoryContract {
         assertThat(repository().findActive(otherOwner()).orElseThrow().getName()).isEqualTo("Dele");
     }
 
+    @Test
+    default void deletesAPlanAndSaysItDid() {
+        DietPlan first = plan("Primeiro");
+        DietPlan second = plan("Segundo");
+        repository().save(owner(), first);
+        repository().save(owner(), second);
+
+        assertThat(repository().delete(owner(), first.getId())).isTrue();
+
+        assertThat(repository().findById(owner(), first.getId())).isEmpty();
+        assertThat(repository().findAll(owner())).containsExactly(second);
+    }
+
+    @Test
+    default void deletingTheActivePlanLeavesNoPlanActive() {
+        DietPlan active = plan("Cutting").activated();
+        repository().save(owner(), active);
+
+        repository().delete(owner(), active.getId());
+
+        assertThat(repository().findActive(owner())).isEmpty();
+    }
+
+    @Test
+    default void saysNothingWasDeletedForAnUnknownId() {
+        assertThat(repository().delete(owner(), UUID.randomUUID())).isFalse();
+    }
+
+    @Test
+    default void doesNotDeleteThePlanOfAnotherOwner() {
+        DietPlan plan = plan("Cutting");
+        repository().save(owner(), plan);
+
+        assertThat(repository().delete(otherOwner(), plan.getId())).isFalse();
+
+        assertThat(repository().findById(owner(), plan.getId())).isPresent();
+    }
+
     default DietPlan plan(String name) {
         PlannedMeal lunch = new PlannedMeal("Almoço", LocalTime.of(12, 30), List.of(
                 item("150"),
