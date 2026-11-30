@@ -25,6 +25,7 @@ export function weekOf(isoDate: string): ISODateString[] {
 }
 
 const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' })
+const dayOfMonth = new Intl.DateTimeFormat('pt-BR', { day: 'numeric' })
 const fullDate = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
 
 function toDate(isoDate: string): Date {
@@ -38,4 +39,8 @@ export function formatWeekday(isoDate: string): string {
 
 export function formatFullDate(isoDate: string): string {
   return fullDate.format(toDate(isoDate))
+}
+
+export function formatDayOfMonth(isoDate: string): string {
+  return dayOfMonth.format(toDate(isoDate))
 }

@@ -21,3 +21,7 @@ export function progressOf(value: number, target: number): { percent: number; is
   if (target <= 0) return { percent: 0, isOver: false }
   return { percent: Math.min(100, (value / target) * 100), isOver: value > target }
 }
+
+export function followsPlan(entries: DiaryEntry[]): boolean {
+  return entries.some((entry) => entry.planned !== null)
+}

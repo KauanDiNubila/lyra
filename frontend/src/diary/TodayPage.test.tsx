@@ -1,10 +1,10 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { calls, fetchMock } from '../session/testSupport.ts'
-import { progressOf } from './diaryFormat.ts'
+import { followsPlan, progressOf } from './diaryFormat.ts'
 import type { DiaryDay } from './diaryApi.ts'
 import { TodayPage } from './TodayPage.tsx'
-import { emptyDay, jsonResponse, planDay } from './testSupport.ts'
+import { emptyDay, jsonResponse, lunchRice, planDay, skippedBeans, zeroMacros } from './testSupport.ts'
 
 const TODAY = '2026-11-19'
 
@@ -46,6 +46,13 @@ describe('progressOf', () => {
     expect(progressOf(50, 200)).toEqual({ percent: 25, isOver: false })
     expect(progressOf(300, 200)).toEqual({ percent: 100, isOver: true })
     expect(progressOf(10, 0)).toEqual({ percent: 0, isOver: false })
+  })
+})
+
+describe('followsPlan', () => {
+  it('is true when any entry came from the plan, even with zero calories planned', () => {
+    expect(followsPlan([lunchRice])).toBe(false)
+    expect(followsPlan([lunchRice, { ...skippedBeans, planned: { ...skippedBeans.planned!, macros: zeroMacros } }])).toBe(true)
   })
 })
 

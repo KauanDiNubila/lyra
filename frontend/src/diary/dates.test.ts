@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { shiftDay, todayIso, weekOf } from './dates.ts'
+import { formatDayOfMonth, shiftDay, todayIso, weekOf } from './dates.ts'
 
 describe('todayIso', () => {
   it('uses the local date, not the UTC date', () => {
@@ -50,5 +50,12 @@ describe('weekOf', () => {
       '2026-12-05',
       '2026-12-06',
     ])
+  })
+})
+
+describe('formatDayOfMonth', () => {
+  it('shows the day without a leading zero', () => {
+    expect(formatDayOfMonth('2026-12-01')).toBe('1')
+    expect(formatDayOfMonth('2026-11-30')).toBe('30')
   })
 })

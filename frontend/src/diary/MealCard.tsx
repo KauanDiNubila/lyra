@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { formatKcal, formatKcalDifference, formatReference } from '../foods/formatNutrients.ts'
 import type { DiaryEntry, Meal } from './diaryApi.ts'
-import { planNote } from './diaryFormat.ts'
+import { followsPlan, planNote } from './diaryFormat.ts'
 
 type Props = {
   meal: Meal
@@ -11,7 +11,7 @@ type Props = {
 }
 
 export function MealCard({ meal, onSelect }: Props) {
-  const hasPlan = meal.entries.some((entry) => entry.planned !== null)
+  const hasPlan = followsPlan(meal.entries)
 
   return (
     <Card className="gap-0 py-0">

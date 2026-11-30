@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { formatFullDate, formatWeekday, shiftDay, todayIso, weekOf } from './dates.ts'
+import { formatDayOfMonth, formatFullDate, formatWeekday, shiftDay, todayIso, weekOf } from './dates.ts'
 
 type Props = {
   date: string
@@ -31,7 +31,7 @@ export function DateStrip({ date, onChange }: Props) {
                 {formatWeekday(day)}
               </span>
               <span aria-hidden className="text-sm">
-                {Number(day.slice(8))}
+                {formatDayOfMonth(day)}
               </span>
             </button>
           </li>
