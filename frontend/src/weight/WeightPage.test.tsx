@@ -92,7 +92,7 @@ describe('WeightPage', () => {
     typeWeight('82.4')
     fireEvent.click(saveButton())
 
-    expect(await screen.findByText('82,4 kg')).toBeInTheDocument()
+    expect(await within(await screen.findByRole('list')).findByText('82,4 kg')).toBeInTheDocument()
     expect(callsWith('PUT')[0]?.[0]).toBe('/api/weights/2026-11-25')
     expect(JSON.parse(String(callsWith('PUT')[0]?.[1]?.body))).toEqual({ kilograms: 82.4 })
     expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('')
@@ -108,7 +108,7 @@ describe('WeightPage', () => {
   it('does not warn about a day without weight', async () => {
     serveWeights([{ date: '2026-11-24', kilograms: 82.1 }])
     render(<WeightPage />)
-    await screen.findByText('82,1 kg')
+    await within(await screen.findByRole('list')).findByText('82,1 kg')
 
     expect(screen.queryByText(/Já existe/)).not.toBeInTheDocument()
   })
@@ -175,9 +175,9 @@ describe('WeightPage', () => {
 
     fireEvent.click(within(items[0]).getByRole('button', { name: 'Apagar o peso de qua., 25 de nov. de 2026' }))
 
-    await waitFor(() => expect(screen.queryByText('81,9 kg')).not.toBeInTheDocument())
+    await waitFor(() => expect(within(screen.getByRole('list')).queryByText('81,9 kg')).not.toBeInTheDocument())
     expect(callsWith('DELETE')[0]?.[0]).toBe('/api/weights/2026-11-25')
-    expect(screen.getByText('82,1 kg')).toBeInTheDocument()
+    expect(within(screen.getByRole('list')).getByText('82,1 kg')).toBeInTheDocument()
   })
 
   it('shows the problem when a weight cannot be deleted', async () => {
@@ -203,6 +203,6 @@ describe('WeightPage', () => {
     expect(await screen.findByText('Não foi possível carregar os pesos')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }))
 
-    expect(await screen.findByText('81,9 kg')).toBeInTheDocument()
+    expect(await within(await screen.findByRole('list')).findByText('81,9 kg')).toBeInTheDocument()
   })
 })
