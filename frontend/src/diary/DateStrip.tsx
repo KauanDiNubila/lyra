@@ -25,7 +25,7 @@ export function DateStrip({ date, onChange }: Props) {
               aria-label={formatFullDate(day)}
               onClick={() => onChange(day)}
               data-today={day === today}
-              className="flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-muted-foreground transition-colors hover:bg-muted aria-[current=date]:bg-accent aria-[current=date]:text-accent-foreground data-[today=true]:font-semibold data-[today=true]:text-foreground"
+              className="flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-muted-foreground transition-colors hover:bg-muted aria-[current=date]:bg-accent aria-[current=date]:text-accent-foreground data-[today=true]:font-semibold data-[today=true]:underline data-[today=true]:underline-offset-4"
             >
               <span aria-hidden className="text-[0.65rem] uppercase">
                 {formatWeekday(day)}
