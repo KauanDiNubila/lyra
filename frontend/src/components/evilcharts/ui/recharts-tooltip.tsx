@@ -1,4 +1,8 @@
-import { getPayloadConfigFromPayload, getColorsCount, useChart } from "@/components/evilcharts/ui/recharts-chart";
+import {
+  getPayloadConfigFromPayload,
+  getColorsCount,
+  useChart,
+} from "@/components/evilcharts/ui/recharts-chart";
 import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
 import * as RechartsPrimitive from "recharts";
 import { cn } from "@/lib/utils";
@@ -76,7 +80,6 @@ function ChartTooltipContent({
   }, [label, labelFormatter, payload, hideLabel, labelClassName, config, labelKey]);
 
   if (!active || !payload?.length) {
-
     return <span className="p-4" />;
   }
 
@@ -96,7 +99,6 @@ function ChartTooltipContent({
         {payload
           .filter((item) => item.type !== "none")
           .map((item, index) => {
-
             const payloadName =
               nameKey && item.payload
                 ? (item.payload as Record<string, unknown>)[nameKey]

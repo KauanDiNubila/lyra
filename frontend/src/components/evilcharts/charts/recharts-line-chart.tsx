@@ -138,7 +138,6 @@ export function EvilLineChart<
   const { visibleData, brushProps } = useEvilBrush({ data });
 
   const brush = useMemo(() => {
-
     const parts = Children.toArray(children);
     const brushEl = parts.find((child) => isValidElement(child) && child.type === Brush);
     const bp = (isValidElement(brushEl) ? brushEl.props : {}) as BrushProps;
@@ -616,7 +615,6 @@ const RevealMask = ({ id, type }: { id: string; type: RevealAnimationType }) => 
     >
       {type === "edges-in" ? (
         <>
-
           <motion.rect
             {...reveal}
             x="0"

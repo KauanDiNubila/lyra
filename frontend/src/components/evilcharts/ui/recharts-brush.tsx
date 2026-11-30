@@ -2,7 +2,11 @@
 
 import { motion, useMotionValue, useMotionValueEvent, useSpring, useTransform } from "motion/react";
 import { ResponsiveContainer, AreaChart, Area, LineChart, Line, BarChart, Bar } from "recharts";
-import { ChartStyle, getColorsCount, type ChartConfig } from "@/components/evilcharts/ui/recharts-chart";
+import {
+  ChartStyle,
+  getColorsCount,
+  type ChartConfig,
+} from "@/components/evilcharts/ui/recharts-chart";
 import { useCallback, useEffect, type ComponentProps, type FC } from "react";
 import type { MotionValue } from "motion/react";
 import { cn } from "@/lib/utils";
@@ -25,7 +29,6 @@ export interface BrushProps {
 export const Brush: FC<BrushProps> = () => null;
 
 interface EvilBrushProps {
-
   data: Record<string, unknown>[];
 
   chartConfig: ChartConfig;
@@ -463,7 +466,6 @@ function MiniChart({
 
   const defsContent = (
     <>
-
       {variant === "area" && (
         <linearGradient id={`${chartId}-zm-vertical-fade`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="white" stopOpacity={0.15} />
@@ -489,7 +491,6 @@ function MiniChart({
 
         return (
           <React.Fragment key={dataKey}>
-
             <linearGradient id={`${chartId}-zm-${dataKey}`} x1="0" y1="0" x2="0" y2="1">
               {colorStops}
             </linearGradient>
@@ -616,7 +617,6 @@ function useEvilBrush<TData extends Record<string, unknown>>({
   const deferredRange = React.useDeferredValue(range);
 
   useEffect(() => {
-
     setRange({
       startIndex: 0,
       endIndex: Math.max(0, data.length - 1),
