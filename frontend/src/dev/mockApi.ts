@@ -1,4 +1,5 @@
 import type { EntryChange, NewEntry, NewQuickEntry } from '../diary/diaryApi.ts'
+import type { PlanRequest } from '../plans/planApi.ts'
 import type { User } from '../session/sessionApi.ts'
 import type { Weight } from '../weight/weightApi.ts'
 import {
@@ -15,6 +16,7 @@ import {
   seedEntries,
   type DiaryState,
 } from './mockDiary.ts'
+import { activate, listPlans, planOf, removePlan, savePlan } from './mockPlans.ts'
 
 const USER: User = { id: 'mock-user', email: 'demo@lyra.app', name: 'Demo Lyra' }
 
@@ -29,6 +31,10 @@ function json(body: unknown, status = 200): Response {
 
 function problem(status: number, title: string, detail: string): Response {
   return json({ status, title, detail }, status)
+}
+
+function found(body: unknown): Response {
+  return body === null ? problem(404, 'Not found', 'Plan not found') : json(body)
 }
 
 export function createMockFetch(state: MockState): typeof fetch {
@@ -63,6 +69,17 @@ export function createMockFetch(state: MockState): typeof fetch {
       if (!state.weights.some((item) => item.date === weightDate)) return problem(404, 'Not found', 'Weight not found')
       state.weights = state.weights.filter((item) => item.date !== weightDate)
       return new Response(null, { status: 204 })
+    }
+
+    if (path === '/api/plans' && method === 'GET') return json(listPlans(state))
+    if (path === '/api/plans' && method === 'POST') return json(savePlan(state, null, JSON.parse(String(init?.body)) as PlanRequest), 201)
+    const planPath = path.match(/^\/api\/plans\/([^/]+)(\/activation)?$/)
+    if (planPath) {
+      const [, planId, activation] = planPath
+      if (activation && method === 'POST') return found(activate(state, planId))
+      if (method === 'GET') return found(planOf(state, planId))
+      if (method === 'PUT') return found(savePlan(state, planId, JSON.parse(String(init?.body)) as PlanRequest))
+      if (method === 'DELETE') return removePlan(state, planId) ? new Response(null, { status: 204 }) : problem(404, 'Not found', 'Plan not found')
     }
 
     if (path.startsWith('/api/foods?query=')) {
@@ -108,7 +125,7 @@ export function installMockApi(): void {
   window.fetch = createMockFetch({
     signedIn: true,
     foods: [...MOCK_FOODS],
-    plan: MOCK_PLAN,
+    plans: [MOCK_PLAN],
     entries: seedEntries(),
     weights: [
       { date: '2026-11-24', kilograms: 83.1 },

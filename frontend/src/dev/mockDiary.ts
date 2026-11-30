@@ -5,8 +5,11 @@ import type { Food, Quantity } from '../foods/foodApi.ts'
 export type PlanItem = { foodId: string; quantity: Quantity }
 
 export type MockPlan = {
+  id: string
+  name: string
+  active: boolean
   targets: Macros
-  meals: { name: string; items: PlanItem[] }[]
+  meals: { name: string; time: string | null; items: PlanItem[] }[]
 }
 
 export type StoredEntry = {
@@ -20,7 +23,7 @@ export type StoredEntry = {
 
 export type DiaryState = {
   foods: Food[]
-  plan: MockPlan | null
+  plans: MockPlan[]
   entries: StoredEntry[]
 }
 
@@ -43,12 +46,15 @@ export const MOCK_FOODS: Food[] = [
 ]
 
 export const MOCK_PLAN: MockPlan = {
+  id: 'plan-1',
+  name: 'Plano da nutricionista',
+  active: true,
   targets: { kcal: 2000, protein: 140, carbohydrate: 220, fat: 60 },
   meals: [
-    { name: 'Café da manhã', items: [{ foodId: 'oats', quantity: { amount: 40, unit: 'GRAM' } }, { foodId: 'banana', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'egg', quantity: { amount: 100, unit: 'GRAM' } }] },
-    { name: 'Almoço', items: [{ foodId: 'rice', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'beans', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'chicken', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' } }] },
-    { name: 'Lanche', items: [{ foodId: 'yogurt', quantity: { amount: 170, unit: 'GRAM' } }] },
-    { name: 'Jantar', items: [{ foodId: 'rice', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'fish', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' } }] },
+    { name: 'Café da manhã', time: '07:30', items: [{ foodId: 'oats', quantity: { amount: 40, unit: 'GRAM' } }, { foodId: 'banana', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'egg', quantity: { amount: 100, unit: 'GRAM' } }] },
+    { name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'beans', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'chicken', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' } }] },
+    { name: 'Lanche', time: '16:00', items: [{ foodId: 'yogurt', quantity: { amount: 170, unit: 'GRAM' } }] },
+    { name: 'Jantar', time: '20:00', items: [{ foodId: 'rice', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'fish', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' } }] },
   ],
 }
 
@@ -70,6 +76,10 @@ export function seedEntries(today = todayIso()): StoredEntry[] {
       return entry
     })
     .concat({ id: `entry-${nextId++}`, date: yesterday, mealName: 'Lanche', foodId: 'chocolate', quantity: { amount: 25, unit: 'GRAM' }, planned: null })
+}
+
+export function activePlan(state: DiaryState): MockPlan | null {
+  return state.plans.find((plan) => plan.active) ?? null
 }
 
 const zero: Macros = { kcal: 0, protein: 0, carbohydrate: 0, fat: 0 }
@@ -131,7 +141,7 @@ export function dayOf(state: DiaryState, date: string): DiaryDay {
   })
   const total = sum(meals.map((meal) => meal.total))
   const plannedTotal = sum(meals.map((meal) => meal.plannedTotal))
-  const targets = state.plan?.targets ?? null
+  const targets = activePlan(state)?.targets ?? null
   return {
     date,
     meals,
@@ -145,8 +155,9 @@ export function dayOf(state: DiaryState, date: string): DiaryDay {
 
 export function fillFromPlan(state: DiaryState, date: string): DiaryDay | null {
   if (state.entries.some((entry) => entry.date === date)) return dayOf(state, date)
-  if (state.plan === null) return null
-  state.entries = [...state.entries, ...fromPlan(date, state.plan)]
+  const plan = activePlan(state)
+  if (plan === null) return null
+  state.entries = [...state.entries, ...fromPlan(date, plan)]
   return dayOf(state, date)
 }
 

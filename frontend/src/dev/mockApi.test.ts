@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createMockFetch } from './mockApi.ts'
 import { MOCK_FOODS, MOCK_PLAN } from './mockDiary.ts'
 
-const emptyState = { signedIn: true, weights: [], foods: [...MOCK_FOODS], plan: MOCK_PLAN, entries: [] }
+const emptyState = { signedIn: true, weights: [], foods: [...MOCK_FOODS], plans: [MOCK_PLAN], entries: [] }
 
 describe('createMockFetch', () => {
   it('records, lists and deletes weights', async () => {
@@ -38,7 +38,7 @@ describe('the mock diary', () => {
   })
 
   it('answers 404 when there is no plan to fill from', async () => {
-    const mockFetch = createMockFetch({ ...emptyState, plan: null, entries: [] })
+    const mockFetch = createMockFetch({ ...emptyState, plans: [], entries: [] })
 
     expect((await mockFetch('/api/diary/2026-11-30/plan', { method: 'POST' })).status).toBe(404)
   })
@@ -63,5 +63,23 @@ describe('the mock foods', () => {
     expect((await mockFetch('/api/foods/barcode/7896004000855')).status).toBe(200)
     expect((await mockFetch('/api/foods/barcode/12345678')).status).toBe(404)
     expect((await mockFetch('/api/foods/barcode/9999999999999')).status).toBe(503)
+  })
+})
+
+describe('the mock plans', () => {
+  it('creates, activates and deletes a plan, and the diary follows the active one', async () => {
+    const mockFetch = createMockFetch({ ...emptyState, foods: [...MOCK_FOODS], plans: [], entries: [] })
+    const request = { name: 'Novo', targets: { kcal: 1800, protein: 120, carbohydrate: 180, fat: 50 }, meals: [{ name: 'Almoço', time: null, items: [{ foodId: 'rice', quantity: { amount: 100, unit: 'GRAM' } }] }] }
+
+    const created = await (await mockFetch('/api/plans', { method: 'POST', body: JSON.stringify(request) })).json()
+    expect(created.active).toBe(false)
+    expect(created.meals[0].items[0].foodName).toBe('Arroz, tipo 1, cozido')
+
+    await mockFetch(`/api/plans/${created.id}/activation`, { method: 'POST' })
+    const day = await (await mockFetch('/api/diary/2026-11-30')).json()
+    expect(day.targets.kcal).toBe(1800)
+
+    expect((await mockFetch(`/api/plans/${created.id}`, { method: 'DELETE' })).status).toBe(204)
+    expect(await (await mockFetch('/api/plans')).json()).toEqual([])
   })
 })
