@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
+import { Camera } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
@@ -7,10 +8,10 @@ import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { ApiError } from '../http.ts'
 import { useSubmit } from '../useSubmit.ts'
+import { BARCODE } from './barcodeScanner.ts'
+import { CameraScanner } from './CameraScanner.tsx'
 import { lookupBarcode, type Food } from './foodApi.ts'
 import { OPEN_FOOD_FACTS_CREDIT } from './sourceCredits.ts'
-
-const BARCODE = /^\d{8,14}$/
 
 type Props = {
   onFound: (food: Food) => void
@@ -20,6 +21,7 @@ type Props = {
 export function BarcodeLookup({ onFound, whenNotFound }: Props) {
   const [code, setCode] = useState('')
   const [notFoundCode, setNotFoundCode] = useState<string | null>(null)
+  const [isScanning, setIsScanning] = useState(false)
   const { run, isRunning, error } = useSubmit()
   const trimmed = code.trim()
 
@@ -44,8 +46,20 @@ export function BarcodeLookup({ onFound, whenNotFound }: Props) {
     lookUp(trimmed)
   }
 
+  function scanned(barcode: string) {
+    setIsScanning(false)
+    setCode(barcode)
+    lookUp(barcode)
+  }
+
+  if (isScanning) return <CameraScanner onCode={scanned} onCancel={() => setIsScanning(false)} />
+
   return (
     <form onSubmit={submit} aria-label="Buscar por código de barras" className="flex flex-col gap-3">
+      <Button type="button" variant="outline" size="lg" onClick={() => setIsScanning(true)}>
+        <Camera aria-hidden />
+        Ler com a câmera
+      </Button>
       <Field>
         <FieldLabel htmlFor="barcode">Código de barras</FieldLabel>
         <Input
