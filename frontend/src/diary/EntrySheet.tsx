@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
 import type { Food } from '../foods/foodApi.ts'
-import { FoodSearch } from '../foods/FoodSearch.tsx'
+import { FoodPicker } from '../foods/FoodPicker.tsx'
 import { formatReference, quantityLabel } from '../foods/formatNutrients.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { changeEntry, removeEntry, type DiaryEntry } from './diaryApi.ts'
@@ -49,7 +49,6 @@ function EntryForm({ entry, mealNames, onChanged }: { entry: DiaryEntry; mealNam
   const [mealName, setMealName] = useState(entry.mealName)
   const [swapFor, setSwapFor] = useState<Food | null>(null)
   const [isPicking, setIsPicking] = useState(false)
-  const [query, setQuery] = useState('')
   const { run, isRunning, error } = useSubmit()
   const change = buildChange(entry, parseNumber(amountText), mealName, swapFor)
   const unit = swapFor?.referenceAmount.unit ?? entry.quantity.unit
@@ -95,15 +94,16 @@ function EntryForm({ entry, mealNames, onChanged }: { entry: DiaryEntry; mealNam
           <SheetDescription>Escolha o alimento que você comeu no lugar.</SheetDescription>
         </SheetHeader>
         <div className="flex flex-col gap-3 px-4">
-          <FoodSearch
-            query={query}
-            onQueryChange={setQuery}
+          <FoodPicker
             onSelect={pick}
-            whenEmpty={<p className="text-sm text-muted-foreground">Nenhum alimento encontrado. Use o botão Adicionar para criar um novo.</p>}
+            whenEmpty={
+              <p className="text-sm text-muted-foreground">
+                Nenhum alimento encontrado. Para um alimento novo, use Adicionar no card da refeição e depois exclua esta entrada.
+              </p>
+            }
+            backLabel="Voltar"
+            onBack={() => setIsPicking(false)}
           />
-          <Button variant="ghost" onClick={() => setIsPicking(false)}>
-            Voltar
-          </Button>
         </div>
       </div>
     )

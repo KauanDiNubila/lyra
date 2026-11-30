@@ -45,6 +45,10 @@ export function AddSheet({ date, mealName, isOpen, mealNames, onClose, onAdded }
 
 type Tab = 'search' | 'barcode' | 'quick'
 
+function isTab(value: string): value is Tab {
+  return value === 'search' || value === 'barcode' || value === 'quick'
+}
+
 function AddForm({ date, initialMeal, mealNames, onAdded }: { date: string; initialMeal: string; mealNames: string[]; onAdded: () => void }) {
   const [mealName, setMealName] = useState(initialMeal)
   const [tab, setTab] = useState<Tab>('search')
@@ -63,7 +67,7 @@ function AddForm({ date, initialMeal, mealNames, onAdded }: { date: string; init
       {chosen ? (
         <QuantityStep date={date} food={chosen} mealName={mealName} onBack={() => setChosen(null)} onAdded={onAdded} />
       ) : (
-        <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="gap-3">
+        <Tabs value={tab} onValueChange={(value) => isTab(value) && setTab(value)} className="gap-3">
           <TabsList className="w-full">
             <TabsTrigger value="search">Buscar</TabsTrigger>
             <TabsTrigger value="barcode">Código</TabsTrigger>
