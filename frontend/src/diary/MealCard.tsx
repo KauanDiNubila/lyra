@@ -1,5 +1,6 @@
-import { ArrowLeftRight, Pencil } from 'lucide-react'
+import { ArrowLeftRight, Pencil, Plus } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { formatKcal, formatKcalDifference, formatReference } from '../foods/formatNutrients.ts'
 import type { DiaryEntry, Meal } from './diaryApi.ts'
@@ -8,9 +9,10 @@ import { followsPlan, planNote } from './diaryFormat.ts'
 type Props = {
   meal: Meal
   onSelect: (entry: DiaryEntry) => void
+  onAdd: () => void
 }
 
-export function MealCard({ meal, onSelect }: Props) {
+export function MealCard({ meal, onSelect, onAdd }: Props) {
   const hasPlan = followsPlan(meal.entries)
 
   return (
@@ -31,6 +33,17 @@ export function MealCard({ meal, onSelect }: Props) {
           </li>
         ))}
       </ul>
+      <div className="border-t p-1.5">
+        <Button
+          variant="ghost"
+          aria-label={`Adicionar em ${meal.name}`}
+          className="h-10 w-full justify-start text-muted-foreground"
+          onClick={onAdd}
+        >
+          <Plus aria-hidden />
+          Adicionar
+        </Button>
+      </div>
     </Card>
   )
 }
