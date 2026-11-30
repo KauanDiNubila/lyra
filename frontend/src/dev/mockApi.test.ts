@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createMockFetch } from './mockApi.ts'
 import { MOCK_FOODS, MOCK_PLAN } from './mockDiary.ts'
 
-const emptyState = { signedIn: true, weights: [], foods: MOCK_FOODS, plan: MOCK_PLAN, entries: [] }
+const emptyState = { signedIn: true, weights: [], foods: [...MOCK_FOODS], plan: MOCK_PLAN, entries: [] }
 
 describe('createMockFetch', () => {
   it('records, lists and deletes weights', async () => {
@@ -41,5 +41,27 @@ describe('the mock diary', () => {
     const mockFetch = createMockFetch({ ...emptyState, plan: null, entries: [] })
 
     expect((await mockFetch('/api/diary/2026-11-30/plan', { method: 'POST' })).status).toBe(404)
+  })
+})
+
+describe('the mock foods', () => {
+  it('searches without accents and logs a quick entry that the next search finds', async () => {
+    const mockFetch = createMockFetch({ ...emptyState, foods: [...MOCK_FOODS], entries: [] })
+
+    const found = await (await mockFetch('/api/foods?query=feijao')).json()
+    expect(found.map((food: { name: string }) => food.name)).toEqual(['Feijão, carioca, cozido'])
+
+    const body = { mealName: 'Lanche', name: 'Pringles', portions: 1, macros: { kcal: 150, protein: 1, carbohydrate: 14, fat: 9 } }
+    const entry = await (await mockFetch('/api/diary/2026-11-30/quick-entries', { method: 'POST', body: JSON.stringify(body) })).json()
+    expect(entry.origin).toBe('EXTRA')
+    expect((await (await mockFetch('/api/foods?query=pringles')).json())[0].source).toBe('CUSTOM')
+  })
+
+  it('finds a known barcode, misses an unknown one and fails on the unavailable one', async () => {
+    const mockFetch = createMockFetch({ ...emptyState, foods: [...MOCK_FOODS], entries: [] })
+
+    expect((await mockFetch('/api/foods/barcode/7896004000855')).status).toBe(200)
+    expect((await mockFetch('/api/foods/barcode/12345678')).status).toBe(404)
+    expect((await mockFetch('/api/foods/barcode/9999999999999')).status).toBe(503)
   })
 })

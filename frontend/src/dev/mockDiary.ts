@@ -1,5 +1,5 @@
 import { shiftDay, todayIso } from '../diary/dates.ts'
-import type { DiaryDay, DiaryEntry, EntryChange, Macros, Meal, Origin } from '../diary/diaryApi.ts'
+import type { DiaryDay, DiaryEntry, EntryChange, Macros, Meal, NewEntry, NewQuickEntry, Origin } from '../diary/diaryApi.ts'
 import type { Food, Quantity } from '../foods/foodApi.ts'
 
 export type PlanItem = { foodId: string; quantity: Quantity }
@@ -169,4 +169,51 @@ export function removeStored(state: DiaryState, id: string): 'removed' | 'planne
   if (stored.planned) return 'planned'
   state.entries = state.entries.filter((entry) => entry.id !== id)
   return 'removed'
+}
+
+export const MOCK_BARCODES: Record<string, Food> = {
+  '7896004000855': {
+    id: 'pringles',
+    name: 'Pringles Original',
+    source: 'OPEN_FOOD_FACTS',
+    referenceAmount: { amount: 100, unit: 'GRAM' },
+    nutrients: { kcal: 536, protein: 4.3, carbohydrate: 51, fat: 34, fiber: 2.6, sodium: 530 },
+  },
+}
+
+function normalize(text: string): string {
+  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+}
+
+export function searchMockFoods(state: DiaryState, query: string): Food[] {
+  const terms = normalize(query).split(/\s+/).filter(Boolean)
+  return state.foods
+    .filter((item) => terms.every((term) => normalize(item.name).includes(term)))
+    .sort((a, b) => Number(b.source === 'CUSTOM') - Number(a.source === 'CUSTOM') || a.name.length - b.name.length)
+    .slice(0, 20)
+}
+
+export function lookupMockBarcode(state: DiaryState, code: string): Food | null {
+  const found = MOCK_BARCODES[code]
+  if (!found) return null
+  if (!state.foods.some((item) => item.id === found.id)) state.foods = [...state.foods, found]
+  return found
+}
+
+export function addStored(state: DiaryState, date: string, entry: NewEntry): DiaryEntry {
+  const stored: StoredEntry = { id: `entry-${nextId++}`, date, mealName: entry.mealName, foodId: entry.foodId, quantity: entry.quantity, planned: null }
+  state.entries = [...state.entries, stored]
+  return toEntry(state, stored)
+}
+
+export function quickAddStored(state: DiaryState, date: string, entry: NewQuickEntry): DiaryEntry {
+  const custom: Food = {
+    id: `custom-${nextId++}`,
+    name: entry.name,
+    source: 'CUSTOM',
+    referenceAmount: { amount: 1, unit: 'PORTION' },
+    nutrients: { ...entry.macros, fiber: null, sodium: null },
+  }
+  state.foods = [...state.foods, custom]
+  return addStored(state, date, { foodId: custom.id, mealName: entry.mealName, quantity: { amount: entry.portions, unit: 'PORTION' } })
 }
