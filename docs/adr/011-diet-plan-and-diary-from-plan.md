@@ -1,7 +1,7 @@
 # ADR-011: Plano alimentar e diário preenchido a partir do plano
 
 - **Data**: 2026-11-23
-- **Status**: Proposta, alterada pela [ADR-012](012-user-identity-and-data-ownership.md) (o plano ativo e os locks passam a ser por usuário)
+- **Status**: Proposta, alterada pela [ADR-012](012-user-identity-and-data-ownership.md) (o plano ativo e os locks passam a ser por usuário) e complementada pela [ADR-018](018-delete-a-plan.md) (o plano passa a poder ser excluído)
 - **Decisores**: Kauan Di Nubila
 - **Tags**: plano, diário, domínio, dados, api
 
@@ -29,7 +29,7 @@ Um `DietPlan` tem nome, metas diárias (kcal, proteína, carboidrato e gordura),
 - A quantidade de um item é maior que zero e na unidade da quantidade de referência do alimento, a mesma regra da entrada do diário. As metas não podem ser negativas.
 - O plano guarda só o `foodId` de cada item; nome e nutrientes são lidos do alimento na hora de mostrar o plano. O snapshot continua sendo da entrada do diário, não do plano.
 - Existe **um único plano ativo**, global: ainda não há autenticação, então o plano não tem dono, a mesma regra dos alimentos personalizados e das entradas do diário. O banco garante a unicidade (índice único parcial sobre o plano ativo), e ativar um plano desativa o anterior na mesma transação.
-- Editar um plano troca o plano inteiro (`PUT`), sem editar item por item. Não há exclusão de plano nesta slice.
+- Editar um plano troca o plano inteiro (`PUT`), sem editar item por item. Não há exclusão de plano nesta slice (ela vem na [ADR-018](018-delete-a-plan.md)).
 - Ativar e editar um plano são serializados por um lock advisory do PostgreSQL (`pg_advisory_xact_lock`), tomado no início da transação pela operação `lockPlanChanges` da porta `PlanRepository`. Sem ele, duas ativações ao mesmo tempo, ou uma edição durante uma ativação, liam o mesmo estado e uma delas terminava em erro `500` (violação do índice único ou gravação obsoleta). Com o lock, a segunda operação espera, lê o estado já confirmado e termina sem erro. O lock é global porque o plano ativo também é: passa a ser por usuário quando existir autenticação.
 - Refeições e itens têm o id derivado da posição (id do pai e ordem), então gravar de novo um plano que só mudou de ativo não reescreve nenhuma linha. Isso combina com o `planned_slot` do diário, que também identifica o item pela posição.
 

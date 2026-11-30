@@ -108,6 +108,7 @@ Os recursos futuros se encaixam como novos adaptadores ou novos módulos: o regi
 | GET, POST | `/api/plans` | Listar e criar planos alimentares |
 | GET, PUT | `/api/plans/{id}` | Ler e substituir um plano |
 | POST | `/api/plans/{id}/activation` | Tornar um plano o ativo |
+| DELETE | `/api/plans/{id}` | Excluir um plano ([ADR-018](../adr/018-delete-a-plan.md)) |
 | GET | `/api/diary/{date}` | Ler o dia com suas refeições e totais (vazio quando não há entradas; a slice 4 o preenche a partir do plano) |
 | POST | `/api/diary/{date}/entries` | Registrar um alimento em uma refeição |
 | PATCH | `/api/diary/entries/{id}` | Mudar a quantidade (a troca do alimento chega com a slice 4) |
