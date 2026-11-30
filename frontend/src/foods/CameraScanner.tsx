@@ -2,7 +2,14 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
-import { cameraProblem, canUseCamera, createWebScanner, type BarcodeScanner } from './barcodeScanner.ts'
+import {
+  CAMERA_CONSTRAINTS,
+  cameraProblem,
+  canUseCamera,
+  createWebScanner,
+  READER_PROBLEM,
+  type BarcodeScanner,
+} from './barcodeScanner.ts'
 
 const SCAN_INTERVAL_MS = 250
 
@@ -32,10 +39,10 @@ export function CameraScanner({ onCode, onCancel }: Props) {
       stream?.getTracks().forEach((track) => track.stop())
     }
 
-    function fail(cause: unknown) {
+    function fail(message: string) {
       if (isStopped) return
       stop()
-      setProblem(cameraProblem(cause))
+      setProblem(message)
     }
 
     async function scan(scanner: BarcodeScanner) {
@@ -47,27 +54,38 @@ export function CameraScanner({ onCode, onCancel }: Props) {
           stop()
           found(code)
         }
-      } catch (cause) {
-        fail(cause)
+      } catch {
+        fail(READER_PROBLEM)
       } finally {
         isDetecting = false
       }
     }
 
-    async function start() {
+    async function openCamera(): Promise<boolean> {
       try {
-        const [media, scanner] = await Promise.all([
-          navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }),
-          createWebScanner(),
-        ])
-        stream = media
-        if (isStopped || !video.current) return stop()
-        video.current.srcObject = media
+        stream = await navigator.mediaDevices.getUserMedia(CAMERA_CONSTRAINTS)
+        if (isStopped || !video.current) {
+          stop()
+          return false
+        }
+        video.current.srcObject = stream
         await video.current.play()
+        return true
+      } catch (cause) {
+        fail(cameraProblem(cause))
+        return false
+      }
+    }
+
+    async function start() {
+      if (!(await openCamera())) return
+      try {
+        const scanner = await createWebScanner()
+        if (isStopped) return
         setIsReady(true)
         timer = setInterval(() => void scan(scanner), SCAN_INTERVAL_MS)
-      } catch (cause) {
-        fail(cause)
+      } catch {
+        fail(READER_PROBLEM)
       }
     }
 

@@ -3,13 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { jsonResponse, nutella } from '../diary/testSupport.ts'
 import { calls, fetchMock } from '../session/testSupport.ts'
 import { BarcodeLookup } from './BarcodeLookup.tsx'
-import { cameraProblem } from './barcodeScanner.ts'
+import { CAMERA_CONSTRAINTS, cameraProblem, READER_PROBLEM } from './barcodeScanner.ts'
 
 const scanner = vi.hoisted(() => ({ detect: vi.fn<(video: HTMLVideoElement) => Promise<string | null>>() }))
+const createWebScanner = vi.hoisted(() => vi.fn())
 
 vi.mock('./barcodeScanner.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./barcodeScanner.ts')>()),
-  createWebScanner: async () => scanner,
+  createWebScanner,
 }))
 
 const stopTrack = vi.fn()
@@ -24,6 +25,8 @@ function renderLookup(onFound = vi.fn()) {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
   scanner.detect.mockReset()
+  createWebScanner.mockReset()
+  createWebScanner.mockResolvedValue(scanner)
   stopTrack.mockReset()
   getUserMedia.mockReset()
   getUserMedia.mockResolvedValue({ getTracks: () => [{ stop: stopTrack }] } as unknown as MediaStream)
@@ -57,7 +60,7 @@ describe('reading the barcode with the camera', () => {
     await act(async () => vi.advanceTimersByTimeAsync(600))
 
     await waitFor(() => expect(onFound).toHaveBeenCalledWith(nutella))
-    expect(getUserMedia).toHaveBeenCalledWith({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+    expect(getUserMedia).toHaveBeenCalledWith(CAMERA_CONSTRAINTS)
     expect(stopTrack).toHaveBeenCalled()
     expect(calls('/api/foods/barcode/7891000100103')).toHaveLength(1)
     expect(screen.getByLabelText('Código de barras')).toHaveValue('7891000100103')
@@ -82,6 +85,25 @@ describe('reading the barcode with the camera', () => {
 
     expect(stopTrack).toHaveBeenCalled()
     expect(screen.getByLabelText('Código de barras')).toBeInTheDocument()
+  })
+
+  it('stops the camera when the code reader cannot load', async () => {
+    createWebScanner.mockRejectedValue(new Error('wasm failed'))
+    renderLookup()
+
+    expect(await screen.findByText(READER_PROBLEM)).toBeInTheDocument()
+    expect(stopTrack).toHaveBeenCalled()
+  })
+
+  it('stops the camera when reading a frame fails', async () => {
+    scanner.detect.mockRejectedValue(new Error('decode failed'))
+    renderLookup()
+    await waitFor(() => expect(screen.queryByLabelText('Abrindo a câmera')).not.toBeInTheDocument())
+
+    await act(async () => vi.advanceTimersByTimeAsync(300))
+
+    expect(await screen.findByText(READER_PROBLEM)).toBeInTheDocument()
+    expect(stopTrack).toHaveBeenCalled()
   })
 
   it('says so when the browser cannot open a camera', () => {

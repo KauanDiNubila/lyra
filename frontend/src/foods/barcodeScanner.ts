@@ -1,5 +1,12 @@
 export const BARCODE = /^\d{8,14}$/
 
+export const READER_PROBLEM = 'Não foi possível carregar o leitor de código. Digite o código.'
+
+export const CAMERA_CONSTRAINTS: MediaStreamConstraints = {
+  video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+  audio: false,
+}
+
 export type BarcodeScanner = {
   detect: (video: HTMLVideoElement) => Promise<string | null>
 }
