@@ -1,9 +1,11 @@
+import type { EntryChange } from '../diary/diaryApi.ts'
 import type { User } from '../session/sessionApi.ts'
 import type { Weight } from '../weight/weightApi.ts'
+import { changeStored, dayOf, fillFromPlan, MOCK_FOODS, MOCK_PLAN, removeStored, seedEntries, type DiaryState } from './mockDiary.ts'
 
 const USER: User = { id: 'mock-user', email: 'demo@lyra.app', name: 'Demo Lyra' }
 
-type MockState = {
+type MockState = DiaryState & {
   signedIn: boolean
   weights: Weight[]
 }
@@ -50,6 +52,24 @@ export function createMockFetch(state: MockState): typeof fetch {
       return new Response(null, { status: 204 })
     }
 
+    const diaryDate = path.match(/^\/api\/diary\/(\d{4}-\d{2}-\d{2})(\/plan)?$/)
+    if (diaryDate && !diaryDate[2] && method === 'GET') return json(dayOf(state, diaryDate[1]))
+    if (diaryDate && diaryDate[2] && method === 'POST') {
+      const day = fillFromPlan(state, diaryDate[1])
+      return day ? json(day) : problem(404, 'Not found', 'There is no active plan')
+    }
+    const entryId = path.match(/^\/api\/diary\/entries\/([^/]+)$/)?.[1]
+    if (entryId && method === 'PATCH') {
+      const entry = changeStored(state, entryId, JSON.parse(String(init?.body)) as EntryChange)
+      return entry ? json(entry) : problem(404, 'Not found', 'Entry not found')
+    }
+    if (entryId && method === 'DELETE') {
+      const result = removeStored(state, entryId)
+      if (result === 'planned') return problem(400, 'Invalid input', 'Skip a planned entry instead of deleting it')
+      if (result === 'missing') return problem(404, 'Not found', 'Entry not found')
+      return new Response(null, { status: 204 })
+    }
+
     return problem(404, 'Not found', `Mock has no ${method} ${path}`)
   }
 }
@@ -57,6 +77,9 @@ export function createMockFetch(state: MockState): typeof fetch {
 export function installMockApi(): void {
   window.fetch = createMockFetch({
     signedIn: true,
+    foods: MOCK_FOODS,
+    plan: MOCK_PLAN,
+    entries: seedEntries(),
     weights: [
       { date: '2026-11-24', kilograms: 83.1 },
       { date: '2026-11-27', kilograms: 82.4 },
