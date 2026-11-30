@@ -1,16 +1,7 @@
 import { shiftDay, todayIso } from '../diary/dates.ts'
 import type { DiaryDay, DiaryEntry, EntryChange, Macros, Meal, NewEntry, NewQuickEntry, Origin } from '../diary/diaryApi.ts'
 import type { Food, Quantity } from '../foods/foodApi.ts'
-
-export type PlanItem = { foodId: string; quantity: Quantity }
-
-export type MockPlan = {
-  id: string
-  name: string
-  active: boolean
-  targets: Macros
-  meals: { name: string; time: string | null; items: PlanItem[] }[]
-}
+import { activePlan, MOCK_PLAN, type MockPlan, type PlanItem } from './mockPlans.ts'
 
 export type StoredEntry = {
   id: string
@@ -45,19 +36,6 @@ export const MOCK_FOODS: Food[] = [
   food('chocolate', 'Chocolate ao leite', 'GRAM', 540, 7.2, 59.6, 30.3),
 ]
 
-export const MOCK_PLAN: MockPlan = {
-  id: 'plan-1',
-  name: 'Plano da nutricionista',
-  active: true,
-  targets: { kcal: 2000, protein: 140, carbohydrate: 220, fat: 60 },
-  meals: [
-    { name: 'Café da manhã', time: '07:30', items: [{ foodId: 'oats', quantity: { amount: 40, unit: 'GRAM' } }, { foodId: 'banana', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'egg', quantity: { amount: 100, unit: 'GRAM' } }] },
-    { name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'beans', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'chicken', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' } }] },
-    { name: 'Lanche', time: '16:00', items: [{ foodId: 'yogurt', quantity: { amount: 170, unit: 'GRAM' } }] },
-    { name: 'Jantar', time: '20:00', items: [{ foodId: 'rice', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'fish', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' } }] },
-  ],
-}
-
 let nextId = 1
 
 function fromPlan(date: string, plan: MockPlan): StoredEntry[] {
@@ -76,10 +54,6 @@ export function seedEntries(today = todayIso()): StoredEntry[] {
       return entry
     })
     .concat({ id: `entry-${nextId++}`, date: yesterday, mealName: 'Lanche', foodId: 'chocolate', quantity: { amount: 25, unit: 'GRAM' }, planned: null })
-}
-
-export function activePlan(state: DiaryState): MockPlan | null {
-  return state.plans.find((plan) => plan.active) ?? null
 }
 
 const zero: Macros = { kcal: 0, protein: 0, carbohydrate: 0, fat: 0 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createMockFetch } from './mockApi.ts'
-import { MOCK_FOODS, MOCK_PLAN } from './mockDiary.ts'
+import { MOCK_FOODS } from './mockDiary.ts'
+import { MOCK_PLAN } from './mockPlans.ts'
 
 const emptyState = { signedIn: true, weights: [], foods: [...MOCK_FOODS], plans: [MOCK_PLAN], entries: [] }
 

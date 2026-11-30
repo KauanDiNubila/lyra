@@ -9,14 +9,13 @@ import {
   fillFromPlan,
   lookupMockBarcode,
   MOCK_FOODS,
-  MOCK_PLAN,
   quickAddStored,
   removeStored,
   searchMockFoods,
   seedEntries,
   type DiaryState,
 } from './mockDiary.ts'
-import { activate, listPlans, planOf, removePlan, savePlan } from './mockPlans.ts'
+import { activate, listPlans, MOCK_PLAN, planOf, removePlan, savePlan } from './mockPlans.ts'
 
 const USER: User = { id: 'mock-user', email: 'demo@lyra.app', name: 'Demo Lyra' }
 
