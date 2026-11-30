@@ -2,6 +2,7 @@ import type { EntryChange, NewEntry, NewQuickEntry } from '../diary/diaryApi.ts'
 import type { PlanRequest } from '../plans/planApi.ts'
 import type { User } from '../session/sessionApi.ts'
 import type { Weight } from '../weight/weightApi.ts'
+import { shiftDay, todayIso } from '../diary/dates.ts'
 import {
   addStored,
   changeStored,
@@ -120,16 +121,21 @@ export function createMockFetch(state: MockState): typeof fetch {
   }
 }
 
+export function demoWeights(today: string): Weight[] {
+  const days = Array.from({ length: 90 }, (_, index) => index).filter((index) => index % 3 !== 1)
+  return days.map((index) => {
+    const trend = 86 - (index / 89) * 4
+    const daily = Math.sin(index * 1.7) * 0.6
+    return { date: shiftDay(today, index - 89), kilograms: Math.round((trend + daily) * 10) / 10 }
+  })
+}
+
 export function installMockApi(): void {
   window.fetch = createMockFetch({
     signedIn: true,
     foods: [...MOCK_FOODS],
     plans: [MOCK_PLAN],
     entries: seedEntries(),
-    weights: [
-      { date: '2026-11-24', kilograms: 83.1 },
-      { date: '2026-11-27', kilograms: 82.4 },
-      { date: '2026-11-30', kilograms: 81.9 },
-    ],
+    weights: demoWeights(todayIso()),
   })
 }
