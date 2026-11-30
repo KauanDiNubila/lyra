@@ -56,3 +56,7 @@ export function formatMacroDifference({ kcal, protein, carbohydrate, fat }: Macr
 export function formatKcal(kcal: number): string {
   return `${oneDecimal.format(kcal)} kcal`
 }
+
+export function formatGrams(value: number): string {
+  return `${oneDecimal.format(value)} g`
+}

@@ -10,7 +10,8 @@ import { todayIso } from '../diary/dates.ts'
 import { useAsyncResource } from '../useAsyncResource.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { deleteWeight, listWeights, recordWeight } from './weightApi.ts'
-import { formatDate, formatKilograms, newestFirst, toKilograms, weightProblem } from './weightRules.ts'
+import { parseNumber } from '../numbers.ts'
+import { formatDate, formatKilograms, newestFirst, weightProblem } from './weightRules.ts'
 
 export function WeightPage() {
   const [date, setDate] = useState<string>(() => todayIso())
@@ -18,7 +19,7 @@ export function WeightPage() {
   const { resource: weights, reload } = useAsyncResource('weights', listWeights)
   const save = useSubmit()
   const remove = useSubmit()
-  const kilograms = toKilograms(text)
+  const kilograms = parseNumber(text)
   const problem = weightProblem(kilograms)
   const existing = weights.status === 'success' ? weights.data.find((weight) => weight.date === date) : undefined
 

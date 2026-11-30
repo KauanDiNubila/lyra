@@ -1,0 +1,72 @@
+import { ArrowLeftRight, Pencil } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Card } from '@/components/ui/card'
+import { formatKcal, formatKcalDifference, formatReference } from '../foods/formatNutrients.ts'
+import type { DiaryEntry, Meal } from './diaryApi.ts'
+import { followsPlan, planNote } from './diaryFormat.ts'
+
+type Props = {
+  meal: Meal
+  onSelect: (entry: DiaryEntry) => void
+}
+
+export function MealCard({ meal, onSelect }: Props) {
+  const hasPlan = followsPlan(meal.entries)
+
+  return (
+    <Card className="gap-0 py-0">
+      <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-2">
+        <h2 className="rounded-md bg-accent px-2 py-0.5 text-sm font-semibold text-accent-foreground">{meal.name}</h2>
+        <span className="text-sm font-medium">{formatKcal(meal.total.kcal)}</span>
+      </div>
+      {hasPlan && (
+        <p className="px-4 text-xs text-muted-foreground">
+          Plano {formatKcal(meal.plannedTotal.kcal)} · {formatKcalDifference(meal.differenceFromPlan.kcal)}
+        </p>
+      )}
+      <ul className="mt-2 divide-y border-t">
+        {meal.entries.map((entry) => (
+          <li key={entry.id}>
+            <EntryRow entry={entry} onSelect={() => onSelect(entry)} />
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
+function EntryRow({ entry, onSelect }: { entry: DiaryEntry; onSelect: () => void }) {
+  const isSkipped = entry.origin === 'SKIPPED'
+  const note = entry.origin === 'PLANNED' ? null : planNote(entry)
+
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+    >
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span
+          data-skipped={isSkipped}
+          className="truncate text-sm font-medium data-[skipped=true]:text-muted-foreground data-[skipped=true]:line-through"
+        >
+          {entry.foodName}
+        </span>
+        {note && <span className="truncate text-xs text-muted-foreground">{note}</span>}
+      </span>
+      <OriginMark entry={entry} />
+      <span className="shrink-0 text-right text-xs text-muted-foreground">
+        {formatReference(entry.quantity)}
+        <br />
+        {formatKcal(entry.macros.kcal)}
+      </span>
+    </button>
+  )
+}
+
+function OriginMark({ entry }: { entry: DiaryEntry }) {
+  if (entry.origin === 'EXTRA') return <Badge variant="outline">Extra</Badge>
+  if (entry.origin === 'SWAPPED') return <ArrowLeftRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+  if (entry.origin === 'ADJUSTED') return <Pencil className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+  return null
+}

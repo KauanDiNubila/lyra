@@ -1,0 +1,172 @@
+import { shiftDay, todayIso } from '../diary/dates.ts'
+import type { DiaryDay, DiaryEntry, EntryChange, Macros, Meal, Origin } from '../diary/diaryApi.ts'
+import type { Food, Quantity } from '../foods/foodApi.ts'
+
+export type PlanItem = { foodId: string; quantity: Quantity }
+
+export type MockPlan = {
+  targets: Macros
+  meals: { name: string; items: PlanItem[] }[]
+}
+
+export type StoredEntry = {
+  id: string
+  date: string
+  mealName: string
+  foodId: string
+  quantity: Quantity
+  planned: PlanItem | null
+}
+
+export type DiaryState = {
+  foods: Food[]
+  plan: MockPlan | null
+  entries: StoredEntry[]
+}
+
+function food(id: string, name: string, unit: Quantity['unit'], kcal: number, protein: number, carbohydrate: number, fat: number): Food {
+  const referenceAmount = unit === 'PORTION' ? { amount: 1, unit } : { amount: 100, unit }
+  return { id, name, source: 'TACO', referenceAmount, nutrients: { kcal, protein, carbohydrate, fat, fiber: null, sodium: null } }
+}
+
+export const MOCK_FOODS: Food[] = [
+  food('oats', 'Aveia, flocos', 'GRAM', 394, 13.9, 66.6, 8.5),
+  food('banana', 'Banana, prata', 'GRAM', 98, 1.3, 26, 0.1),
+  food('egg', 'Ovo de galinha, cozido', 'GRAM', 146, 13.3, 0.6, 9.5),
+  food('rice', 'Arroz, tipo 1, cozido', 'GRAM', 128, 2.5, 28.1, 0.2),
+  food('beans', 'Feijão, carioca, cozido', 'GRAM', 76, 4.8, 13.6, 0.5),
+  food('chicken', 'Frango, peito, grelhado', 'GRAM', 159, 32, 0, 2.5),
+  food('fish', 'Tilápia, grelhada', 'GRAM', 128, 26, 0, 2.7),
+  food('salad', 'Alface, crespa, crua', 'GRAM', 11, 1.3, 1.7, 0.2),
+  food('yogurt', 'Iogurte natural', 'GRAM', 51, 4.1, 1.9, 3),
+  food('chocolate', 'Chocolate ao leite', 'GRAM', 540, 7.2, 59.6, 30.3),
+]
+
+export const MOCK_PLAN: MockPlan = {
+  targets: { kcal: 2000, protein: 140, carbohydrate: 220, fat: 60 },
+  meals: [
+    { name: 'Café da manhã', items: [{ foodId: 'oats', quantity: { amount: 40, unit: 'GRAM' } }, { foodId: 'banana', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'egg', quantity: { amount: 100, unit: 'GRAM' } }] },
+    { name: 'Almoço', items: [{ foodId: 'rice', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'beans', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'chicken', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' } }] },
+    { name: 'Lanche', items: [{ foodId: 'yogurt', quantity: { amount: 170, unit: 'GRAM' } }] },
+    { name: 'Jantar', items: [{ foodId: 'rice', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'fish', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' } }] },
+  ],
+}
+
+let nextId = 1
+
+function fromPlan(date: string, plan: MockPlan): StoredEntry[] {
+  return plan.meals.flatMap((meal) =>
+    meal.items.map((item) => ({ id: `entry-${nextId++}`, date, mealName: meal.name, foodId: item.foodId, quantity: item.quantity, planned: item })),
+  )
+}
+
+export function seedEntries(today = todayIso()): StoredEntry[] {
+  const yesterday = shiftDay(today, -1)
+  return fromPlan(yesterday, MOCK_PLAN)
+    .map((entry) => {
+      if (entry.mealName === 'Almoço' && entry.foodId === 'rice') return { ...entry, quantity: { amount: 220, unit: 'GRAM' as const } }
+      if (entry.mealName === 'Lanche') return { ...entry, quantity: { amount: 0, unit: 'GRAM' as const } }
+      if (entry.mealName === 'Jantar' && entry.foodId === 'fish') return { ...entry, foodId: 'chicken', quantity: { amount: 130, unit: 'GRAM' as const } }
+      return entry
+    })
+    .concat({ id: `entry-${nextId++}`, date: yesterday, mealName: 'Lanche', foodId: 'chocolate', quantity: { amount: 25, unit: 'GRAM' }, planned: null })
+}
+
+const zero: Macros = { kcal: 0, protein: 0, carbohydrate: 0, fat: 0 }
+
+function add(a: Macros, b: Macros): Macros {
+  return { kcal: a.kcal + b.kcal, protein: a.protein + b.protein, carbohydrate: a.carbohydrate + b.carbohydrate, fat: a.fat + b.fat }
+}
+
+function subtract(a: Macros, b: Macros): Macros {
+  return add(a, { kcal: -b.kcal, protein: -b.protein, carbohydrate: -b.carbohydrate, fat: -b.fat })
+}
+
+function sum(list: Macros[]): Macros {
+  return list.reduce(add, zero)
+}
+
+function macrosOf(item: Food, quantity: Quantity): Macros {
+  const factor = quantity.amount / item.referenceAmount.amount
+  const { kcal, protein, carbohydrate, fat } = item.nutrients
+  return { kcal: kcal * factor, protein: protein * factor, carbohydrate: carbohydrate * factor, fat: fat * factor }
+}
+
+function originOf(entry: StoredEntry): Origin {
+  if (entry.planned === null) return 'EXTRA'
+  if (entry.quantity.amount === 0) return 'SKIPPED'
+  if (entry.foodId !== entry.planned.foodId) return 'SWAPPED'
+  if (entry.quantity.amount !== entry.planned.quantity.amount) return 'ADJUSTED'
+  return 'PLANNED'
+}
+
+function toEntry(state: DiaryState, entry: StoredEntry): DiaryEntry {
+  const findFood = (id: string) => state.foods.find((item) => item.id === id)!
+  const eaten = findFood(entry.foodId)
+  const plannedFood = entry.planned ? findFood(entry.planned.foodId) : null
+  return {
+    id: entry.id,
+    date: entry.date,
+    mealName: entry.mealName,
+    foodId: entry.foodId,
+    foodName: eaten.name,
+    quantity: entry.quantity,
+    macros: macrosOf(eaten, entry.quantity),
+    origin: originOf(entry),
+    planned:
+      entry.planned && plannedFood
+        ? { foodId: plannedFood.id, foodName: plannedFood.name, quantity: entry.planned.quantity, macros: macrosOf(plannedFood, entry.planned.quantity) }
+        : null,
+  }
+}
+
+export function dayOf(state: DiaryState, date: string): DiaryDay {
+  const entries = state.entries.filter((entry) => entry.date === date).map((entry) => toEntry(state, entry))
+  const mealNames = [...new Set(entries.map((entry) => entry.mealName))]
+  const meals: Meal[] = mealNames.map((name) => {
+    const mealEntries = entries.filter((entry) => entry.mealName === name)
+    const total = sum(mealEntries.map((entry) => entry.macros))
+    const plannedTotal = sum(mealEntries.map((entry) => entry.planned?.macros ?? zero))
+    return { name, entries: mealEntries, total, plannedTotal, differenceFromPlan: subtract(total, plannedTotal) }
+  })
+  const total = sum(meals.map((meal) => meal.total))
+  const plannedTotal = sum(meals.map((meal) => meal.plannedTotal))
+  const targets = state.plan?.targets ?? null
+  return {
+    date,
+    meals,
+    total,
+    plannedTotal,
+    differenceFromPlan: subtract(total, plannedTotal),
+    targets,
+    differenceFromTargets: targets ? subtract(total, targets) : null,
+  }
+}
+
+export function fillFromPlan(state: DiaryState, date: string): DiaryDay | null {
+  if (state.entries.some((entry) => entry.date === date)) return dayOf(state, date)
+  if (state.plan === null) return null
+  state.entries = [...state.entries, ...fromPlan(date, state.plan)]
+  return dayOf(state, date)
+}
+
+export function changeStored(state: DiaryState, id: string, change: EntryChange): DiaryEntry | null {
+  const stored = state.entries.find((entry) => entry.id === id)
+  if (!stored) return null
+  const updated = {
+    ...stored,
+    foodId: change.foodId ?? stored.foodId,
+    quantity: change.quantity ?? stored.quantity,
+    mealName: change.mealName ?? stored.mealName,
+  }
+  state.entries = state.entries.map((entry) => (entry.id === id ? updated : entry))
+  return toEntry(state, updated)
+}
+
+export function removeStored(state: DiaryState, id: string): 'removed' | 'planned' | 'missing' {
+  const stored = state.entries.find((entry) => entry.id === id)
+  if (!stored) return 'missing'
+  if (stored.planned) return 'planned'
+  state.entries = state.entries.filter((entry) => entry.id !== id)
+  return 'removed'
+}
