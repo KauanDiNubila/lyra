@@ -18,7 +18,8 @@ export function TodayPage() {
   const [date, setDate] = useState<string>(() => todayIso())
   const [selected, setSelected] = useState<DiaryEntry | null>(null)
   const [isEditing, setIsEditing] = useState(false)
-  const [addingTo, setAddingTo] = useState<string | null>(null)
+  const [addingTo, setAddingTo] = useState('')
+  const [isAdding, setIsAdding] = useState(false)
   const { day, reload, fill } = useDiaryDay(date)
   const isToday = date === todayIso()
   const mealNames = day.status === 'success' ? day.data.day.meals.map((meal) => meal.name) : []
@@ -33,13 +34,18 @@ export function TodayPage() {
     reload()
   }
 
+  function add(mealName: string) {
+    setAddingTo(mealName)
+    setIsAdding(true)
+  }
+
   function showAdded() {
-    setAddingTo(null)
+    setIsAdding(false)
     reload()
   }
 
   function addNow() {
-    setAddingTo(mealForHour(new Date().getHours()))
+    add(mealForHour(new Date().getHours()))
   }
 
   return (
@@ -70,7 +76,7 @@ export function TodayPage() {
         </div>
       )}
       {day.status === 'success' && (
-        <DayContent loaded={day.data} onFill={fill} onSelect={edit} onAdd={setAddingTo} onAddNow={addNow} />
+        <DayContent loaded={day.data} onFill={fill} onSelect={edit} onAdd={add} onAddNow={addNow} />
       )}
       <Button
         size="icon-lg"
@@ -87,7 +93,14 @@ export function TodayPage() {
         onClose={() => setIsEditing(false)}
         onChanged={showChanged}
       />
-      <AddSheet date={date} mealName={addingTo} mealNames={mealNames} onClose={() => setAddingTo(null)} onAdded={showAdded} />
+      <AddSheet
+        date={date}
+        mealName={addingTo}
+        isOpen={isAdding}
+        mealNames={mealNames}
+        onClose={() => setIsAdding(false)}
+        onAdded={showAdded}
+      />
     </div>
   )
 }

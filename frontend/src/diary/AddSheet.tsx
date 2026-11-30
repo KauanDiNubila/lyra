@@ -19,24 +19,25 @@ import { QuickAddForm } from './QuickAddForm.tsx'
 
 type Props = {
   date: string
-  mealName: string | null
+  mealName: string
+  isOpen: boolean
   mealNames: string[]
   onClose: () => void
   onAdded: () => void
 }
 
-export function AddSheet({ date, mealName, mealNames, onClose, onAdded }: Props) {
+export function AddSheet({ date, mealName, isOpen, mealNames, onClose, onAdded }: Props) {
   return (
-    <Sheet open={mealName !== null} onOpenChange={(isOpen) => !isOpen && onClose()}>
+    <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side="bottom"
-        className="glass mx-auto max-h-[90dvh] max-w-lg overflow-y-auto rounded-t-3xl border-0 bg-(--glass-sheet) pb-[max(1rem,env(safe-area-inset-bottom))]"
+        className="glass mx-auto max-h-[90dvh] max-w-lg overflow-y-auto rounded-t-3xl border-0 bg-(--glass-surface) [--glass-tint:var(--glass-sheet)] pb-[max(1rem,env(safe-area-inset-bottom))]"
       >
         <SheetHeader className="pb-0">
           <SheetTitle className="text-lg">Adicionar ao diário</SheetTitle>
           <SheetDescription>Busque o alimento, leia o código de barras ou digite os valores.</SheetDescription>
         </SheetHeader>
-        {mealName !== null && <AddForm date={date} initialMeal={mealName} mealNames={mealNames} onAdded={onAdded} />}
+        <AddForm date={date} initialMeal={mealName} mealNames={mealNames} onAdded={onAdded} />
       </SheetContent>
     </Sheet>
   )
