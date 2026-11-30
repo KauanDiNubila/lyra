@@ -38,7 +38,7 @@ export function AccountSheet({ user, signOut, deleteAccount }: Props) {
           <span className="sr-only">Conta</span>
         </Button>
       </SheetTrigger>
-      <SheetContent className="glass gap-6 border-0 bg-(--glass-surface)">
+      <SheetContent className="glass gap-6 border-0 bg-(--glass-surface) [--glass-tint:var(--glass-sheet)]">
         <SheetHeader>
           <SheetTitle className="text-lg">{user.name}</SheetTitle>
           <SheetDescription>{user.email}</SheetDescription>

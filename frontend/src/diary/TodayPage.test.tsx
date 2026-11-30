@@ -1,0 +1,180 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { calls, fetchMock } from '../session/testSupport.ts'
+import { progressOf } from './diaryFormat.ts'
+import type { DiaryDay } from './diaryApi.ts'
+import { TodayPage } from './TodayPage.tsx'
+import { emptyDay, jsonResponse, planDay } from './testSupport.ts'
+
+const TODAY = '2026-11-19'
+
+type Server = {
+  day?: (date: string) => DiaryDay
+  fill?: () => Response
+}
+
+function serve({ day = () => planDay, fill = () => jsonResponse(planDay) }: Server = {}) {
+  fetchMock.mockImplementation(async (url, init) => {
+    const path = String(url)
+    const method = init?.method ?? 'GET'
+    if (path.endsWith('/plan') && method === 'POST') return fill()
+    if (path.startsWith('/api/diary/entries/') && method === 'DELETE') return new Response(null, { status: 204 })
+    if (path.startsWith('/api/diary/entries/')) return jsonResponse({})
+    const date = path.replace('/api/diary/', '')
+    return jsonResponse(day(date))
+  })
+}
+
+function openEntry(name: string) {
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }))
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 10, 19, 12))
+  fetchMock.mockReset()
+  vi.stubGlobal('fetch', fetchMock)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+describe('progressOf', () => {
+  it('caps the bar at the target and tells when it went over', () => {
+    expect(progressOf(50, 200)).toEqual({ percent: 25, isOver: false })
+    expect(progressOf(300, 200)).toEqual({ percent: 100, isOver: true })
+    expect(progressOf(10, 0)).toEqual({ percent: 0, isOver: false })
+  })
+})
+
+describe('opening today', () => {
+  it('fills an empty today from the plan and shows the meals', async () => {
+    let isFilled = false
+    serve({
+      day: (date) => (isFilled ? planDay : emptyDay(date)),
+      fill: () => {
+        isFilled = true
+        return jsonResponse(planDay)
+      },
+    })
+    render(<TodayPage />)
+
+    expect(await screen.findByRole('heading', { name: 'Almoço' })).toBeInTheDocument()
+    expect(calls(`/api/diary/${TODAY}/plan`, 'POST')).toHaveLength(1)
+    expect(screen.getByText('Ajustado (plano: 150g)')).toBeInTheDocument()
+    expect(screen.getByText('Extra')).toBeInTheDocument()
+  })
+
+  it('points to the plan tab when there is no active plan', async () => {
+    serve({ day: emptyDay, fill: () => jsonResponse({ status: 404, title: 'Not found', detail: 'No active plan' }, 404) })
+    render(<TodayPage />)
+
+    expect(await screen.findByText('Nenhum plano ativo')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ir para o plano' })).toHaveAttribute('href', '#plano')
+  })
+
+  it('explains a failure to load and tries again', async () => {
+    serve()
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    render(<TodayPage />)
+
+    expect(await screen.findByText('Não foi possível carregar o dia')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+
+    expect(await screen.findByRole('heading', { name: 'Almoço' })).toBeInTheDocument()
+  })
+})
+
+describe('another day', () => {
+  it('does not fill an empty past day until the user asks', async () => {
+    serve({ day: (date) => (date === TODAY ? planDay : emptyDay(date)) })
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'quarta-feira, 18 de novembro' }))
+    await screen.findByText('quarta-feira, 18 de novembro')
+    expect(calls('/api/diary/2026-11-18/plan', 'POST')).toHaveLength(0)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Preencher com o plano' }))
+
+    await waitFor(() => expect(calls('/api/diary/2026-11-18/plan', 'POST')).toHaveLength(1))
+  })
+
+  it('goes back to today', async () => {
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Hoje' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Semana anterior' }))
+    expect(screen.getByRole('heading', { name: 'Diário' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar para hoje' }))
+    expect(screen.getByRole('heading', { name: 'Hoje' })).toBeInTheDocument()
+  })
+})
+
+describe('changing an entry', () => {
+  it('saves a new quantity and reloads the day', async () => {
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    openEntry('Arroz')
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    const save = within(form).getByRole('button', { name: 'Salvar' })
+    expect(save).toBeDisabled()
+    fireEvent.change(within(form).getByLabelText('Quantidade (g)'), { target: { value: '180' } })
+    fireEvent.click(save)
+
+    await waitFor(() => expect(calls('/api/diary/entries/adjusted-rice', 'PATCH')).toHaveLength(1))
+    expect(JSON.parse(String(calls('/api/diary/entries/adjusted-rice', 'PATCH')[0][1]?.body))).toEqual({
+      quantity: { amount: 180, unit: 'GRAM' },
+    })
+    await waitFor(() => expect(screen.queryByRole('form', { name: 'Editar entrada' })).not.toBeInTheDocument())
+  })
+
+  it('skips an entry from the plan and offers no removal', async () => {
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    openEntry('Arroz')
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    expect(within(form).queryByRole('button', { name: 'Excluir' })).not.toBeInTheDocument()
+    fireEvent.click(within(form).getByRole('button', { name: 'Pular' }))
+
+    await waitFor(() => expect(calls('/api/diary/entries/adjusted-rice', 'PATCH')).toHaveLength(1))
+    expect(JSON.parse(String(calls('/api/diary/entries/adjusted-rice', 'PATCH')[0][1]?.body))).toEqual({
+      quantity: { amount: 0, unit: 'GRAM' },
+    })
+  })
+
+  it('does not offer to skip an entry that is already skipped', async () => {
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    openEntry('Feijão')
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+
+    expect(within(form).queryByRole('button', { name: 'Pular' })).not.toBeInTheDocument()
+  })
+
+  it('removes an extra only after the confirmation', async () => {
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    openEntry('Maçã')
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    fireEvent.click(within(form).getByRole('button', { name: 'Excluir' }))
+    expect(await screen.findByText('Excluir do diário?')).toBeInTheDocument()
+    expect(calls('/api/diary/entries/snack-apple', 'DELETE')).toHaveLength(0)
+
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Excluir' }))
+
+    await waitFor(() => expect(calls('/api/diary/entries/snack-apple', 'DELETE')).toHaveLength(1))
+  })
+})

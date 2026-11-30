@@ -3,6 +3,7 @@ import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Spinner } from '@/components/ui/spinner'
+import { TodayPage } from './diary/TodayPage.tsx'
 import { AccountSheet } from './session/AccountSheet.tsx'
 import { LoginPage } from './session/LoginPage.tsx'
 import { useSession } from './session/useSession.ts'
@@ -65,7 +66,7 @@ function App() {
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-6">
-        {tab === 'hoje' && <ComingSoon title="Hoje" />}
+        {tab === 'hoje' && <TodayPage />}
         {tab === 'plano' && <ComingSoon title="Plano" />}
         {tab === 'peso' && <WeightPage />}
       </main>
