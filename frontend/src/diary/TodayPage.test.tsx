@@ -245,6 +245,23 @@ describe('changing an entry', () => {
     expect(preview).toHaveTextContent('Igual ao plano')
   })
 
+  it('steps the quantity by 1 g and never below zero', async () => {
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    openEntry('Arroz')
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    const amount = within(form).getByLabelText('Quantidade (g)')
+    fireEvent.click(within(form).getByRole('button', { name: 'Mais 1 g' }))
+    expect(amount).toHaveValue(251)
+
+    fireEvent.change(amount, { target: { value: '0.5' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Menos 1 g' }))
+    expect(amount).toHaveValue(0)
+    expect(within(form).getByRole('button', { name: 'Menos 1 g' })).toBeDisabled()
+  })
+
   it('saves a new quantity and reloads the day', async () => {
     serve()
     render(<TodayPage />)

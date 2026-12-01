@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
 import { usePanelSide } from '../useIsDesktop.ts'
@@ -26,6 +25,7 @@ import { MACRO_LABELS, planNote } from './diaryFormat.ts'
 import { parseNumber } from '../numbers.ts'
 import { buildChange, canRemove, canSkip, previewChange, type ChangePreview } from './entryChange.ts'
 import { MealSelect } from './MealSelect.tsx'
+import { QuantityStepper } from './QuantityStepper.tsx'
 
 type Props = {
   entry: DiaryEntry | null
@@ -128,15 +128,7 @@ function EntryForm({ entry, mealNames, onChanged }: { entry: DiaryEntry; mealNam
         <FieldGroup className="grid grid-cols-2 gap-3">
           <Field>
             <FieldLabel htmlFor="entry-amount">{quantityLabel(unit)}</FieldLabel>
-            <Input
-              id="entry-amount"
-              type="number"
-              inputMode="decimal"
-              min={0}
-              step="any"
-              value={amountText}
-              onChange={(event) => setAmountText(event.target.value)}
-            />
+            <QuantityStepper id="entry-amount" amountText={amountText} unit={unit} onChange={setAmountText} />
           </Field>
           <MealSelect id="entry-meal" value={mealName} mealNames={mealNames} onChange={setMealName} />
         </FieldGroup>
