@@ -69,7 +69,7 @@ function MonthCalendar({ date, statusOfDate, onChange }: Props) {
           caption_before_exit: 'calendar-fade-out',
           caption_after_exit: 'calendar-fade-out',
         }}
-        className="w-full rounded-xl border bg-card p-3 [--cell-size:--spacing(9)] [&_td_button]:mx-auto [&_td_button]:size-(--cell-size) [&_td_button]:aspect-auto [&_td_button]:rounded-full [&_[data-selected-single=true]]:bg-foreground [&_[data-selected-single=true]]:text-background"
+        className="w-full rounded-xl border bg-card p-3 [--cell-size:--spacing(9)]"
       />
       {resource.status === 'error' && (
         <p role="status" className="px-1 text-xs text-muted-foreground">
