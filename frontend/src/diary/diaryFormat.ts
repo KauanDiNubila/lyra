@@ -26,8 +26,8 @@ export function followsPlan(entries: DiaryEntry[]): boolean {
   return entries.some((entry) => entry.planned !== null)
 }
 
-export function differsFromPlan(kcalDifference: number): boolean {
-  return Math.round(kcalDifference * 10) !== 0
+export function showsPlanDifference(entries: DiaryEntry[], kcalDifference: number): boolean {
+  return followsPlan(entries) && Math.round(kcalDifference * 10) !== 0
 }
 
 export const MACRO_LABELS: { key: Exclude<keyof Macros, 'kcal'>; label: string }[] = [

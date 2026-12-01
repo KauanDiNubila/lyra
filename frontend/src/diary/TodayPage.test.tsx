@@ -1,11 +1,11 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { calls, fetchMock } from '../session/testSupport.ts'
-import { differsFromPlan, followsPlan, progressOf } from './diaryFormat.ts'
+import { followsPlan, progressOf, showsPlanDifference } from './diaryFormat.ts'
 import type { DiaryDay } from './diaryApi.ts'
 import { setDesktop, setWide } from '../mediaQueryTestSupport.ts'
 import { TodayPage } from './TodayPage.tsx'
-import { emptyDay, jsonResponse, lunchRice, macros, planDay, skippedBeans, zeroMacros } from './testSupport.ts'
+import { adjustedRice, emptyDay, jsonResponse, lunchRice, macros, planDay, skippedBeans, zeroMacros } from './testSupport.ts'
 
 const TODAY = '2026-11-19'
 
@@ -57,11 +57,12 @@ describe('followsPlan', () => {
   })
 })
 
-describe('differsFromPlan', () => {
-  it('ignores a difference that rounds to zero on screen', () => {
-    expect(differsFromPlan(0.04)).toBe(false)
-    expect(differsFromPlan(-0.04)).toBe(false)
-    expect(differsFromPlan(0.05)).toBe(true)
+describe('showsPlanDifference', () => {
+  it('shows only a difference from the plan that does not round to zero on screen', () => {
+    expect(showsPlanDifference([adjustedRice], 0.04)).toBe(false)
+    expect(showsPlanDifference([adjustedRice], -0.04)).toBe(false)
+    expect(showsPlanDifference([adjustedRice], 0.05)).toBe(true)
+    expect(showsPlanDifference([lunchRice], 60)).toBe(false)
   })
 })
 
@@ -237,12 +238,13 @@ describe('on a wide screen', () => {
     expect(screen.getByText(/^Plano 196/)).toBeInTheDocument()
   })
 
-  it('keeps every plan line and no side summary on a narrower screen', async () => {
+  it('has no side summary on a narrower screen and hides the same plan line', async () => {
     serve({ day: () => lunchAsPlanned })
     render(<TodayPage />)
     await screen.findByRole('heading', { name: 'Almoço' })
 
     expect(screen.queryByLabelText('Resumo do dia')).not.toBeInTheDocument()
-    expect(screen.getByText(/^Plano 320/)).toBeInTheDocument()
+    expect(screen.queryByText(/^Plano 320/)).not.toBeInTheDocument()
+    expect(screen.getByText(/^Plano 196/)).toBeInTheDocument()
   })
 })

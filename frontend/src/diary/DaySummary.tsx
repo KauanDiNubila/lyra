@@ -2,7 +2,7 @@ import { Card } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { formatGrams, formatKcal, formatKcalDifference } from '../foods/formatNutrients.ts'
 import type { DiaryDay } from './diaryApi.ts'
-import { followsPlan, MACRO_LABELS, progressOf } from './diaryFormat.ts'
+import { MACRO_LABELS, progressOf, showsPlanDifference } from './diaryFormat.ts'
 
 function Bar({ label, value, target }: { label: string; value: number; target: number }) {
   const { percent, isOver } = progressOf(value, target)
@@ -19,7 +19,7 @@ function Bar({ label, value, target }: { label: string; value: number; target: n
 export function DaySummary({ day }: { day: DiaryDay }) {
   const { total, targets } = day
   const kcalOver = targets !== null && total.kcal > targets.kcal
-  const hasPlan = followsPlan(day.meals.flatMap((meal) => meal.entries))
+  const hasPlan = showsPlanDifference(day.meals.flatMap((meal) => meal.entries), day.differenceFromPlan.kcal)
 
   return (
     <Card className="gap-5 px-5">

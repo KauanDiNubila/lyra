@@ -158,13 +158,7 @@ function DayContent({ loaded, onFill, onSelect, onAdd, onAddNow }: DayContentPro
   }
 
   const meals = day.meals.map((meal) => (
-    <MealCard
-      key={meal.name}
-      meal={meal}
-      onSelect={onSelect}
-      onAdd={() => onAdd(meal.name)}
-      showsPlanOnlyWhenDifferent={isWide}
-    />
+    <MealCard key={meal.name} meal={meal} onSelect={onSelect} onAdd={() => onAdd(meal.name)} />
   ))
 
   if (isWide) {

@@ -2,7 +2,7 @@ import { Card } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { formatGrams, formatKcal, formatKcalDifference } from '../foods/formatNutrients.ts'
 import type { DiaryDay } from './diaryApi.ts'
-import { differsFromPlan, followsPlan, MACRO_LABELS, progressOf } from './diaryFormat.ts'
+import { MACRO_LABELS, progressOf, showsPlanDifference } from './diaryFormat.ts'
 
 const RING_SIZE = 184
 const RING_STROKE = 14
@@ -56,7 +56,7 @@ function CaloriesRing({ consumed, target }: { consumed: number; target: number |
 
 export function DayPanel({ day }: { day: DiaryDay }) {
   const { total, targets } = day
-  const hasPlan = followsPlan(day.meals.flatMap((meal) => meal.entries)) && differsFromPlan(day.differenceFromPlan.kcal)
+  const hasPlan = showsPlanDifference(day.meals.flatMap((meal) => meal.entries), day.differenceFromPlan.kcal)
 
   return (
     <Card aria-label="Resumo do dia" className="gap-6 px-6 py-6">
