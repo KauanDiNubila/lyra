@@ -8,6 +8,7 @@ import {
   changeStored,
   dayOf,
   fillFromPlan,
+  markMealStored,
   lookupMockBarcode,
   MOCK_FOODS,
   quickAddStored,
@@ -99,11 +100,17 @@ export function createMockFetch(state: MockState): typeof fetch {
         : json(quickAddStored(state, newEntryDate[1], body as NewQuickEntry), 201)
     }
 
-    const diaryDate = path.match(/^\/api\/diary\/(\d{4}-\d{2}-\d{2})(\/plan)?$/)
+    const diaryDate = path.match(/^\/api\/diary\/(\d{4}-\d{2}-\d{2})(\/plan)?(\?eaten=true)?$/)
     if (diaryDate && !diaryDate[2] && method === 'GET') return json(dayOf(state, diaryDate[1]))
     if (diaryDate && diaryDate[2] && method === 'POST') {
-      const day = fillFromPlan(state, diaryDate[1])
+      const day = fillFromPlan(state, diaryDate[1], diaryDate[3] !== undefined)
       return day ? json(day) : problem(404, 'Not found', 'There is no active plan')
+    }
+    const mealDate = path.match(/^\/api\/diary\/(\d{4}-\d{2}-\d{2})\/meals\/eaten$/)?.[1]
+    if (mealDate && method === 'POST') {
+      const { mealName, eaten } = JSON.parse(String(init?.body)) as { mealName: string; eaten: boolean }
+      const day = markMealStored(state, mealDate, mealName, eaten)
+      return day ? json(day) : problem(404, 'Not found', `No meal named ${mealName} on ${mealDate}`)
     }
     const entryId = path.match(/^\/api\/diary\/entries\/([^/]+)$/)?.[1]
     if (entryId && method === 'PATCH') {

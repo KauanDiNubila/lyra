@@ -38,6 +38,22 @@ describe('the mock diary', () => {
     expect((await mockFetch(`/api/diary/entries/${rice.id}`, { method: 'DELETE' })).status).toBe(400)
   })
 
+  it('fills a past day as eaten and marks a whole meal', async () => {
+    const mockFetch = createMockFetch({ ...emptyState, entries: [] })
+
+    const eaten = await (await mockFetch('/api/diary/2026-11-29/plan?eaten=true', { method: 'POST' })).json()
+    expect(eaten.eatenTotal.kcal).toBeCloseTo(eaten.total.kcal)
+    const notYet = await (await mockFetch('/api/diary/2026-11-30/plan', { method: 'POST' })).json()
+    expect(notYet.eatenTotal.kcal).toBe(0)
+
+    const marked = await (
+      await mockFetch('/api/diary/2026-11-30/meals/eaten', { method: 'POST', body: JSON.stringify({ mealName: 'Almoço', eaten: true }) })
+    ).json()
+    expect(marked.eatenTotal.kcal).toBeCloseTo(marked.meals[1].total.kcal)
+    const missing = await mockFetch('/api/diary/2026-11-30/meals/eaten', { method: 'POST', body: JSON.stringify({ mealName: 'Ceia', eaten: true }) })
+    expect(missing.status).toBe(404)
+  })
+
   it('answers 404 when there is no plan to fill from', async () => {
     const mockFetch = createMockFetch({ ...emptyState, plans: [], entries: [] })
 

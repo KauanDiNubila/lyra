@@ -9,12 +9,13 @@ import { DateStrip } from './DateStrip.tsx'
 import { DayPanel } from './DayPanel.tsx'
 import { DaySummary } from './DaySummary.tsx'
 import { formatFullDate, todayIso } from './dates.ts'
-import type { DiaryEntry } from './diaryApi.ts'
-import { MealCard } from './MealCard.tsx'
+import { changeEntry, markMealEaten, type DiaryEntry } from './diaryApi.ts'
+import { MealCard, type Marking } from './MealCard.tsx'
 import { mealForHour } from './meals.ts'
 import { EntrySheet } from './EntrySheet.tsx'
 import { useDiaryDay, type LoadedDay } from './useDiaryDay.ts'
 import { useIsWide } from '../useIsDesktop.ts'
+import { useSubmit } from '../useSubmit.ts'
 
 export function TodayPage() {
   const [date, setDate] = useState<string>(() => todayIso())
@@ -23,6 +24,7 @@ export function TodayPage() {
   const [addingTo, setAddingTo] = useState('')
   const [isAdding, setIsAdding] = useState(false)
   const { day, reload, fill } = useDiaryDay(date)
+  const marking = useSubmit()
   const isToday = date === todayIso()
   const mealNames = day.status === 'success' ? day.data.day.meals.map((meal) => meal.name) : []
 
@@ -48,6 +50,16 @@ export function TodayPage() {
 
   function addNow() {
     add(mealForHour(new Date().getHours()))
+  }
+
+  function markAndReload(action: () => Promise<unknown>) {
+    void marking.run(action).then(reload)
+  }
+
+  const markingActions: Marking = {
+    isBusy: marking.isRunning,
+    onMeal: (mealName, eaten) => markAndReload(() => markMealEaten(date, mealName, eaten)),
+    onEntry: (entry, eaten) => markAndReload(() => changeEntry(entry.id, { eaten })),
   }
 
   return (
@@ -83,8 +95,16 @@ export function TodayPage() {
           </Button>
         </div>
       )}
+      {marking.error && <ErrorAlert title="Não foi possível marcar">{marking.error}</ErrorAlert>}
       {day.status === 'success' && (
-        <DayContent loaded={day.data} onFill={fill} onSelect={edit} onAdd={add} onAddNow={addNow} />
+        <DayContent
+          loaded={day.data}
+          onFill={fill}
+          onSelect={edit}
+          onAdd={add}
+          onAddNow={addNow}
+          marking={markingActions}
+        />
       )}
       <Button
         size="icon-lg"
@@ -119,9 +139,10 @@ type DayContentProps = {
   onSelect: (entry: DiaryEntry) => void
   onAdd: (mealName: string) => void
   onAddNow: () => void
+  marking: Marking
 }
 
-function DayContent({ loaded, onFill, onSelect, onAdd, onAddNow }: DayContentProps) {
+function DayContent({ loaded, onFill, onSelect, onAdd, onAddNow, marking }: DayContentProps) {
   const { day, hasNoPlan, fillFailure } = loaded
   const isWide = useIsWide()
 
@@ -158,7 +179,13 @@ function DayContent({ loaded, onFill, onSelect, onAdd, onAddNow }: DayContentPro
   }
 
   const meals = day.meals.map((meal) => (
-    <MealCard key={meal.name} meal={meal} onSelect={onSelect} onAdd={() => onAdd(meal.name)} />
+    <MealCard
+      key={meal.name}
+      meal={meal}
+      onSelect={onSelect}
+      onAdd={() => onAdd(meal.name)}
+      marking={isWide ? marking : undefined}
+    />
   ))
 
   if (isWide) {

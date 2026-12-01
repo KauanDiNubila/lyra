@@ -18,7 +18,8 @@ function serve({ day = () => planDay, fill = () => jsonResponse(planDay) }: Serv
   fetchMock.mockImplementation(async (url, init) => {
     const path = String(url)
     const method = init?.method ?? 'GET'
-    if (path.endsWith('/plan') && method === 'POST') return fill()
+    if (path.includes('/plan') && method === 'POST') return fill()
+    if (path.endsWith('/meals/eaten')) return jsonResponse(planDay)
     if (path.startsWith('/api/diary/entries/') && method === 'DELETE') return new Response(null, { status: 204 })
     if (path.startsWith('/api/diary/entries/')) return jsonResponse({})
     const date = path.replace('/api/diary/', '')
@@ -116,7 +117,18 @@ describe('another day', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Preencher com o plano' }))
 
-    await waitFor(() => expect(calls('/api/diary/2026-11-18/plan', 'POST')).toHaveLength(1))
+    await waitFor(() => expect(calls('/api/diary/2026-11-18/plan?eaten=true', 'POST')).toHaveLength(1))
+  })
+
+  it('fills an empty future day as not eaten yet', async () => {
+    serve({ day: (date) => (date === TODAY ? planDay : emptyDay(date)) })
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'sexta-feira, 20 de novembro' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Preencher com o plano' }))
+
+    await waitFor(() => expect(calls('/api/diary/2026-11-20/plan', 'POST')).toHaveLength(1))
   })
 
   it('goes back to today', async () => {
@@ -246,5 +258,55 @@ describe('on a wide screen', () => {
     expect(screen.queryByLabelText('Resumo do dia')).not.toBeInTheDocument()
     expect(screen.queryByText(/^Plano 320/)).not.toBeInTheDocument()
     expect(screen.getByText(/^Plano 196/)).toBeInTheDocument()
+  })
+})
+
+describe('marking what was eaten on a wide screen', () => {
+  it('counts only what was eaten in the summary and shows each meal as done, partly done or not', async () => {
+    setWide(true)
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    expect(within(screen.getByLabelText('Resumo do dia')).getByText('1.750 kcal')).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Almoço feita' })).toHaveAttribute('data-state', 'unchecked')
+    expect(screen.getByRole('checkbox', { name: 'Jantar feita' })).toHaveAttribute('data-state', 'checked')
+    expect(screen.queryByRole('checkbox', { name: 'Feijão comido' })).not.toBeInTheDocument()
+  })
+
+  it('marks one food as eaten and reloads the day', async () => {
+    setWide(true)
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Arroz, tipo 1, cozido comido' }))
+
+    await waitFor(() => expect(calls('/api/diary/entries/adjusted-rice', 'PATCH')).toHaveLength(1))
+    expect(JSON.parse(String(calls('/api/diary/entries/adjusted-rice', 'PATCH')[0][1]?.body))).toEqual({ eaten: true })
+    await waitFor(() => expect(calls(`/api/diary/${TODAY}`)).toHaveLength(2))
+  })
+
+  it('marks a whole meal at once', async () => {
+    setWide(true)
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Jantar feita' }))
+
+    await waitFor(() => expect(calls(`/api/diary/${TODAY}/meals/eaten`, 'POST')).toHaveLength(1))
+    expect(JSON.parse(String(calls(`/api/diary/${TODAY}/meals/eaten`, 'POST')[0][1]?.body))).toEqual({
+      mealName: 'Jantar',
+      eaten: false,
+    })
+  })
+
+  it('offers no marks on a narrower screen', async () => {
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
 })

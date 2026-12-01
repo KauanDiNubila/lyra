@@ -55,21 +55,21 @@ function CaloriesRing({ consumed, target }: { consumed: number; target: number |
 }
 
 export function DayPanel({ day }: { day: DiaryDay }) {
-  const { total, targets } = day
+  const { eatenTotal: eaten, targets } = day
   const hasPlan = showsPlanDifference(day.meals.flatMap((meal) => meal.entries), day.differenceFromPlan.kcal)
 
   return (
     <Card aria-label="Resumo do dia" className="gap-6 px-6 py-6">
-      <CaloriesRing consumed={total.kcal} target={targets?.kcal ?? null} />
+      <CaloriesRing consumed={eaten.kcal} target={targets?.kcal ?? null} />
       <dl className="flex flex-col gap-4">
         {MACRO_LABELS.map(({ key, label }) => {
-          const { percent, isOver } = targets ? progressOf(total[key], targets[key]) : { percent: 0, isOver: false }
+          const { percent, isOver } = targets ? progressOf(eaten[key], targets[key]) : { percent: 0, isOver: false }
           return (
             <div key={key} className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-sm text-muted-foreground">{label}</dt>
                 <dd className="tabular-nums">
-                  <span className="text-lg font-semibold">{formatGrams(total[key])}</span>
+                  <span className="text-lg font-semibold">{formatGrams(eaten[key])}</span>
                   {targets && <span className="text-sm text-muted-foreground"> / {formatGrams(targets[key])}</span>}
                 </dd>
               </div>
