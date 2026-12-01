@@ -11,7 +11,7 @@ export function DateStrip({ date, onChange }: Props) {
   const today = todayIso()
 
   return (
-    <nav aria-label="Dias" className="glass sticky top-16 z-5 flex items-center gap-1 rounded-2xl p-1.5">
+    <nav aria-label="Dias" className="glass sticky top-16 z-5 md:top-4 flex items-center gap-1 rounded-2xl p-1.5">
       <Button variant="ghost" size="icon-lg" className="shrink-0 rounded-xl" onClick={() => onChange(shiftDay(date, -7))}>
         <ChevronLeft aria-hidden />
         <span className="sr-only">Semana anterior</span>

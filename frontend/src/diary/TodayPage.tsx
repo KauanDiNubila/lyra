@@ -49,17 +49,23 @@ export function TodayPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5 pb-16 md:pb-20">
+    <div className="flex flex-col gap-5 pb-16 md:pb-6">
       <div className="flex items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{isToday ? 'Hoje' : 'Diário'}</h1>
           <p className="text-sm text-muted-foreground first-letter:uppercase">{formatFullDate(date)}</p>
         </div>
-        {!isToday && (
-          <Button variant="outline" onClick={() => setDate(todayIso())}>
-            Voltar para hoje
+        <div className="flex gap-2">
+          {!isToday && (
+            <Button variant="outline" onClick={() => setDate(todayIso())}>
+              Voltar para hoje
+            </Button>
+          )}
+          <Button className="hidden bg-accent text-accent-foreground hover:bg-accent/90 md:inline-flex" onClick={addNow}>
+            <Plus aria-hidden />
+            Adicionar
           </Button>
-        )}
+        </div>
       </div>
       <DateStrip date={date} onChange={setDate} />
       {day.status === 'loading' && (
@@ -80,7 +86,7 @@ export function TodayPage() {
       )}
       <Button
         size="icon-lg"
-        className="fixed right-4 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+4.75rem)] z-10 size-14 rounded-full bg-accent text-accent-foreground shadow-lg hover:bg-accent/90 md:right-8 md:bottom-8"
+        className="fixed right-4 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+4.75rem)] z-10 size-14 rounded-full bg-accent text-accent-foreground shadow-lg hover:bg-accent/90 md:hidden"
         onClick={addNow}
       >
         <Plus className="size-6" aria-hidden />
