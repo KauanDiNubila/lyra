@@ -16,7 +16,7 @@ import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
-import { useIsDesktop } from '../useIsDesktop.ts'
+import { usePanelSide } from '../useIsDesktop.ts'
 import { parseNumber } from '../numbers.ts'
 import { useAsyncResource } from '../useAsyncResource.ts'
 import { useSubmit } from '../useSubmit.ts'
@@ -42,7 +42,7 @@ export function PlanEditor({ target, isOpen, onClose, onSaved }: Props) {
   const [isDirty, setIsDirty] = useState(false)
   const [isConfirmingDiscard, setIsConfirmingDiscard] = useState(false)
 
-  const isDesktop = useIsDesktop()
+  const side = usePanelSide()
 
   function requestClose() {
     if (isDirty) setIsConfirmingDiscard(true)
@@ -57,7 +57,7 @@ export function PlanEditor({ target, isOpen, onClose, onSaved }: Props) {
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && requestClose()}>
       <SheetContent
-        side={isDesktop ? 'right' : 'bottom'}
+        side={side}
         showCloseButton={false}
         className="gap-0 overflow-y-auto border-0 bg-background p-0 data-[side=bottom]:h-dvh data-[side=right]:w-full data-[side=right]:border-l data-[side=right]:sm:max-w-2xl"
       >

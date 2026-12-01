@@ -5,7 +5,7 @@ import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
-import { useIsDesktop } from '../useIsDesktop.ts'
+import { usePanelSide } from '../useIsDesktop.ts'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { BarcodeLookup } from '../foods/BarcodeLookup.tsx'
 import type { Food } from '../foods/foodApi.ts'
@@ -28,12 +28,12 @@ type Props = {
 }
 
 export function AddSheet({ date, mealName, isOpen, mealNames, onClose, onAdded }: Props) {
-  const isDesktop = useIsDesktop()
+  const side = usePanelSide()
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
-        side={isDesktop ? 'right' : 'bottom'}
+        side={side}
         className="glass overflow-y-auto border-0 bg-(--glass-surface) [--glass-tint:var(--glass-sheet)] data-[side=bottom]:mx-auto data-[side=bottom]:max-h-[90dvh] data-[side=bottom]:max-w-lg data-[side=bottom]:rounded-t-3xl data-[side=bottom]:pb-[max(1rem,env(safe-area-inset-bottom))] data-[side=right]:w-full data-[side=right]:sm:max-w-md"
       >
         <SheetHeader className="pb-0">
