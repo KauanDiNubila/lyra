@@ -42,7 +42,7 @@ export function WeightPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <h1 className="text-2xl font-semibold tracking-tight">Peso</h1>
       {weights.status === 'success' && <WeightTrend weights={weights.data} />}
       <form onSubmit={submit} aria-label="Registrar peso" className="flex flex-col gap-4">

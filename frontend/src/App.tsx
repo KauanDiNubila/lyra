@@ -1,6 +1,5 @@
 import { CalendarDays, ClipboardList, Scale, type LucideIcon } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
-import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { TodayPage } from './diary/TodayPage.tsx'
@@ -70,7 +69,7 @@ function App() {
           </div>
         </div>
       </header>
-      <main className={cn('mx-auto max-w-3xl px-4 py-6', tab === 'hoje' && 'lg:max-w-6xl lg:px-8')}>
+      <main className="px-4 py-6 lg:px-8">
         {tab === 'hoje' && <TodayPage />}
         {tab === 'plano' && <PlansPage />}
         {tab === 'peso' && <WeightPage />}
