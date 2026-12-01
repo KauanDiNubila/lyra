@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
 import { jsonResponse } from './diary/testSupport.ts'
 import { calls, fetchMock, USER } from './session/testSupport.ts'
+import { setDesktop } from './mediaQueryTestSupport.ts'
 import { tabFromHash } from './useHashTab.ts'
 
 beforeEach(() => {
@@ -121,3 +122,37 @@ describe('the theme', () => {
   })
 })
 
+describe('the account menu on a desktop', () => {
+  afterEach(() => {
+    localStorage.clear()
+    document.documentElement.classList.remove('dark')
+  })
+
+  async function openMenu() {
+    setDesktop(true)
+    render(<App />)
+    fireEvent.keyDown(await screen.findByRole('button', { name: 'Conta' }), { key: 'ArrowDown' })
+    return screen.findByRole('menu')
+  }
+
+  it('opens a menu instead of a panel and changes the theme', async () => {
+    const menu = await openMenu()
+
+    expect(within(menu).getByText('ana@example.com')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    fireEvent.click(within(menu).getByRole('menuitemradio', { name: 'Escuro' }))
+
+    await waitFor(() => expect(document.documentElement).toHaveClass('dark'))
+  })
+
+  it('deletes the account only after the confirmation', async () => {
+    const menu = await openMenu()
+
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Excluir conta' }))
+    expect(await screen.findByText('Excluir a conta?')).toBeInTheDocument()
+    expect(calls('/api/me', 'DELETE')).toHaveLength(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir para sempre' }))
+
+    await waitFor(() => expect(calls('/api/me', 'DELETE')).toHaveLength(1))
+  })
+})
