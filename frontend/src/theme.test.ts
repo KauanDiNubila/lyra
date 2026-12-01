@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import indexHtml from '../index.html?raw'
 import { DARK_QUERY, isDark, readThemeChoice, STORAGE_KEY, useTheme } from './theme.ts'
-import { setSystemDark, systemListenerCount } from './themeTestSupport.ts'
+import { setSystemDark, systemListenerCount } from './mediaQueryTestSupport.ts'
 
 describe('isDark', () => {
   it('follows the system only when the choice is system', () => {

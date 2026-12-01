@@ -7,5 +7,5 @@ import java.time.LocalDate;
 
 public interface FillDayFromPlanUseCase {
 
-    DiaryDay fillDay(UserId userId, LocalDate date);
+    DiaryDay fillDay(UserId userId, LocalDate date, boolean eaten);
 }

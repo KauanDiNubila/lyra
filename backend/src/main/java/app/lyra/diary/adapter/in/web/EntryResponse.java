@@ -15,11 +15,12 @@ record EntryResponse(
         QuantityJson quantity,
         MacrosJson macros,
         Origin origin,
-        PlannedResponse planned) {
+        PlannedResponse planned,
+        boolean eaten) {
 
     static EntryResponse from(DiaryEntry entry) {
         return new EntryResponse(entry.getId(), entry.getDate(), entry.getMealName(), entry.getFoodId(),
                 entry.getFoodName(), QuantityJson.from(entry.getQuantity()), MacrosJson.from(entry.macros()),
-                entry.origin(), entry.getPlanned().map(PlannedResponse::from).orElse(null));
+                entry.origin(), entry.getPlanned().map(PlannedResponse::from).orElse(null), entry.isEaten());
     }
 }

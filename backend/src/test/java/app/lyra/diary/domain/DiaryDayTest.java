@@ -161,9 +161,23 @@ class DiaryDayTest {
         assertThatThrownBy(() -> new DiaryDay(DATE, List.of(), null)).isInstanceOf(InvalidInputException.class);
     }
 
+    @Test
+    void sumsOnlyWhatWasEatenInTheDayAndInEachMeal() {
+        DiaryEntry eatenRice = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("100"), 0, false).withEaten(true);
+        DiaryEntry beansNotYet = DiaryEntry.fromPlan(BEANS, DATE, "Almoço", grams("100"), 1, false);
+        DiaryEntry dinnerNotYet = DiaryEntry.fromPlan(RICE, DATE, "Jantar", grams("50"), 2, false);
+
+        DiaryDay day = new DiaryDay(DATE, List.of(eatenRice, beansNotYet, dinnerNotYet));
+
+        assertThat(day.eatenTotal().kcal()).isEqualByComparingTo("128");
+        assertThat(day.total().kcal()).isEqualByComparingTo("268");
+        assertThat(day.meals().get(0).eatenTotal().kcal()).isEqualByComparingTo("128");
+        assertThat(day.meals().get(1).eatenTotal()).isEqualTo(Macros.ZERO);
+    }
+
     private static DiaryDay dayWithAdjustedSkippedAndExtra(Optional<Macros> targets) {
-        DiaryEntry adjusted = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 0).withQuantity(grams("250"));
-        DiaryEntry skipped = DiaryEntry.fromPlan(BEANS, DATE, "Jantar", grams("100"), 1).withQuantity(grams("0"));
+        DiaryEntry adjusted = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 0, false).withQuantity(grams("250"));
+        DiaryEntry skipped = DiaryEntry.fromPlan(BEANS, DATE, "Jantar", grams("100"), 1, false).withQuantity(grams("0"));
         DiaryEntry extra = DiaryEntry.log(BEANS, DATE, "Lanche", grams("50"));
         return new DiaryDay(DATE, List.of(adjusted, skipped, extra), targets);
     }

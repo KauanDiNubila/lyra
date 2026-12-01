@@ -4,9 +4,9 @@ import app.lyra.diary.application.port.in.ChangeEntryUseCase.ChangeEntryCommand;
 
 import java.util.UUID;
 
-record ChangeEntryRequest(UUID foodId, QuantityJson quantity, String mealName) {
+record ChangeEntryRequest(UUID foodId, QuantityJson quantity, String mealName, Boolean eaten) {
 
     ChangeEntryCommand toCommand() {
-        return new ChangeEntryCommand(foodId, quantity == null ? null : quantity.toDomain(), mealName);
+        return new ChangeEntryCommand(foodId, quantity == null ? null : quantity.toDomain(), mealName, eaten);
     }
 }

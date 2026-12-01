@@ -20,5 +20,7 @@ public interface DiaryEntryRepository {
 
     List<DiaryEntry> findAll(UserId user);
 
+    int markMealEaten(UserId user, LocalDate date, String mealName, boolean eaten);
+
     void deleteById(UserId user, UUID id);
 }

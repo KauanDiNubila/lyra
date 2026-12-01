@@ -11,11 +11,11 @@ public interface ChangeEntryUseCase {
 
     DiaryEntry change(UserId userId, UUID entryId, ChangeEntryCommand command);
 
-    record ChangeEntryCommand(UUID foodId, Quantity quantity, String mealName) {
+    record ChangeEntryCommand(UUID foodId, Quantity quantity, String mealName, Boolean eaten) {
 
         public ChangeEntryCommand {
-            if (foodId == null && quantity == null && mealName == null) {
-                throw new InvalidInputException("Nothing to change: send a quantity, a food or a meal");
+            if (foodId == null && quantity == null && mealName == null && eaten == null) {
+                throw new InvalidInputException("Nothing to change: send a quantity, a food, a meal or eaten");
             }
             if (foodId != null && quantity == null) {
                 throw new InvalidInputException("Changing the food needs the quantity");

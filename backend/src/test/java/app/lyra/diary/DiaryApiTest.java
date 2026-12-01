@@ -201,6 +201,49 @@ class DiaryApiTest {
     }
 
     @Test
+    void aDayFilledFromThePlanCountsOnlyWhatIsMarkedAsEaten() throws Exception {
+        String rice = createFood("Arroz de teste", 100);
+        String chicken = createFood("Frango de teste", 200);
+        createActivePlan(threeItems(rice, chicken));
+
+        String filled = perform(post(DAY + "/plan"))
+                .andExpect(jsonPath("$.meals[0].entries[0].eaten").value(false))
+                .andExpect(jsonPath("$.eatenTotal.kcal").value(0))
+                .andExpect(jsonPath("$.total.kcal").value(350))
+                .andReturn().getResponse().getContentAsString();
+        String dinnerRice = JsonPath.read(filled, "$.meals[1].entries[0].id");
+
+        perform(post(DAY + "/meals/eaten").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mealName\": \"Almoço\", \"eaten\": true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.meals[0].eatenTotal.kcal").value(150))
+                .andExpect(jsonPath("$.eatenTotal.kcal").value(150));
+        patchEntry(dinnerRice, "{\"eaten\": true}").andExpect(jsonPath("$.eaten").value(true));
+        logEntry(rice, "Lanche", "50");
+
+        perform(get(DAY))
+                .andExpect(jsonPath("$.meals[1].eatenTotal.kcal").value(100))
+                .andExpect(jsonPath("$.meals[2].entries[0].eaten").value(true))
+                .andExpect(jsonPath("$.eatenTotal.kcal").value(300))
+                .andExpect(jsonPath("$.total.kcal").value(400));
+
+        perform(post(DAY + "/meals/eaten").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mealName\": \"Ceia\", \"eaten\": true}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void aPastDayFilledAsEatenCountsTheWholePlan() throws Exception {
+        String rice = createFood("Arroz de teste", 100);
+        String chicken = createFood("Frango de teste", 200);
+        createActivePlan(threeItems(rice, chicken));
+
+        perform(post(DAY + "/plan").param("eaten", "true"))
+                .andExpect(jsonPath("$.meals[0].entries[0].eaten").value(true))
+                .andExpect(jsonPath("$.eatenTotal.kcal").value(350));
+    }
+
+    @Test
     void aDayFilledFromThePlanThenAdjustedSwappedSkippedAndRenamed() throws Exception {
         String rice = createFood("Arroz de teste", 100);
         String chicken = createFood("Frango de teste", 200);

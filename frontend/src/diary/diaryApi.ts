@@ -27,12 +27,14 @@ export type DiaryEntry = {
   macros: Macros
   origin: Origin
   planned: Planned | null
+  eaten: boolean
 }
 
 export type Meal = {
   name: string
   entries: DiaryEntry[]
   total: Macros
+  eatenTotal: Macros
   plannedTotal: Macros
   differenceFromPlan: Macros
 }
@@ -41,6 +43,7 @@ export type DiaryDay = {
   date: string
   meals: Meal[]
   total: Macros
+  eatenTotal: Macros
   plannedTotal: Macros
   differenceFromPlan: Macros
   targets: Macros | null
@@ -57,6 +60,7 @@ export type EntryChange = {
   foodId?: string
   quantity?: Quantity
   mealName?: string
+  eaten?: boolean
 }
 
 export async function fetchDay(date: string, signal: AbortSignal): Promise<DiaryDay> {
@@ -64,8 +68,8 @@ export async function fetchDay(date: string, signal: AbortSignal): Promise<Diary
   return readJson<DiaryDay>(response)
 }
 
-export async function fillDay(date: string): Promise<DiaryDay | null> {
-  const response = await send(`/api/diary/${date}/plan`, { method: 'POST' })
+export async function fillDay(date: string, eaten: boolean): Promise<DiaryDay | null> {
+  const response = await send(`/api/diary/${date}/plan${eaten ? '?eaten=true' : ''}`, { method: 'POST' })
   try {
     return await readJson<DiaryDay>(response)
   } catch (cause) {
@@ -90,6 +94,15 @@ export async function changeEntry(id: string, change: EntryChange): Promise<Diar
     body: JSON.stringify(change),
   })
   return readJson<DiaryEntry>(response)
+}
+
+export async function markMealEaten(date: string, mealName: string, eaten: boolean): Promise<DiaryDay> {
+  const response = await send(`/api/diary/${date}/meals/eaten`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mealName, eaten }),
+  })
+  return readJson<DiaryDay>(response)
 }
 
 export async function removeEntry(id: string): Promise<void> {

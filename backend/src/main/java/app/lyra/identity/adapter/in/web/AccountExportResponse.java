@@ -101,13 +101,14 @@ record AccountExportResponse(
 
     record ExportDiaryEntryJson(UUID id, LocalDate date, String mealName, UUID foodId, String foodName,
                           BigDecimal referenceAmount, String referenceUnit, ExportNutrientsJson nutrients,
-                          BigDecimal quantityAmount, String quantityUnit, ExportPlannedJson planned) {
+                          BigDecimal quantityAmount, String quantityUnit, ExportPlannedJson planned, boolean eaten) {
 
         static ExportDiaryEntryJson from(DiaryEntry entry) {
             return new ExportDiaryEntryJson(entry.getId(), entry.getDate(), entry.getMealName(), entry.getFoodId(),
                     entry.getFoodName(), entry.getFoodReference().amount(), entry.getFoodReference().unit().name(),
                     ExportNutrientsJson.from(entry.getNutrients()), entry.getQuantity().amount(),
-                    entry.getQuantity().unit().name(), entry.getPlanned().map(ExportPlannedJson::from).orElse(null));
+                    entry.getQuantity().unit().name(), entry.getPlanned().map(ExportPlannedJson::from).orElse(null),
+                    entry.isEaten());
         }
     }
 

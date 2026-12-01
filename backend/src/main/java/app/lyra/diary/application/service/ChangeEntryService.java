@@ -32,6 +32,9 @@ class ChangeEntryService implements ChangeEntryUseCase {
         if (command.mealName() != null) {
             changed = changed.withMealName(command.mealName());
         }
+        if (command.eaten() != null) {
+            changed = changed.withEaten(command.eaten());
+        }
         diaryEntryRepository.save(userId, changed);
         return changed;
     }

@@ -179,7 +179,7 @@ class DiaryEntryTest {
     void anEntryFromThePlanRemembersWhatWasPlanned() {
         Food rice = Food.custom("Arroz", HUNDRED_GRAMS, RICE);
 
-        DiaryEntry entry = DiaryEntry.fromPlan(rice, DATE, " Almoço ", grams("150"), 3);
+        DiaryEntry entry = DiaryEntry.fromPlan(rice, DATE, " Almoço ", grams("150"), 3, false);
 
         Planned planned = entry.getPlanned().orElseThrow();
         assertThat(planned.foodId()).isEqualTo(rice.getId());
@@ -236,7 +236,7 @@ class DiaryEntryTest {
     @Test
     void goingBackToThePlannedFoodIsThePlanAgain() {
         Food rice = Food.custom("Arroz", HUNDRED_GRAMS, RICE);
-        DiaryEntry entry = DiaryEntry.fromPlan(rice, DATE, "Almoço", grams("150"), 0);
+        DiaryEntry entry = DiaryEntry.fromPlan(rice, DATE, "Almoço", grams("150"), 0, false);
 
         DiaryEntry back = entry.withFood(chicken(), grams("120")).withFood(rice, grams("150"));
 
@@ -310,8 +310,39 @@ class DiaryEntryTest {
                 .hasMessage("Meal name must have between 1 and 50 characters");
     }
 
+    @Test
+    void anEntryLoggedByHandIsEatenAndOneFromThePlanIsWhatTheFillAsked() {
+        Food rice = Food.custom("Arroz", HUNDRED_GRAMS, RICE);
+
+        assertThat(DiaryEntry.log(rice, DATE, "Almoço", grams("150")).isEaten()).isTrue();
+        assertThat(DiaryEntry.fromPlan(rice, DATE, "Almoço", grams("150"), 0, false).isEaten()).isFalse();
+        assertThat(DiaryEntry.fromPlan(rice, DATE, "Almoço", grams("150"), 0, true).isEaten()).isTrue();
+    }
+
+    @Test
+    void withEatenChangesOnlyTheMark() {
+        DiaryEntry entry = planEntry("150");
+
+        DiaryEntry eaten = entry.withEaten(true);
+
+        assertThat(eaten.isEaten()).isTrue();
+        assertThat(eaten.getId()).isEqualTo(entry.getId());
+        assertThat(eaten.getQuantity()).isEqualTo(entry.getQuantity());
+        assertThat(eaten.getPlanned()).isEqualTo(entry.getPlanned());
+        assertThat(eaten.getMealName()).isEqualTo(entry.getMealName());
+    }
+
+    @Test
+    void everyChangeKeepsTheMark() {
+        DiaryEntry eaten = planEntry("150").withEaten(true);
+
+        assertThat(eaten.withQuantity(grams("200")).isEaten()).isTrue();
+        assertThat(eaten.withFood(chicken(), grams("120")).isEaten()).isTrue();
+        assertThat(eaten.withMealName("Jantar").isEaten()).isTrue();
+    }
+
     private static DiaryEntry planEntry(String grams) {
-        return DiaryEntry.fromPlan(Food.custom("Arroz", HUNDRED_GRAMS, RICE), DATE, "Almoço", grams(grams), 0);
+        return DiaryEntry.fromPlan(Food.custom("Arroz", HUNDRED_GRAMS, RICE), DATE, "Almoço", grams(grams), 0, false);
     }
 
     private static Food chicken() {

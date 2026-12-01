@@ -6,13 +6,16 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '
 import { Spinner } from '@/components/ui/spinner'
 import { AddSheet } from './AddSheet.tsx'
 import { DateStrip } from './DateStrip.tsx'
+import { DayPanel } from './DayPanel.tsx'
 import { DaySummary } from './DaySummary.tsx'
 import { formatFullDate, todayIso } from './dates.ts'
-import type { DiaryEntry } from './diaryApi.ts'
-import { MealCard } from './MealCard.tsx'
+import { changeEntry, markMealEaten, type DiaryEntry } from './diaryApi.ts'
+import { MealCard, type Marking } from './MealCard.tsx'
 import { mealForHour } from './meals.ts'
 import { EntrySheet } from './EntrySheet.tsx'
 import { useDiaryDay, type LoadedDay } from './useDiaryDay.ts'
+import { useIsWide } from '../useIsDesktop.ts'
+import { useSubmit } from '../useSubmit.ts'
 
 export function TodayPage() {
   const [date, setDate] = useState<string>(() => todayIso())
@@ -21,6 +24,7 @@ export function TodayPage() {
   const [addingTo, setAddingTo] = useState('')
   const [isAdding, setIsAdding] = useState(false)
   const { day, reload, fill } = useDiaryDay(date)
+  const marking = useSubmit()
   const isToday = date === todayIso()
   const mealNames = day.status === 'success' ? day.data.day.meals.map((meal) => meal.name) : []
 
@@ -48,18 +52,34 @@ export function TodayPage() {
     add(mealForHour(new Date().getHours()))
   }
 
+  function markAndReload(action: () => Promise<unknown>) {
+    void marking.run(action).then(reload)
+  }
+
+  const markingActions: Marking = {
+    isBusy: marking.isRunning,
+    onMeal: (mealName, eaten) => markAndReload(() => markMealEaten(date, mealName, eaten)),
+    onEntry: (entry, eaten) => markAndReload(() => changeEntry(entry.id, { eaten })),
+  }
+
   return (
-    <div className="flex flex-col gap-5 pb-16 md:pb-20">
+    <div className="mx-auto flex max-w-3xl flex-col gap-5 pb-16 md:pb-6 lg:max-w-6xl">
       <div className="flex items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{isToday ? 'Hoje' : 'Diário'}</h1>
           <p className="text-sm text-muted-foreground first-letter:uppercase">{formatFullDate(date)}</p>
         </div>
-        {!isToday && (
-          <Button variant="outline" onClick={() => setDate(todayIso())}>
-            Voltar para hoje
+        <div className="flex gap-2">
+          {!isToday && (
+            <Button variant="outline" onClick={() => setDate(todayIso())}>
+              Voltar para hoje
+            </Button>
+          )}
+          <Button className="hidden bg-accent text-accent-foreground hover:bg-accent/90 md:inline-flex" onClick={addNow}>
+            <Plus aria-hidden />
+            Adicionar
           </Button>
-        )}
+        </div>
       </div>
       <DateStrip date={date} onChange={setDate} />
       {day.status === 'loading' && (
@@ -75,12 +95,20 @@ export function TodayPage() {
           </Button>
         </div>
       )}
+      {marking.error && <ErrorAlert title="Não foi possível marcar">{marking.error}</ErrorAlert>}
       {day.status === 'success' && (
-        <DayContent loaded={day.data} onFill={fill} onSelect={edit} onAdd={add} onAddNow={addNow} />
+        <DayContent
+          loaded={day.data}
+          onFill={fill}
+          onSelect={edit}
+          onAdd={add}
+          onAddNow={addNow}
+          marking={markingActions}
+        />
       )}
       <Button
         size="icon-lg"
-        className="fixed right-4 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+4.75rem)] z-10 size-14 rounded-full bg-accent text-accent-foreground shadow-lg hover:bg-accent/90 md:right-8 md:bottom-8"
+        className="fixed right-4 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+4.75rem)] z-10 size-14 rounded-full bg-accent text-accent-foreground shadow-lg hover:bg-accent/90 md:hidden"
         onClick={addNow}
       >
         <Plus className="size-6" aria-hidden />
@@ -111,10 +139,12 @@ type DayContentProps = {
   onSelect: (entry: DiaryEntry) => void
   onAdd: (mealName: string) => void
   onAddNow: () => void
+  marking: Marking
 }
 
-function DayContent({ loaded, onFill, onSelect, onAdd, onAddNow }: DayContentProps) {
+function DayContent({ loaded, onFill, onSelect, onAdd, onAddNow, marking }: DayContentProps) {
   const { day, hasNoPlan, fillFailure } = loaded
+  const isWide = useIsWide()
 
   if (day.meals.length === 0) {
     return (
@@ -148,12 +178,31 @@ function DayContent({ loaded, onFill, onSelect, onAdd, onAddNow }: DayContentPro
     )
   }
 
+  const meals = day.meals.map((meal) => (
+    <MealCard
+      key={meal.name}
+      meal={meal}
+      onSelect={onSelect}
+      onAdd={() => onAdd(meal.name)}
+      marking={isWide ? marking : undefined}
+    />
+  ))
+
+  if (isWide) {
+    return (
+      <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] items-start gap-6">
+        <div className="flex flex-col gap-4">{meals}</div>
+        <aside className="sticky top-28">
+          <DayPanel day={day} />
+        </aside>
+      </div>
+    )
+  }
+
   return (
     <>
       <DaySummary day={day} />
-      {day.meals.map((meal) => (
-        <MealCard key={meal.name} meal={meal} onSelect={onSelect} onAdd={() => onAdd(meal.name)} />
-      ))}
+      {meals}
     </>
   )
 }

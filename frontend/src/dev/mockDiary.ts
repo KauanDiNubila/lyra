@@ -10,6 +10,7 @@ export type StoredEntry = {
   foodId: string
   quantity: Quantity
   planned: PlanItem | null
+  eaten: boolean
 }
 
 export type DiaryState = {
@@ -38,22 +39,22 @@ export const MOCK_FOODS: Food[] = [
 
 let nextId = 1
 
-function fromPlan(date: string, plan: MockPlan): StoredEntry[] {
+function fromPlan(date: string, plan: MockPlan, eaten: boolean): StoredEntry[] {
   return plan.meals.flatMap((meal) =>
-    meal.items.map((item) => ({ id: `entry-${nextId++}`, date, mealName: meal.name, foodId: item.foodId, quantity: item.quantity, planned: item })),
+    meal.items.map((item) => ({ id: `entry-${nextId++}`, date, mealName: meal.name, foodId: item.foodId, quantity: item.quantity, planned: item, eaten })),
   )
 }
 
 export function seedEntries(today = todayIso()): StoredEntry[] {
   const yesterday = shiftDay(today, -1)
-  return fromPlan(yesterday, MOCK_PLAN)
+  return fromPlan(yesterday, MOCK_PLAN, true)
     .map((entry) => {
       if (entry.mealName === 'Almoço' && entry.foodId === 'rice') return { ...entry, quantity: { amount: 220, unit: 'GRAM' as const } }
       if (entry.mealName === 'Lanche') return { ...entry, quantity: { amount: 0, unit: 'GRAM' as const } }
       if (entry.mealName === 'Jantar' && entry.foodId === 'fish') return { ...entry, foodId: 'chicken', quantity: { amount: 130, unit: 'GRAM' as const } }
       return entry
     })
-    .concat({ id: `entry-${nextId++}`, date: yesterday, mealName: 'Lanche', foodId: 'chocolate', quantity: { amount: 25, unit: 'GRAM' }, planned: null })
+    .concat({ id: `entry-${nextId++}`, date: yesterday, mealName: 'Lanche', foodId: 'chocolate', quantity: { amount: 25, unit: 'GRAM' }, planned: null, eaten: true })
 }
 
 const zero: Macros = { kcal: 0, protein: 0, carbohydrate: 0, fat: 0 }
@@ -97,6 +98,7 @@ function toEntry(state: DiaryState, entry: StoredEntry): DiaryEntry {
     quantity: entry.quantity,
     macros: macrosOf(eaten, entry.quantity),
     origin: originOf(entry),
+    eaten: entry.eaten,
     planned:
       entry.planned && plannedFood
         ? { foodId: plannedFood.id, foodName: plannedFood.name, quantity: entry.planned.quantity, macros: macrosOf(plannedFood, entry.planned.quantity) }
@@ -110,16 +112,19 @@ export function dayOf(state: DiaryState, date: string): DiaryDay {
   const meals: Meal[] = mealNames.map((name) => {
     const mealEntries = entries.filter((entry) => entry.mealName === name)
     const total = sum(mealEntries.map((entry) => entry.macros))
+    const eatenTotal = sum(mealEntries.filter((entry) => entry.eaten).map((entry) => entry.macros))
     const plannedTotal = sum(mealEntries.map((entry) => entry.planned?.macros ?? zero))
-    return { name, entries: mealEntries, total, plannedTotal, differenceFromPlan: subtract(total, plannedTotal) }
+    return { name, entries: mealEntries, total, eatenTotal, plannedTotal, differenceFromPlan: subtract(total, plannedTotal) }
   })
   const total = sum(meals.map((meal) => meal.total))
+  const eatenTotal = sum(meals.map((meal) => meal.eatenTotal))
   const plannedTotal = sum(meals.map((meal) => meal.plannedTotal))
   const targets = activePlan(state)?.targets ?? null
   return {
     date,
     meals,
     total,
+    eatenTotal,
     plannedTotal,
     differenceFromPlan: subtract(total, plannedTotal),
     targets,
@@ -127,11 +132,17 @@ export function dayOf(state: DiaryState, date: string): DiaryDay {
   }
 }
 
-export function fillFromPlan(state: DiaryState, date: string): DiaryDay | null {
+export function fillFromPlan(state: DiaryState, date: string, eaten: boolean): DiaryDay | null {
   if (state.entries.some((entry) => entry.date === date)) return dayOf(state, date)
   const plan = activePlan(state)
   if (plan === null) return null
-  state.entries = [...state.entries, ...fromPlan(date, plan)]
+  state.entries = [...state.entries, ...fromPlan(date, plan, eaten)]
+  return dayOf(state, date)
+}
+
+export function markMealStored(state: DiaryState, date: string, mealName: string, eaten: boolean): DiaryDay | null {
+  if (!state.entries.some((entry) => entry.date === date && entry.mealName === mealName)) return null
+  state.entries = state.entries.map((entry) => (entry.date === date && entry.mealName === mealName ? { ...entry, eaten } : entry))
   return dayOf(state, date)
 }
 
@@ -143,6 +154,7 @@ export function changeStored(state: DiaryState, id: string, change: EntryChange)
     foodId: change.foodId ?? stored.foodId,
     quantity: change.quantity ?? stored.quantity,
     mealName: change.mealName ?? stored.mealName,
+    eaten: change.eaten ?? stored.eaten,
   }
   state.entries = state.entries.map((entry) => (entry.id === id ? updated : entry))
   return toEntry(state, updated)
@@ -186,7 +198,7 @@ export function lookupMockBarcode(state: DiaryState, code: string): Food | null 
 }
 
 export function addStored(state: DiaryState, date: string, entry: NewEntry): DiaryEntry {
-  const stored: StoredEntry = { id: `entry-${nextId++}`, date, mealName: entry.mealName, foodId: entry.foodId, quantity: entry.quantity, planned: null }
+  const stored: StoredEntry = { id: `entry-${nextId++}`, date, mealName: entry.mealName, foodId: entry.foodId, quantity: entry.quantity, planned: null, eaten: true }
   state.entries = [...state.entries, stored]
   return toEntry(state, stored)
 }

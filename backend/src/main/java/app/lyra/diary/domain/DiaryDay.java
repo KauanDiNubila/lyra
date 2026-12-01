@@ -37,6 +37,10 @@ public record DiaryDay(LocalDate date, List<DiaryEntry> entries, Optional<Macros
         return DiaryEntry.totalOf(entries);
     }
 
+    public Macros eatenTotal() {
+        return DiaryEntry.eatenTotalOf(entries);
+    }
+
     public Macros plannedTotal() {
         return DiaryEntry.plannedTotalOf(entries);
     }
@@ -57,6 +61,10 @@ public record DiaryDay(LocalDate date, List<DiaryEntry> entries, Optional<Macros
 
         public Macros total() {
             return DiaryEntry.totalOf(entries);
+        }
+
+        public Macros eatenTotal() {
+            return DiaryEntry.eatenTotalOf(entries);
         }
 
         public Macros plannedTotal() {

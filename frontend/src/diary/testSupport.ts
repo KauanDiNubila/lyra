@@ -17,6 +17,7 @@ export const lunchRice: DiaryEntry = {
   macros: { kcal: 192.38775, protein: 3.7812, carbohydrate: 42.0897, fat: 0.3405 },
   origin: 'EXTRA',
   planned: null,
+  eaten: true,
 }
 
 export const dinnerMilkshake: DiaryEntry = {
@@ -29,21 +30,24 @@ export const dinnerMilkshake: DiaryEntry = {
   macros: { kcal: 590, protein: 13, carbohydrate: 98, fat: 16 },
   origin: 'EXTRA',
   planned: null,
+  eaten: true,
 }
 
 export const day: DiaryDay = {
   date: '2026-11-19',
   meals: [
-    { name: 'Almoço', entries: [lunchRice], total: lunchRice.macros, plannedTotal: zeroMacros, differenceFromPlan: lunchRice.macros },
+    { name: 'Almoço', entries: [lunchRice], total: lunchRice.macros, eatenTotal: lunchRice.macros, plannedTotal: zeroMacros, differenceFromPlan: lunchRice.macros },
     {
       name: 'Jantar',
       entries: [dinnerMilkshake],
       total: dinnerMilkshake.macros,
+      eatenTotal: dinnerMilkshake.macros,
       plannedTotal: zeroMacros,
       differenceFromPlan: dinnerMilkshake.macros,
     },
   ],
   total: { kcal: 782.38775, protein: 16.7812, carbohydrate: 140.0897, fat: 16.3405 },
+  eatenTotal: { kcal: 782.38775, protein: 16.7812, carbohydrate: 140.0897, fat: 16.3405 },
   plannedTotal: zeroMacros,
   differenceFromPlan: { kcal: 782.38775, protein: 16.7812, carbohydrate: 140.0897, fat: 16.3405 },
   targets: null,
@@ -54,6 +58,7 @@ export const emptyDay = (date: string): DiaryDay => ({
   date,
   meals: [],
   total: zeroMacros,
+  eatenTotal: zeroMacros,
   plannedTotal: zeroMacros,
   differenceFromPlan: zeroMacros,
   targets: null,
@@ -75,6 +80,7 @@ export const adjustedRice: DiaryEntry = {
     quantity: { amount: 150, unit: 'GRAM' },
     macros: macros(192),
   },
+  eaten: false,
 }
 
 export const skippedBeans: DiaryEntry = {
@@ -87,6 +93,7 @@ export const skippedBeans: DiaryEntry = {
   macros: zeroMacros,
   origin: 'SKIPPED',
   planned: { foodId: 'beans', foodName: 'Feijão', quantity: { amount: 100, unit: 'GRAM' }, macros: macros(76) },
+  eaten: false,
 }
 
 export const swappedChicken: DiaryEntry = {
@@ -99,6 +106,7 @@ export const swappedChicken: DiaryEntry = {
   macros: macros(190),
   origin: 'SWAPPED',
   planned: { foodId: 'fish', foodName: 'Peixe', quantity: { amount: 100, unit: 'GRAM' }, macros: macros(120) },
+  eaten: true,
 }
 
 export const snackApple: DiaryEntry = {
@@ -111,22 +119,25 @@ export const snackApple: DiaryEntry = {
   macros: macros(60),
   origin: 'EXTRA',
   planned: null,
+  eaten: true,
 }
 
 export const planDay: DiaryDay = {
   date: '2026-11-19',
   meals: [
-    { name: 'Almoço', entries: [adjustedRice], total: macros(320), plannedTotal: macros(192), differenceFromPlan: macros(128) },
+    { name: 'Almoço', entries: [adjustedRice], total: macros(320), eatenTotal: zeroMacros, plannedTotal: macros(192), differenceFromPlan: macros(128) },
     {
       name: 'Jantar',
       entries: [skippedBeans, swappedChicken],
       total: macros(190),
+      eatenTotal: macros(190),
       plannedTotal: macros(196),
       differenceFromPlan: macros(-6),
     },
-    { name: 'Lanche', entries: [snackApple], total: macros(60), plannedTotal: zeroMacros, differenceFromPlan: macros(60) },
+    { name: 'Lanche', entries: [snackApple], total: macros(60), eatenTotal: macros(60), plannedTotal: zeroMacros, differenceFromPlan: macros(60) },
   ],
   total: macros(570),
+  eatenTotal: macros(250),
   plannedTotal: macros(388),
   differenceFromPlan: macros(182),
   targets: { kcal: 2000, protein: 140, carbohydrate: 200, fat: 60 },

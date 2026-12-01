@@ -32,7 +32,7 @@ class FillDayFromPlanService implements FillDayFromPlanUseCase {
 
     @Override
     @Transactional
-    public DiaryDay fillDay(UserId userId, LocalDate date) {
+    public DiaryDay fillDay(UserId userId, LocalDate date, boolean eaten) {
         DietPlan plan = getActivePlan.getActivePlan(userId).orElseThrow(NoActivePlanException::new);
         diaryEntryRepository.lockDay(userId, date);
         if (!diaryEntryRepository.findByDate(userId, date).isEmpty()) {
@@ -43,7 +43,7 @@ class FillDayFromPlanService implements FillDayFromPlanUseCase {
         for (PlannedMeal meal : plan.getMeals()) {
             for (PlannedItem item : meal.items()) {
                 Food food = foods.get(item.foodId());
-                diaryEntryRepository.save(userId, DiaryEntry.fromPlan(food, date, meal.name(), item.quantity(), slot));
+                diaryEntryRepository.save(userId, DiaryEntry.fromPlan(food, date, meal.name(), item.quantity(), slot, eaten));
                 slot++;
             }
         }

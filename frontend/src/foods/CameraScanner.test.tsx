@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { jsonResponse, nutella } from '../diary/testSupport.ts'
 import { calls, fetchMock } from '../session/testSupport.ts'
+import { setDesktop } from '../mediaQueryTestSupport.ts'
 import { BarcodeLookup } from './BarcodeLookup.tsx'
 import { CAMERA_CONSTRAINTS, cameraProblem, READER_PROBLEM } from './barcodeScanner.ts'
 
@@ -111,5 +112,15 @@ describe('reading the barcode with the camera', () => {
     renderLookup()
 
     expect(screen.getByText('Este navegador não abre a câmera. Digite o código.')).toBeInTheDocument()
+  })
+})
+
+describe('on a desktop', () => {
+  it('offers only to type the code', () => {
+    setDesktop(true)
+    render(<BarcodeLookup onFound={vi.fn()} whenNotFound={null} />)
+
+    expect(screen.queryByRole('button', { name: 'Ler com a câmera' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Código de barras')).toBeInTheDocument()
   })
 })
