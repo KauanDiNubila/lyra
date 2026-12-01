@@ -762,6 +762,14 @@
             "type" : "string",
             "format" : "date"
           }
+        }, {
+          "name" : "eaten",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
         } ],
         "responses" : {
           "400" : {
@@ -1387,6 +1395,83 @@
           }
         }
       }
+    },
+    "/api/diary/{date}/meals/eaten" : {
+      "post" : {
+        "tags" : [ "diary-controller" ],
+        "operationId" : "markMealEaten",
+        "parameters" : [ {
+          "name" : "date",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MarkMealEatenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiaryDayResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components" : {
@@ -1697,6 +1782,9 @@
           },
           "planned" : {
             "$ref" : "#/components/schemas/PlannedResponse"
+          },
+          "eaten" : {
+            "type" : "boolean"
           }
         }
       },
@@ -1745,6 +1833,9 @@
           },
           "differenceFromTargets" : {
             "$ref" : "#/components/schemas/MacrosJson"
+          },
+          "eatenTotal" : {
+            "$ref" : "#/components/schemas/MacrosJson"
           }
         }
       },
@@ -1767,6 +1858,9 @@
             "$ref" : "#/components/schemas/MacrosJson"
           },
           "differenceFromPlan" : {
+            "$ref" : "#/components/schemas/MacrosJson"
+          },
+          "eatenTotal" : {
             "$ref" : "#/components/schemas/MacrosJson"
           }
         }
@@ -1798,6 +1892,9 @@
           },
           "mealName" : {
             "type" : "string"
+          },
+          "eaten" : {
+            "type" : "boolean"
           }
         }
       },
@@ -1928,6 +2025,9 @@
           },
           "planned" : {
             "$ref" : "#/components/schemas/ExportPlannedJson"
+          },
+          "eaten" : {
+            "type" : "boolean"
           }
         }
       },
@@ -2083,6 +2183,17 @@
           },
           "kilograms" : {
             "type" : "number"
+          }
+        }
+      },
+      "MarkMealEatenRequest" : {
+        "type" : "object",
+        "properties" : {
+          "mealName" : {
+            "type" : "string"
+          },
+          "eaten" : {
+            "type" : "boolean"
           }
         }
       }

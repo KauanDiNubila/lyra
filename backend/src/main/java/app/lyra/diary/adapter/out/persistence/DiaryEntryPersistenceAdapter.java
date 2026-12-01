@@ -111,6 +111,7 @@ class DiaryEntryPersistenceAdapter implements DiaryEntryRepository {
         entity.setQuantityAmount(entry.getQuantity().amount());
         entity.setQuantityUnit(entry.getQuantity().unit());
         entry.getPlanned().ifPresent(planned -> setPlanned(entity, planned));
+        entity.setEaten(entry.isEaten());
         return entity;
     }
 
@@ -137,7 +138,8 @@ class DiaryEntryPersistenceAdapter implements DiaryEntryRepository {
                 new Nutrients(entity.getKcal(), entity.getProtein(), entity.getCarbohydrate(), entity.getFat(),
                         entity.getFiber(), entity.getSodium()),
                 new Quantity(entity.getQuantityAmount(), entity.getQuantityUnit()),
-                toPlanned(entity));
+                toPlanned(entity),
+                entity.isEaten());
     }
 
     private static Planned toPlanned(DiaryEntryJpaEntity entity) {

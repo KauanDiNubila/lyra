@@ -9,6 +9,7 @@ record DiaryDayResponse(
         LocalDate date,
         List<MealResponse> meals,
         MacrosJson total,
+        MacrosJson eatenTotal,
         MacrosJson plannedTotal,
         MacrosJson differenceFromPlan,
         MacrosJson targets,
@@ -16,7 +17,7 @@ record DiaryDayResponse(
 
     static DiaryDayResponse from(DiaryDay day) {
         List<MealResponse> meals = day.meals().stream().map(MealResponse::from).toList();
-        return new DiaryDayResponse(day.date(), meals, MacrosJson.from(day.total()),
+        return new DiaryDayResponse(day.date(), meals, MacrosJson.from(day.total()), MacrosJson.from(day.eatenTotal()),
                 MacrosJson.from(day.plannedTotal()), MacrosJson.from(day.differenceFromPlan()),
                 day.targets().map(MacrosJson::from).orElse(null),
                 day.differenceFromTargets().map(MacrosJson::from).orElse(null));
@@ -26,12 +27,13 @@ record DiaryDayResponse(
             String name,
             List<EntryResponse> entries,
             MacrosJson total,
+            MacrosJson eatenTotal,
             MacrosJson plannedTotal,
             MacrosJson differenceFromPlan) {
 
         static MealResponse from(DiaryDay.Meal meal) {
             List<EntryResponse> entries = meal.entries().stream().map(EntryResponse::from).toList();
-            return new MealResponse(meal.name(), entries, MacrosJson.from(meal.total()),
+            return new MealResponse(meal.name(), entries, MacrosJson.from(meal.total()), MacrosJson.from(meal.eatenTotal()),
                     MacrosJson.from(meal.plannedTotal()), MacrosJson.from(meal.differenceFromPlan()));
         }
     }

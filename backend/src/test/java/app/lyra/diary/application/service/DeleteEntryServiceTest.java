@@ -43,7 +43,7 @@ class DeleteEntryServiceTest {
 
     @Test
     void refusesToDeleteAnEntryOfThePlanAndKeepsIt() {
-        DiaryEntry planned = DiaryEntry.fromPlan(RICE, DATE, "Almoço", HUNDRED_GRAMS, 0);
+        DiaryEntry planned = DiaryEntry.fromPlan(RICE, DATE, "Almoço", HUNDRED_GRAMS, 0, false);
         repository.save(USER, planned);
         UUID id = planned.getId();
 

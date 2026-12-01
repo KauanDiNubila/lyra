@@ -32,6 +32,7 @@ public class DiaryEntry {
     private final Quantity quantity;
     @Getter(AccessLevel.NONE)
     private final Planned planned;
+    private final boolean eaten;
 
     public DiaryEntry(UUID id, LocalDate date, String mealName, UUID foodId, String foodName,
                       Quantity foodReference, Nutrients nutrients, Quantity quantity) {
@@ -40,6 +41,11 @@ public class DiaryEntry {
 
     public DiaryEntry(UUID id, LocalDate date, String mealName, UUID foodId, String foodName,
                       Quantity foodReference, Nutrients nutrients, Quantity quantity, Planned planned) {
+        this(id, date, mealName, foodId, foodName, foodReference, nutrients, quantity, planned, true);
+    }
+
+    public DiaryEntry(UUID id, LocalDate date, String mealName, UUID foodId, String foodName,
+                      Quantity foodReference, Nutrients nutrients, Quantity quantity, Planned planned, boolean eaten) {
         if (id == null || date == null || foodId == null || foodName == null || foodName.isBlank()
                 || foodReference == null || nutrients == null || quantity == null) {
             throw new InvalidInputException("id, date, food and quantity are required");
@@ -62,6 +68,7 @@ public class DiaryEntry {
         this.nutrients = nutrients;
         this.quantity = quantity;
         this.planned = planned;
+        this.eaten = eaten;
     }
 
     public static DiaryEntry log(Food food, LocalDate date, String mealName, Quantity quantity) {
@@ -69,24 +76,29 @@ public class DiaryEntry {
                 food.getReferenceAmount(), food.getNutrients(), quantity);
     }
 
-    public static DiaryEntry fromPlan(Food food, LocalDate date, String mealName, Quantity quantity, int slot) {
+    public static DiaryEntry fromPlan(Food food, LocalDate date, String mealName, Quantity quantity, int slot,
+                                      boolean eaten) {
         Macros macros = macrosOf(food.getNutrients(), food.getReferenceAmount(), quantity);
         return new DiaryEntry(UUID.randomUUID(), date, mealName, food.getId(), food.getName(),
                 food.getReferenceAmount(), food.getNutrients(), quantity,
-                new Planned(food.getId(), food.getName(), quantity, macros, slot));
+                new Planned(food.getId(), food.getName(), quantity, macros, slot), eaten);
     }
 
     public DiaryEntry withQuantity(Quantity newQuantity) {
-        return new DiaryEntry(id, date, mealName, foodId, foodName, foodReference, nutrients, newQuantity, planned);
+        return new DiaryEntry(id, date, mealName, foodId, foodName, foodReference, nutrients, newQuantity, planned, eaten);
     }
 
     public DiaryEntry withFood(Food food, Quantity newQuantity) {
         return new DiaryEntry(id, date, mealName, food.getId(), food.getName(), food.getReferenceAmount(),
-                food.getNutrients(), newQuantity, planned);
+                food.getNutrients(), newQuantity, planned, eaten);
     }
 
     public DiaryEntry withMealName(String newMealName) {
-        return new DiaryEntry(id, date, newMealName, foodId, foodName, foodReference, nutrients, quantity, planned);
+        return new DiaryEntry(id, date, newMealName, foodId, foodName, foodReference, nutrients, quantity, planned, eaten);
+    }
+
+    public DiaryEntry withEaten(boolean newEaten) {
+        return new DiaryEntry(id, date, mealName, foodId, foodName, foodReference, nutrients, quantity, planned, newEaten);
     }
 
     public Optional<Planned> getPlanned() {
@@ -115,6 +127,10 @@ public class DiaryEntry {
 
     static Macros totalOf(List<DiaryEntry> entries) {
         return entries.stream().map(DiaryEntry::macros).reduce(Macros.ZERO, Macros::plus);
+    }
+
+    static Macros eatenTotalOf(List<DiaryEntry> entries) {
+        return totalOf(entries.stream().filter(DiaryEntry::isEaten).toList());
     }
 
     static Macros plannedTotalOf(List<DiaryEntry> entries) {

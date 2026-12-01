@@ -7,11 +7,13 @@ import app.lyra.diary.application.port.in.DeleteEntryUseCase;
 import app.lyra.diary.application.port.in.FillDayFromPlanUseCase;
 import app.lyra.diary.application.port.in.GetDiaryDayUseCase;
 import app.lyra.diary.application.port.in.LogEntryUseCase;
+import app.lyra.diary.application.port.in.MarkMealEatenUseCase;
 import app.lyra.diary.application.port.in.QuickAddUseCase;
 import app.lyra.diary.domain.DiaryDay;
 import app.lyra.diary.domain.DiaryEntry;
 import app.lyra.diary.domain.DiaryEntryNotFoundException;
 import app.lyra.diary.domain.Macros;
+import app.lyra.diary.domain.MealNotFoundException;
 import app.lyra.diary.domain.NoActivePlanException;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodNotFoundException;
@@ -71,6 +73,8 @@ class DiaryControllerTest extends SignedInControllerTest {
     private static final DiaryEntry LUNCH = entry(LUNCH_ID, "Almoço", "100");
     private static final DiaryEntry DINNER = entry(DINNER_ID, "Jantar", "50");
     private static final AtomicReference<ChangeEntryCommand> LAST_CHANGE = new AtomicReference<>();
+    private static final AtomicReference<Boolean> LAST_FILL_EATEN = new AtomicReference<>();
+    private static final AtomicReference<String> LAST_MARK = new AtomicReference<>();
 
     @Autowired
     private MockMvc mvc;
@@ -94,8 +98,9 @@ class DiaryControllerTest extends SignedInControllerTest {
 
         @Bean
         FillDayFromPlanUseCase fillDayFromPlan() {
-            return (userId, date) -> {
+            return (userId, date, eaten) -> {
                 CALLERS.add(userId);
+                LAST_FILL_EATEN.set(eaten);
                 if (date.equals(NO_PLAN_DATE)) {
                     throw new NoActivePlanException();
                 }
@@ -143,6 +148,18 @@ class DiaryControllerTest extends SignedInControllerTest {
         }
 
         @Bean
+        MarkMealEatenUseCase markMealEaten() {
+            return (userId, date, mealName, eaten) -> {
+                CALLERS.add(userId);
+                LAST_MARK.set(mealName + " " + eaten);
+                if (mealName.equals("Ceia")) {
+                    throw new MealNotFoundException(date, mealName);
+                }
+                return planDay(date);
+            };
+        }
+
+        @Bean
         DeleteEntryUseCase deleteEntry() {
             return (userId, id) -> {
                 CALLERS.add(userId);
@@ -169,8 +186,10 @@ class DiaryControllerTest extends SignedInControllerTest {
         mvc.perform(patch("/api/diary/entries/" + LUNCH_ID).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"mealName\": \"Jantar\"}"));
         mvc.perform(delete("/api/diary/entries/" + LUNCH_ID));
+        mvc.perform(post("/api/diary/2026-11-25/meals/eaten").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"mealName\": \"Almoço\", \"eaten\": true}"));
 
-        assertThat(CALLERS).hasSize(6).containsOnly(SIGNED_IN);
+        assertThat(CALLERS).hasSize(7).containsOnly(SIGNED_IN);
     }
 
     @Test
@@ -356,7 +375,7 @@ class DiaryControllerTest extends SignedInControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("Nothing to change: send a quantity, a food or a meal"));
+                .andExpect(jsonPath("$.detail").value("Nothing to change: send a quantity, a food, a meal or eaten"));
     }
 
     @Test
@@ -373,7 +392,7 @@ class DiaryControllerTest extends SignedInControllerTest {
                 .andExpect(jsonPath("$.origin").value("EXTRA"));
 
         assertThat(LAST_CHANGE.get())
-                .isEqualTo(new ChangeEntryCommand(RICE_ID, grams("80"), "Pós-treino"));
+                .isEqualTo(new ChangeEntryCommand(RICE_ID, grams("80"), "Pós-treino", null));
     }
 
     @Test
@@ -440,6 +459,55 @@ class DiaryControllerTest extends SignedInControllerTest {
     }
 
     @Test
+    void fillingTheDayCreatesTheEntriesNotEatenUnlessAsked() throws Exception {
+        mvc.perform(post("/api/diary/2026-11-25/plan")).andExpect(status().isOk());
+        assertThat(LAST_FILL_EATEN.get()).isFalse();
+
+        mvc.perform(post("/api/diary/2026-11-25/plan?eaten=true")).andExpect(status().isOk());
+        assertThat(LAST_FILL_EATEN.get()).isTrue();
+    }
+
+    @Test
+    void dayShowsWhatWasEatenAndItsTotal() throws Exception {
+        mvc.perform(get("/api/diary/2026-11-25"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.meals[0].entries[0].eaten").value(false))
+                .andExpect(jsonPath("$.meals[0].eatenTotal.kcal").value(0))
+                .andExpect(jsonPath("$.meals[2].entries[0].eaten").value(true))
+                .andExpect(jsonPath("$.meals[2].eatenTotal.kcal").value(64))
+                .andExpect(jsonPath("$.eatenTotal.kcal").value(64))
+                .andExpect(jsonPath("$.total.kcal").value(384));
+    }
+
+    @Test
+    void markingAMealReturnsTheDay() throws Exception {
+        mvc.perform(post("/api/diary/2026-11-25/meals/eaten").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mealName\": \"Almoço\", \"eaten\": true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.date").value("2026-11-25"));
+
+        assertThat(LAST_MARK.get()).isEqualTo("Almoço true");
+    }
+
+    @Test
+    void markingAMealThatIsNotInTheDayIsNotFound() throws Exception {
+        mvc.perform(post("/api/diary/2026-11-25/meals/eaten").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mealName\": \"Ceia\", \"eaten\": true}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("No meal named Ceia on 2026-11-25"));
+    }
+
+    @Test
+    void changeOfOnlyEatenIsPassedOn() throws Exception {
+        mvc.perform(patch("/api/diary/entries/00000000-0000-0000-0000-0000000000a1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"eaten\": false}"))
+                .andExpect(status().isOk());
+
+        assertThat(LAST_CHANGE.get()).isEqualTo(new ChangeEntryCommand(null, null, null, false));
+    }
+
+    @Test
     void fillingTheDayWithoutAnActivePlanIsNotFound() throws Exception {
         mvc.perform(post("/api/diary/2026-11-26/plan"))
                 .andExpect(status().isNotFound())
@@ -473,8 +541,8 @@ class DiaryControllerTest extends SignedInControllerTest {
     }
 
     private static DiaryDay planDay(LocalDate date) {
-        DiaryEntry adjusted = DiaryEntry.fromPlan(RICE, date, "Almoço", grams("150"), 0).withQuantity(grams("250"));
-        DiaryEntry skipped = DiaryEntry.fromPlan(RICE, date, "Jantar", grams("100"), 1).withQuantity(grams("0"));
+        DiaryEntry adjusted = DiaryEntry.fromPlan(RICE, date, "Almoço", grams("150"), 0, false).withQuantity(grams("250"));
+        DiaryEntry skipped = DiaryEntry.fromPlan(RICE, date, "Jantar", grams("100"), 1, false).withQuantity(grams("0"));
         DiaryEntry extra = DiaryEntry.log(RICE, date, "Lanche", grams("50"));
         return new DiaryDay(date, List.of(adjusted, skipped, extra), Optional.of(TARGETS));
     }

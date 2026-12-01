@@ -139,6 +139,22 @@ public interface DiaryEntryRepositoryContract {
     }
 
     @Test
+    default void keepsWhetherTheEntryWasEaten() {
+        UUID foodId = savedFoodId();
+        DiaryEntry notYet = planEntry(DATE, "Almoço", foodId, foodId, 0, "150").withEaten(false);
+        DiaryEntry eaten = entry(DATE, "Lanche", "50", nutrients(null, null));
+        repository().save(owner(), notYet);
+        repository().save(owner(), eaten);
+
+        assertThat(repository().findById(owner(), notYet.getId()).orElseThrow().isEaten()).isFalse();
+        assertThat(repository().findById(owner(), eaten.getId()).orElseThrow().isEaten()).isTrue();
+
+        repository().save(owner(), notYet.withEaten(true));
+
+        assertThat(repository().findById(owner(), notYet.getId()).orElseThrow().isEaten()).isTrue();
+    }
+
+    @Test
     default void savesAnEntryFromThePlanWithWhatWasPlanned() {
         UUID foodId = savedFoodId();
         DiaryEntry entry = planEntry(DATE, "Almoço", foodId, foodId, 2, "150");
