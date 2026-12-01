@@ -16,6 +16,7 @@ import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
+import { useIsDesktop } from '../useIsDesktop.ts'
 import { parseNumber } from '../numbers.ts'
 import { useAsyncResource } from '../useAsyncResource.ts'
 import { useSubmit } from '../useSubmit.ts'
@@ -41,6 +42,8 @@ export function PlanEditor({ target, isOpen, onClose, onSaved }: Props) {
   const [isDirty, setIsDirty] = useState(false)
   const [isConfirmingDiscard, setIsConfirmingDiscard] = useState(false)
 
+  const isDesktop = useIsDesktop()
+
   function requestClose() {
     if (isDirty) setIsConfirmingDiscard(true)
     else onClose()
@@ -53,7 +56,11 @@ export function PlanEditor({ target, isOpen, onClose, onSaved }: Props) {
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && requestClose()}>
-      <SheetContent side="bottom" showCloseButton={false} className="gap-0 overflow-y-auto data-[side=bottom]:h-dvh border-0 bg-background p-0">
+      <SheetContent
+        side={isDesktop ? 'right' : 'bottom'}
+        showCloseButton={false}
+        className="gap-0 overflow-y-auto border-0 bg-background p-0 data-[side=bottom]:h-dvh data-[side=right]:w-full data-[side=right]:border-l data-[side=right]:sm:max-w-2xl"
+      >
         <SheetHeader className="glass sticky top-0 z-10 flex-row items-start justify-between gap-3 border-x-0 border-t-0">
           <div className="flex flex-col gap-0.5">
             <SheetTitle className="text-lg">{target.kind === 'new' ? 'Novo plano' : 'Editar plano'}</SheetTitle>

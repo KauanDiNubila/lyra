@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { calls, fetchMock } from '../session/testSupport.ts'
 import { followsPlan, progressOf } from './diaryFormat.ts'
 import type { DiaryDay } from './diaryApi.ts'
+import { setDesktop } from '../mediaQueryTestSupport.ts'
 import { TodayPage } from './TodayPage.tsx'
 import { emptyDay, jsonResponse, lunchRice, planDay, skippedBeans, zeroMacros } from './testSupport.ts'
 
@@ -183,5 +184,28 @@ describe('changing an entry', () => {
     fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Excluir' }))
 
     await waitFor(() => expect(calls('/api/diary/entries/snack-apple', 'DELETE')).toHaveLength(1))
+  })
+})
+
+describe('on a desktop', () => {
+  it('opens the entry as a panel on the right', async () => {
+    setDesktop(true)
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    openEntry('Arroz')
+
+    expect(await screen.findByRole('dialog')).toHaveAttribute('data-side', 'right')
+  })
+
+  it('keeps the panel at the bottom on a phone', async () => {
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    openEntry('Arroz')
+
+    expect(await screen.findByRole('dialog')).toHaveAttribute('data-side', 'bottom')
   })
 })
