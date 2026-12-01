@@ -66,7 +66,7 @@ class DiaryController {
     @PostMapping("/{date}/meals/eaten")
     DiaryDayResponse markMealEaten(UserId userId, @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                                    @RequestBody MarkMealEatenRequest request) {
-        return DiaryDayResponse.from(markMealEaten.markMeal(userId, date, request.mealName(), request.eaten()));
+        return DiaryDayResponse.from(markMealEaten.markMeal(userId, date, request.mealName(), request.requiredEaten()));
     }
 
     @PatchMapping("/entries/{id}")

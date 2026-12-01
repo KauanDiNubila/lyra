@@ -498,6 +498,18 @@ class DiaryControllerTest extends SignedInControllerTest {
     }
 
     @Test
+    void markingAMealWithoutSayingIfItWasEatenIsABadRequest() throws Exception {
+        LAST_MARK.set(null);
+
+        mvc.perform(post("/api/diary/2026-11-25/meals/eaten").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mealName\": \"Almoço\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("eaten is required"));
+
+        assertThat(LAST_MARK.get()).isNull();
+    }
+
+    @Test
     void changeOfOnlyEatenIsPassedOn() throws Exception {
         mvc.perform(patch("/api/diary/entries/00000000-0000-0000-0000-0000000000a1")
                         .contentType(MediaType.APPLICATION_JSON)
