@@ -19,9 +19,9 @@ export function MealCard({ meal, onSelect, onAdd, showsPlanOnlyWhenDifferent = f
 
   return (
     <Card className="gap-0 py-0">
-      <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-2">
-        <h2 className="rounded-md bg-accent px-2 py-0.5 text-sm font-semibold text-accent-foreground">{meal.name}</h2>
-        <span className="text-sm font-medium">{formatKcal(meal.total.kcal)}</span>
+      <div className="flex items-baseline justify-between gap-3 px-4 pt-4 pb-1">
+        <h2 className="text-base font-semibold tracking-tight">{meal.name}</h2>
+        <span className="text-sm font-semibold tabular-nums">{formatKcal(meal.total.kcal)}</span>
       </div>
       {hasPlan && (
         <p className="px-4 text-xs text-muted-foreground">
@@ -70,10 +70,9 @@ function EntryRow({ entry, onSelect }: { entry: DiaryEntry; onSelect: () => void
         {note && <span className="truncate text-xs text-muted-foreground">{note}</span>}
       </span>
       <OriginMark entry={entry} />
-      <span className="shrink-0 text-right text-xs text-muted-foreground">
-        {formatReference(entry.quantity)}
-        <br />
-        {formatKcal(entry.macros.kcal)}
+      <span className="flex shrink-0 flex-col items-end gap-0.5 tabular-nums">
+        <span className="text-sm">{formatKcal(entry.macros.kcal)}</span>
+        <span className="text-xs text-muted-foreground">{formatReference(entry.quantity)}</span>
       </span>
     </button>
   )
