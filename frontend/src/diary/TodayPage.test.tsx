@@ -243,6 +243,14 @@ describe('changing an entry', () => {
     const amount = within(form).getByLabelText('Quantidade (g)')
     fireEvent.click(within(form).getByRole('button', { name: 'Mais 1 g' }))
     expect(amount).toHaveValue(251)
+    expect(within(form).getByText('251').closest('[aria-hidden]')).not.toBeNull()
+
+    fireEvent.change(amount, { target: { value: '12.25' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Mais 1 g' }))
+    expect(amount).toHaveValue(13.25)
+    fireEvent.change(amount, { target: { value: '2.3' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Menos 1 g' }))
+    expect(amount).toHaveValue(1.3)
 
     fireEvent.change(amount, { target: { value: '0.5' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Menos 1 g' }))

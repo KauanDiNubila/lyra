@@ -20,7 +20,8 @@ export function QuantityStepper({ id, amountText, unit, onChange }: Props) {
   const showsRolling = !isTyping && amount !== null
 
   function shift(direction: 1 | -1) {
-    const next = Math.max(0, Math.round(((amount ?? 0) + direction) * 10) / 10)
+    const decimals = amountText.split('.')[1]?.length ?? 0
+    const next = Math.max(0, Number(((amount ?? 0) + direction).toFixed(decimals)))
     onChange(String(next))
   }
 
@@ -51,11 +52,9 @@ export function QuantityStepper({ id, amountText, unit, onChange }: Props) {
           className={`text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${showsRolling ? 'text-transparent' : ''}`}
         />
         {showsRolling && (
-          <RollingNumber
-            value={amount}
-            text={amountText}
-            className="pointer-events-none absolute inset-0 items-center justify-center text-base md:text-sm"
-          />
+          <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center text-base md:text-sm">
+            <RollingNumber value={amount} text={amountText} />
+          </span>
         )}
       </div>
       <Button
