@@ -1,5 +1,5 @@
 import { DARK_QUERY as DARK } from './theme.ts'
-import { DESKTOP_QUERY as DESKTOP } from './useIsDesktop.ts'
+import { DESKTOP_QUERY as DESKTOP, WIDE_QUERY as WIDE } from './useIsDesktop.ts'
 
 const listeners = new Map<string, Set<EventListenerOrEventListenerObject>>()
 const matching = new Map<string, boolean>()
@@ -44,6 +44,13 @@ export function setSystemDark(dark: boolean) {
 export function setDesktop(desktop: boolean) {
   matching.set(DESKTOP, desktop)
   notify(DESKTOP)
+}
+
+export function setWide(wide: boolean) {
+  matching.set(DESKTOP, wide || (matching.get(DESKTOP) ?? false))
+  matching.set(WIDE, wide)
+  notify(DESKTOP)
+  notify(WIDE)
 }
 
 export function systemListenerCount(): number {
