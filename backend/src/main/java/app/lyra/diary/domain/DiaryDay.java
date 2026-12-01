@@ -53,6 +53,15 @@ public record DiaryDay(LocalDate date, List<DiaryEntry> entries, Optional<Macros
         return targets.map(goal -> total().minus(goal));
     }
 
+    public DayStatus status() {
+        List<DiaryEntry> counted = entries.stream().filter(entry -> entry.origin() != Origin.SKIPPED).toList();
+        long eaten = counted.stream().filter(DiaryEntry::isEaten).count();
+        if (eaten == 0) {
+            return DayStatus.NOT_MARKED;
+        }
+        return eaten == counted.size() ? DayStatus.COMPLETE : DayStatus.PARTIAL;
+    }
+
     public record Meal(String name, List<DiaryEntry> entries) {
 
         public Meal {

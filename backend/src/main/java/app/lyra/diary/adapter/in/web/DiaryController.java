@@ -4,6 +4,7 @@ import app.lyra.diary.application.port.in.ChangeEntryUseCase;
 import app.lyra.diary.application.port.in.DeleteEntryUseCase;
 import app.lyra.diary.application.port.in.FillDayFromPlanUseCase;
 import app.lyra.diary.application.port.in.GetDiaryDayUseCase;
+import app.lyra.diary.application.port.in.ListDiaryDaysUseCase;
 import app.lyra.diary.application.port.in.LogEntryUseCase;
 import app.lyra.diary.application.port.in.MarkMealEatenUseCase;
 import app.lyra.diary.application.port.in.QuickAddUseCase;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -37,6 +39,14 @@ class DiaryController {
     private final ChangeEntryUseCase changeEntry;
     private final DeleteEntryUseCase deleteEntry;
     private final MarkMealEatenUseCase markMealEaten;
+    private final ListDiaryDaysUseCase listDiaryDays;
+
+    @GetMapping("/days")
+    List<DayStatusResponse> listDays(UserId userId,
+                                     @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                                     @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return listDiaryDays.listDays(userId, from, to).stream().map(DayStatusResponse::from).toList();
+    }
 
     @GetMapping("/{date}")
     DiaryDayResponse getDay(UserId userId, @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {

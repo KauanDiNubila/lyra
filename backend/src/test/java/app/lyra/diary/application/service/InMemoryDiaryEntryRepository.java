@@ -46,6 +46,13 @@ class InMemoryDiaryEntryRepository implements DiaryEntryRepository {
     }
 
     @Override
+    public List<DiaryEntry> findBetween(UserId user, LocalDate from, LocalDate to) {
+        return findAll(user).stream()
+                .filter(entry -> !entry.getDate().isBefore(from) && !entry.getDate().isAfter(to))
+                .toList();
+    }
+
+    @Override
     public List<DiaryEntry> findAll(UserId user) {
         return entries.values().stream()
                 .filter(stored -> stored.owner().equals(user))

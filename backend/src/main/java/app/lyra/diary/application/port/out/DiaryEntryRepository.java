@@ -18,6 +18,8 @@ public interface DiaryEntryRepository {
 
     List<DiaryEntry> findByDate(UserId user, LocalDate date);
 
+    List<DiaryEntry> findBetween(UserId user, LocalDate from, LocalDate to);
+
     List<DiaryEntry> findAll(UserId user);
 
     int markMealEaten(UserId user, LocalDate date, String mealName, boolean eaten);
