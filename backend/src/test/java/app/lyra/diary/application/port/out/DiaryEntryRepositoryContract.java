@@ -155,6 +155,46 @@ public interface DiaryEntryRepositoryContract {
     }
 
     @Test
+    default void marksEveryEntryOfOneMealAndTellsHowManyChanged() {
+        DiaryEntry oats = entry(DATE, "Café da manhã", "40", nutrients(null, null)).withEaten(false);
+        DiaryEntry banana = entry(DATE, "Café da manhã", "100", nutrients(null, null)).withEaten(false);
+        DiaryEntry lunch = entry(DATE, "Almoço", "150", nutrients(null, null)).withEaten(false);
+        DiaryEntry nextBreakfast = entry(DATE.plusDays(1), "Café da manhã", "40", nutrients(null, null)).withEaten(false);
+        DiaryEntry otherUsers = entry(DATE, "Café da manhã", "40", nutrients(null, null)).withEaten(false);
+        repository().save(owner(), oats);
+        repository().save(owner(), banana);
+        repository().save(owner(), lunch);
+        repository().save(owner(), nextBreakfast);
+        repository().save(otherOwner(), otherUsers);
+
+        int changed = repository().markMealEaten(owner(), DATE, "Café da manhã", true);
+
+        assertThat(changed).isEqualTo(2);
+        assertThat(repository().findById(owner(), oats.getId()).orElseThrow().isEaten()).isTrue();
+        assertThat(repository().findById(owner(), banana.getId()).orElseThrow().isEaten()).isTrue();
+        assertThat(repository().findById(owner(), lunch.getId()).orElseThrow().isEaten()).isFalse();
+        assertThat(repository().findById(owner(), nextBreakfast.getId()).orElseThrow().isEaten()).isFalse();
+        assertThat(repository().findById(otherOwner(), otherUsers.getId()).orElseThrow().isEaten()).isFalse();
+    }
+
+    @Test
+    default void markingAMealKeepsTheRestOfTheEntry() {
+        DiaryEntry entry = entry(DATE, "Almoço", "150", nutrients(null, null)).withEaten(false);
+        repository().save(owner(), entry);
+
+        repository().markMealEaten(owner(), DATE, "Almoço", true);
+
+        DiaryEntry found = repository().findById(owner(), entry.getId()).orElseThrow();
+        assertThat(found.getQuantity().amount()).isEqualByComparingTo("150");
+        assertThat(found.getMealName()).isEqualTo("Almoço");
+    }
+
+    @Test
+    default void markingAMealThatDoesNotExistChangesNothing() {
+        assertThat(repository().markMealEaten(owner(), DATE, "Ceia", true)).isZero();
+    }
+
+    @Test
     default void savesAnEntryFromThePlanWithWhatWasPlanned() {
         UUID foodId = savedFoodId();
         DiaryEntry entry = planEntry(DATE, "Almoço", foodId, foodId, 2, "150");

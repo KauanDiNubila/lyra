@@ -84,6 +84,19 @@ class DiaryEntryPersistenceAdapter implements DiaryEntryRepository {
 
     @Override
     @Transactional
+    public int markMealEaten(UserId user, LocalDate date, String mealName, boolean eaten) {
+        return entityManager
+                .createQuery("update DiaryEntryJpaEntity e set e.eaten = :eaten"
+                        + " where e.userId = :user and e.entryDate = :date and e.mealName = :mealName")
+                .setParameter("eaten", eaten)
+                .setParameter("user", user.value())
+                .setParameter("date", date)
+                .setParameter("mealName", mealName)
+                .executeUpdate();
+    }
+
+    @Override
+    @Transactional
     public void deleteById(UserId user, UUID id) {
         entityManager.createQuery("delete from DiaryEntryJpaEntity e where e.id = :id and e.userId = :user")
                 .setParameter("id", id)

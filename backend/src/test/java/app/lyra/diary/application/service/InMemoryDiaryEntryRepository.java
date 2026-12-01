@@ -55,6 +55,18 @@ class InMemoryDiaryEntryRepository implements DiaryEntryRepository {
     }
 
     @Override
+    public int markMealEaten(UserId user, LocalDate date, String mealName, boolean eaten) {
+        List<Stored> meal = entries.values().stream()
+                .filter(stored -> stored.owner().equals(user) && stored.entry().getDate().equals(date)
+                        && stored.entry().getMealName().equals(mealName))
+                .toList();
+        for (Stored stored : meal) {
+            entries.put(stored.entry().getId(), new Stored(user, stored.entry().withEaten(eaten)));
+        }
+        return meal.size();
+    }
+
+    @Override
     public void deleteById(UserId user, UUID id) {
         findById(user, id).ifPresent(entry -> entries.remove(id));
     }
