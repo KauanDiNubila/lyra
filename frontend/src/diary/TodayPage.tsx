@@ -15,6 +15,7 @@ import { MealCard, type Marking } from './MealCard.tsx'
 import { mealForHour } from './meals.ts'
 import { EntrySheet } from './EntrySheet.tsx'
 import { useDiaryDay, type LoadedDay } from './useDiaryDay.ts'
+import { useShownDay } from './useShownDay.ts'
 import { useIsWide } from '../useIsDesktop.ts'
 import { useSubmit } from '../useSubmit.ts'
 
@@ -25,19 +26,13 @@ export function TodayPage() {
   const [addingTo, setAddingTo] = useState('')
   const [isAdding, setIsAdding] = useState(false)
   const { day, reload, fill } = useDiaryDay(date)
-  const [shown, setShown] = useState<ShownDay | null>(null)
   const marking = useSubmit()
   const isWide = useIsWide()
   const isToday = date === todayIso()
   const isLoading = day.status === 'loading'
   const mealNames = day.status === 'success' ? day.data.day.meals.map((meal) => meal.name) : []
 
-  if (day.status === 'success' && day.data !== shown?.loaded) {
-    const isEarlier = shown !== null && day.data.day.date < shown.loaded.day.date
-    setShown({ loaded: day.data, direction: isEarlier ? 'previous' : 'next' })
-  }
-
-  const visible = day.status === 'error' ? null : shown
+  const visible = useShownDay(day)
   const statusOfDate = visible?.loaded.day.date === date ? visible.loaded.day.status : null
 
   function edit(entry: DiaryEntry) {
@@ -124,7 +119,7 @@ export function TodayPage() {
           {marking.error && <ErrorAlert title="Não foi possível marcar">{marking.error}</ErrorAlert>}
           {visible && (
             <div
-              key={`${visible.loaded.day.date}:${visible.loaded.day.meals.length > 0}`}
+              key={visible.revealKey}
               aria-busy={isLoading}
               inert={isLoading}
               className={`flex flex-col gap-4 transition-opacity animate-in fade-in duration-300 aria-busy:opacity-60 motion-reduce:animate-none ${SLIDE_IN[visible.direction]}`}
@@ -173,11 +168,6 @@ export function TodayPage() {
       />
     </div>
   )
-}
-
-type ShownDay = {
-  loaded: LoadedDay
-  direction: 'previous' | 'next'
 }
 
 type DayContentProps = {
