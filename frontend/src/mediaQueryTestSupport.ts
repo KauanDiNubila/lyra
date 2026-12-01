@@ -1,5 +1,5 @@
-const DARK = '(prefers-color-scheme: dark)'
-const DESKTOP = '(min-width: 768px)'
+import { DARK_QUERY as DARK } from './theme.ts'
+import { DESKTOP_QUERY as DESKTOP } from './useIsDesktop.ts'
 
 const listeners = new Map<string, Set<EventListenerOrEventListenerObject>>()
 const matching = new Map<string, boolean>()
