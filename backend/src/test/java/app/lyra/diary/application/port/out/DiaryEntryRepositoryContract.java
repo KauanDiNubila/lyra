@@ -264,7 +264,7 @@ public interface DiaryEntryRepositoryContract {
                 new BigDecimal("42.0897"), new BigDecimal("0.3405"));
         Planned planned = new Planned(plannedFoodId, "Arroz planejado", grams("150"), plannedMacros, slot);
         return new DiaryEntry(UUID.randomUUID(), date, mealName, foodId, "Arroz", grams("100"),
-                nutrients(null, null), grams(grams), planned);
+                nutrients(null, null), grams(grams), planned, false);
     }
 
     default DiaryEntry entry(LocalDate date, String mealName, String grams, Nutrients nutrients) {

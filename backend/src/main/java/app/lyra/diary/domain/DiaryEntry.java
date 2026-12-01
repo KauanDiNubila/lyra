@@ -36,12 +36,7 @@ public class DiaryEntry {
 
     public DiaryEntry(UUID id, LocalDate date, String mealName, UUID foodId, String foodName,
                       Quantity foodReference, Nutrients nutrients, Quantity quantity) {
-        this(id, date, mealName, foodId, foodName, foodReference, nutrients, quantity, null);
-    }
-
-    public DiaryEntry(UUID id, LocalDate date, String mealName, UUID foodId, String foodName,
-                      Quantity foodReference, Nutrients nutrients, Quantity quantity, Planned planned) {
-        this(id, date, mealName, foodId, foodName, foodReference, nutrients, quantity, planned, true);
+        this(id, date, mealName, foodId, foodName, foodReference, nutrients, quantity, null, true);
     }
 
     public DiaryEntry(UUID id, LocalDate date, String mealName, UUID foodId, String foodName,
