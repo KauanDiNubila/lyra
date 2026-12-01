@@ -4,16 +4,18 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { formatKcal, formatKcalDifference, formatReference } from '../foods/formatNutrients.ts'
 import type { DiaryEntry, Meal } from './diaryApi.ts'
-import { followsPlan, planNote } from './diaryFormat.ts'
+import { differsFromPlan, followsPlan, planNote } from './diaryFormat.ts'
 
 type Props = {
   meal: Meal
   onSelect: (entry: DiaryEntry) => void
   onAdd: () => void
+  showsPlanOnlyWhenDifferent?: boolean
 }
 
-export function MealCard({ meal, onSelect, onAdd }: Props) {
-  const hasPlan = followsPlan(meal.entries)
+export function MealCard({ meal, onSelect, onAdd, showsPlanOnlyWhenDifferent = false }: Props) {
+  const hasPlan =
+    followsPlan(meal.entries) && (!showsPlanOnlyWhenDifferent || differsFromPlan(meal.differenceFromPlan.kcal))
 
   return (
     <Card className="gap-0 py-0">

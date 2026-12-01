@@ -6,6 +6,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '
 import { Spinner } from '@/components/ui/spinner'
 import { AddSheet } from './AddSheet.tsx'
 import { DateStrip } from './DateStrip.tsx'
+import { DayPanel } from './DayPanel.tsx'
 import { DaySummary } from './DaySummary.tsx'
 import { formatFullDate, todayIso } from './dates.ts'
 import type { DiaryEntry } from './diaryApi.ts'
@@ -13,6 +14,7 @@ import { MealCard } from './MealCard.tsx'
 import { mealForHour } from './meals.ts'
 import { EntrySheet } from './EntrySheet.tsx'
 import { useDiaryDay, type LoadedDay } from './useDiaryDay.ts'
+import { useIsWide } from '../useIsDesktop.ts'
 
 export function TodayPage() {
   const [date, setDate] = useState<string>(() => todayIso())
@@ -121,6 +123,7 @@ type DayContentProps = {
 
 function DayContent({ loaded, onFill, onSelect, onAdd, onAddNow }: DayContentProps) {
   const { day, hasNoPlan, fillFailure } = loaded
+  const isWide = useIsWide()
 
   if (day.meals.length === 0) {
     return (
@@ -154,12 +157,31 @@ function DayContent({ loaded, onFill, onSelect, onAdd, onAddNow }: DayContentPro
     )
   }
 
+  const meals = day.meals.map((meal) => (
+    <MealCard
+      key={meal.name}
+      meal={meal}
+      onSelect={onSelect}
+      onAdd={() => onAdd(meal.name)}
+      showsPlanOnlyWhenDifferent={isWide}
+    />
+  ))
+
+  if (isWide) {
+    return (
+      <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] items-start gap-6">
+        <div className="flex flex-col gap-4">{meals}</div>
+        <aside className="sticky top-28">
+          <DayPanel day={day} />
+        </aside>
+      </div>
+    )
+  }
+
   return (
     <>
       <DaySummary day={day} />
-      {day.meals.map((meal) => (
-        <MealCard key={meal.name} meal={meal} onSelect={onSelect} onAdd={() => onAdd(meal.name)} />
-      ))}
+      {meals}
     </>
   )
 }

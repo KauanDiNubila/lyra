@@ -25,3 +25,7 @@ export function progressOf(value: number, target: number): { percent: number; is
 export function followsPlan(entries: DiaryEntry[]): boolean {
   return entries.some((entry) => entry.planned !== null)
 }
+
+export function differsFromPlan(kcalDifference: number): boolean {
+  return Math.round(kcalDifference * 10) !== 0
+}

@@ -1,11 +1,11 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { calls, fetchMock } from '../session/testSupport.ts'
-import { followsPlan, progressOf } from './diaryFormat.ts'
+import { differsFromPlan, followsPlan, progressOf } from './diaryFormat.ts'
 import type { DiaryDay } from './diaryApi.ts'
-import { setDesktop } from '../mediaQueryTestSupport.ts'
+import { setDesktop, setWide } from '../mediaQueryTestSupport.ts'
 import { TodayPage } from './TodayPage.tsx'
-import { emptyDay, jsonResponse, lunchRice, planDay, skippedBeans, zeroMacros } from './testSupport.ts'
+import { emptyDay, jsonResponse, lunchRice, macros, planDay, skippedBeans, zeroMacros } from './testSupport.ts'
 
 const TODAY = '2026-11-19'
 
@@ -54,6 +54,14 @@ describe('followsPlan', () => {
   it('is true when any entry came from the plan, even with zero calories planned', () => {
     expect(followsPlan([lunchRice])).toBe(false)
     expect(followsPlan([lunchRice, { ...skippedBeans, planned: { ...skippedBeans.planned!, macros: zeroMacros } }])).toBe(true)
+  })
+})
+
+describe('differsFromPlan', () => {
+  it('ignores a difference that rounds to zero on screen', () => {
+    expect(differsFromPlan(0.04)).toBe(false)
+    expect(differsFromPlan(-0.04)).toBe(false)
+    expect(differsFromPlan(0.05)).toBe(true)
   })
 })
 
@@ -207,5 +215,34 @@ describe('on a desktop', () => {
     openEntry('Arroz')
 
     expect(await screen.findByRole('dialog')).toHaveAttribute('data-side', 'bottom')
+  })
+})
+
+describe('on a wide screen', () => {
+  const lunchAsPlanned: DiaryDay = {
+    ...planDay,
+    meals: planDay.meals.map((meal) =>
+      meal.name === 'Almoço' ? { ...meal, plannedTotal: macros(320), differenceFromPlan: zeroMacros } : meal,
+    ),
+  }
+
+  it('shows the day summary beside the meals and hides the plan line of a meal eaten as planned', async () => {
+    setWide(true)
+    serve({ day: () => lunchAsPlanned })
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    expect(within(screen.getByLabelText('Resumo do dia')).getByText('faltam')).toBeInTheDocument()
+    expect(screen.queryByText(/^Plano 320/)).not.toBeInTheDocument()
+    expect(screen.getByText(/^Plano 196/)).toBeInTheDocument()
+  })
+
+  it('keeps every plan line and no side summary on a narrower screen', async () => {
+    serve({ day: () => lunchAsPlanned })
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    expect(screen.queryByLabelText('Resumo do dia')).not.toBeInTheDocument()
+    expect(screen.getByText(/^Plano 320/)).toBeInTheDocument()
   })
 })
