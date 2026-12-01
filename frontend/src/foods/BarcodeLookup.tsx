@@ -7,6 +7,7 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { ApiError } from '../http.ts'
+import { useIsDesktop } from '../useIsDesktop.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { BARCODE } from './barcodeScanner.ts'
 import { CameraScanner } from './CameraScanner.tsx'
@@ -22,6 +23,7 @@ export function BarcodeLookup({ onFound, whenNotFound }: Props) {
   const [code, setCode] = useState('')
   const [notFoundCode, setNotFoundCode] = useState<string | null>(null)
   const [isScanning, setIsScanning] = useState(false)
+  const isDesktop = useIsDesktop()
   const { run, isRunning, error } = useSubmit()
   const trimmed = code.trim()
 
@@ -56,10 +58,12 @@ export function BarcodeLookup({ onFound, whenNotFound }: Props) {
 
   return (
     <form onSubmit={submit} aria-label="Buscar por código de barras" className="flex flex-col gap-3">
-      <Button type="button" variant="outline" size="lg" onClick={() => setIsScanning(true)}>
-        <Camera aria-hidden />
-        Ler com a câmera
-      </Button>
+      {!isDesktop && (
+        <Button type="button" variant="outline" size="lg" onClick={() => setIsScanning(true)}>
+          <Camera aria-hidden />
+          Ler com a câmera
+        </Button>
+      )}
       <Field>
         <FieldLabel htmlFor="barcode">Código de barras</FieldLabel>
         <Input
