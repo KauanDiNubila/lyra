@@ -1,5 +1,5 @@
 import { formatReference } from '../foods/formatNutrients.ts'
-import type { DiaryEntry, Macros } from './diaryApi.ts'
+import type { DayStatus, DiaryEntry, Macros } from './diaryApi.ts'
 
 export function planNote(entry: DiaryEntry): string | null {
   const { planned } = entry
@@ -35,3 +35,17 @@ export const MACRO_LABELS: { key: Exclude<keyof Macros, 'kcal'>; label: string }
   { key: 'carbohydrate', label: 'Carboidrato' },
   { key: 'fat', label: 'Gordura' },
 ]
+
+export function markState(entries: DiaryEntry[]): boolean | 'indeterminate' | null {
+  const markable = entries.filter((entry) => entry.origin !== 'SKIPPED')
+  if (markable.length === 0) return null
+  const eatenCount = markable.filter((entry) => entry.eaten).length
+  if (eatenCount === markable.length) return true
+  return eatenCount === 0 ? false : 'indeterminate'
+}
+
+export function dayStatusOf(entries: DiaryEntry[]): DayStatus {
+  const state = markState(entries)
+  if (state === true) return 'COMPLETE'
+  return state === 'indeterminate' ? 'PARTIAL' : 'NOT_MARKED'
+}

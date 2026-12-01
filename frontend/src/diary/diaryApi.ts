@@ -63,6 +63,18 @@ export type EntryChange = {
   eaten?: boolean
 }
 
+export type DayStatus = 'COMPLETE' | 'PARTIAL' | 'NOT_MARKED'
+
+export type DayStatusOfDate = {
+  date: string
+  status: DayStatus
+}
+
+export async function fetchDayStatuses(from: string, to: string, signal: AbortSignal): Promise<DayStatusOfDate[]> {
+  const response = await send(`/api/diary/days?from=${from}&to=${to}`, { signal })
+  return readJson<DayStatusOfDate[]>(response)
+}
+
 export async function fetchDay(date: string, signal: AbortSignal): Promise<DiaryDay> {
   const response = await send(`/api/diary/${date}`, { signal })
   return readJson<DiaryDay>(response)

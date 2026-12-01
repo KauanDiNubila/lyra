@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { calls, fetchMock } from '../session/testSupport.ts'
-import { followsPlan, progressOf, showsPlanDifference } from './diaryFormat.ts'
-import type { DiaryDay } from './diaryApi.ts'
+import { dayStatusOf, followsPlan, progressOf, showsPlanDifference } from './diaryFormat.ts'
+import type { DayStatusOfDate, DiaryDay } from './diaryApi.ts'
 import { setDesktop, setWide } from '../mediaQueryTestSupport.ts'
 import { TodayPage } from './TodayPage.tsx'
 import { adjustedRice, emptyDay, jsonResponse, lunchRice, macros, planDay, skippedBeans, zeroMacros } from './testSupport.ts'
@@ -12,12 +12,14 @@ const TODAY = '2026-11-19'
 type Server = {
   day?: (date: string) => DiaryDay
   fill?: () => Response
+  statuses?: DayStatusOfDate[]
 }
 
-function serve({ day = () => planDay, fill = () => jsonResponse(planDay) }: Server = {}) {
+function serve({ day = () => planDay, fill = () => jsonResponse(planDay), statuses = [] }: Server = {}) {
   fetchMock.mockImplementation(async (url, init) => {
     const path = String(url)
     const method = init?.method ?? 'GET'
+    if (path.startsWith('/api/diary/days?')) return jsonResponse(statuses)
     if (path.includes('/plan') && method === 'POST') return fill()
     if (path.endsWith('/meals/eaten')) return jsonResponse(planDay)
     if (path.startsWith('/api/diary/entries/') && method === 'DELETE') return new Response(null, { status: 204 })
@@ -48,6 +50,16 @@ describe('progressOf', () => {
     expect(progressOf(50, 200)).toEqual({ percent: 25, isOver: false })
     expect(progressOf(300, 200)).toEqual({ percent: 100, isOver: true })
     expect(progressOf(10, 0)).toEqual({ percent: 0, isOver: false })
+  })
+})
+
+describe('dayStatusOf', () => {
+  it('ignores skipped entries and tells complete, partly eaten and not marked apart', () => {
+    expect(dayStatusOf([lunchRice, { ...skippedBeans, eaten: false }])).toBe('COMPLETE')
+    expect(dayStatusOf([lunchRice, adjustedRice])).toBe('PARTIAL')
+    expect(dayStatusOf([adjustedRice])).toBe('NOT_MARKED')
+    expect(dayStatusOf([skippedBeans])).toBe('NOT_MARKED')
+    expect(dayStatusOf([])).toBe('NOT_MARKED')
   })
 })
 
@@ -141,6 +153,75 @@ describe('another day', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Voltar para hoje' }))
     expect(screen.getByRole('heading', { name: 'Hoje' })).toBeInTheDocument()
+  })
+})
+
+describe('switching days', () => {
+  it('keeps the previous day on screen while the next one loads', async () => {
+    let answerNextDay: (response: Response) => void = () => {}
+    fetchMock.mockImplementation((url) =>
+      String(url).endsWith('2026-11-20')
+        ? new Promise<Response>((resolve) => (answerNextDay = resolve))
+        : Promise.resolve(jsonResponse(planDay)),
+    )
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'sexta-feira, 20 de novembro' }))
+    await waitFor(() => expect(calls('/api/diary/2026-11-20')).toHaveLength(1))
+
+    expect(screen.getByRole('heading', { name: 'Almoço' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('Carregando o dia')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Almoço' }).closest('[aria-busy]')).toHaveAttribute('aria-busy', 'true')
+
+    answerNextDay(jsonResponse(emptyDay('2026-11-20')))
+
+    expect(await screen.findByText('Nada registrado neste dia')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Almoço' })).not.toBeInTheDocument()
+  })
+
+  it('moves one day at a time and picks a day from the calendar on a wide screen', async () => {
+    setWide(true)
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    expect(screen.queryByRole('button', { name: 'Semana anterior' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo dia' }))
+    expect(screen.getByText('sexta-feira, 20 de novembro')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /\b3 de novembro/ }))
+    expect(screen.getByText('terça-feira, 3 de novembro')).toBeInTheDocument()
+    await waitFor(() => expect(calls('/api/diary/2026-11-03')).toHaveLength(1))
+  })
+
+  it('marks in the calendar the days with the diet complete or partly eaten', async () => {
+    setWide(true)
+    serve({
+      statuses: [
+        { date: '2026-11-17', status: 'COMPLETE' },
+        { date: '2026-11-18', status: 'PARTIAL' },
+        { date: '2026-11-19', status: 'COMPLETE' },
+      ],
+    })
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    expect(await screen.findByRole('button', { name: 'terça-feira, 17 de novembro, dieta completa' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'quarta-feira, 18 de novembro, dieta em parte' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'quinta-feira, 19 de novembro, hoje, dieta em parte' })).toBeInTheDocument()
+    expect(calls('/api/diary/days?from=2026-11-01&to=2026-11-30')).toHaveLength(1)
+  })
+
+  it('says when the marks of the month could not be loaded', async () => {
+    setWide(true)
+    fetchMock.mockImplementation(async (url) =>
+      String(url).startsWith('/api/diary/days?') ? new Response(null, { status: 500 }) : jsonResponse(planDay),
+    )
+    render(<TodayPage />)
+
+    expect(await screen.findByText('Não foi possível carregar as marcas do mês.')).toBeInTheDocument()
   })
 })
 

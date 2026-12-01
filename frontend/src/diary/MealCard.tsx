@@ -6,7 +6,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { cn } from '@/lib/utils'
 import { formatKcal, formatKcalDifference, formatReference } from '../foods/formatNutrients.ts'
 import type { DiaryEntry, Meal } from './diaryApi.ts'
-import { planNote, showsPlanDifference } from './diaryFormat.ts'
+import { markState, planNote, showsPlanDifference } from './diaryFormat.ts'
 
 type Props = {
   meal: Meal
@@ -21,17 +21,9 @@ export type Marking = {
   isBusy: boolean
 }
 
-function mealState(entries: DiaryEntry[]): boolean | 'indeterminate' | null {
-  const markable = entries.filter((entry) => entry.origin !== 'SKIPPED')
-  if (markable.length === 0) return null
-  const eatenCount = markable.filter((entry) => entry.eaten).length
-  if (eatenCount === markable.length) return true
-  return eatenCount === 0 ? false : 'indeterminate'
-}
-
 export function MealCard({ meal, onSelect, onAdd, marking }: Props) {
   const hasPlan = showsPlanDifference(meal.entries, meal.differenceFromPlan.kcal)
-  const state = mealState(meal.entries)
+  const state = markState(meal.entries)
 
   return (
     <Card className="gap-0 py-0">

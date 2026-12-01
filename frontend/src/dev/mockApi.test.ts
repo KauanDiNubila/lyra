@@ -52,6 +52,12 @@ describe('the mock diary', () => {
     expect(marked.eatenTotal.kcal).toBeCloseTo(marked.meals[1].total.kcal)
     const missing = await mockFetch('/api/diary/2026-11-30/meals/eaten', { method: 'POST', body: JSON.stringify({ mealName: 'Ceia', eaten: true }) })
     expect(missing.status).toBe(404)
+
+    const statuses = await (await mockFetch('/api/diary/days?from=2026-11-01&to=2026-11-30')).json()
+    expect(statuses).toEqual([
+      { date: '2026-11-29', status: 'COMPLETE' },
+      { date: '2026-11-30', status: 'PARTIAL' },
+    ])
   })
 
   it('answers 404 when there is no plan to fill from', async () => {
