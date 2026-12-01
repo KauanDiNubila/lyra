@@ -1,14 +1,8 @@
 import { Card } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { formatGrams, formatKcal, formatKcalDifference } from '../foods/formatNutrients.ts'
-import type { DiaryDay, Macros } from './diaryApi.ts'
-import { followsPlan, progressOf } from './diaryFormat.ts'
-
-const MACRO_LABELS: { key: Exclude<keyof Macros, 'kcal'>; label: string }[] = [
-  { key: 'protein', label: 'Proteína' },
-  { key: 'carbohydrate', label: 'Carboidrato' },
-  { key: 'fat', label: 'Gordura' },
-]
+import type { DiaryDay } from './diaryApi.ts'
+import { followsPlan, MACRO_LABELS, progressOf } from './diaryFormat.ts'
 
 function Bar({ label, value, target }: { label: string; value: number; target: number }) {
   const { percent, isOver } = progressOf(value, target)

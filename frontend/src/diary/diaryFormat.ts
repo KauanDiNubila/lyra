@@ -1,5 +1,5 @@
 import { formatReference } from '../foods/formatNutrients.ts'
-import type { DiaryEntry } from './diaryApi.ts'
+import type { DiaryEntry, Macros } from './diaryApi.ts'
 
 export function planNote(entry: DiaryEntry): string | null {
   const { planned } = entry
@@ -29,3 +29,9 @@ export function followsPlan(entries: DiaryEntry[]): boolean {
 export function differsFromPlan(kcalDifference: number): boolean {
   return Math.round(kcalDifference * 10) !== 0
 }
+
+export const MACRO_LABELS: { key: Exclude<keyof Macros, 'kcal'>; label: string }[] = [
+  { key: 'protein', label: 'Proteína' },
+  { key: 'carbohydrate', label: 'Carboidrato' },
+  { key: 'fat', label: 'Gordura' },
+]
