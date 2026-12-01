@@ -77,18 +77,14 @@ export function TodayPage() {
           <p className="text-sm text-muted-foreground first-letter:uppercase">{formatFullDate(date)}</p>
         </div>
         <div className="flex gap-2">
-          {isWide && (
-            <>
-              <Button variant="outline" size="icon" onClick={() => setDate(shiftDay(date, -1))}>
-                <ChevronLeft aria-hidden />
-                <span className="sr-only">Dia anterior</span>
-              </Button>
-              <Button variant="outline" size="icon" onClick={() => setDate(shiftDay(date, 1))}>
-                <ChevronRight aria-hidden />
-                <span className="sr-only">Próximo dia</span>
-              </Button>
-            </>
-          )}
+          <Button variant="outline" size="icon" className="hidden lg:inline-flex" onClick={() => setDate(shiftDay(date, -1))}>
+            <ChevronLeft aria-hidden />
+            <span className="sr-only">Dia anterior</span>
+          </Button>
+          <Button variant="outline" size="icon" className="hidden lg:inline-flex" onClick={() => setDate(shiftDay(date, 1))}>
+            <ChevronRight aria-hidden />
+            <span className="sr-only">Próximo dia</span>
+          </Button>
           {!isToday && (
             <Button variant="outline" onClick={() => setDate(todayIso())}>
               Voltar para hoje
@@ -102,7 +98,7 @@ export function TodayPage() {
       </div>
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
         <div className="flex flex-col gap-5">
-          {!isWide && <DateStrip date={date} onChange={setDate} />}
+          <DateStrip date={date} onChange={setDate} />
           {isLoading && visible === null && (
             <div className="flex justify-center py-10">
               <Spinner className="size-6 text-muted-foreground" aria-label="Carregando o dia" />

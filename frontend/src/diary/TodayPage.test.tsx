@@ -176,8 +176,6 @@ describe('switching days', () => {
     render(<TodayPage />)
     await screen.findByRole('heading', { name: 'Almoço' })
 
-    expect(screen.queryByRole('button', { name: 'Semana anterior' })).not.toBeInTheDocument()
-
     fireEvent.click(screen.getByRole('button', { name: 'Próximo dia' }))
     expect(screen.getByText('sexta-feira, 20 de novembro')).toBeInTheDocument()
 
