@@ -44,13 +44,8 @@ export function formatKcalDifference(kcal: number): string {
   return `${signedOneDecimal.format(kcal)} kcal`
 }
 
-export function formatMacroDifference({ kcal, protein, carbohydrate, fat }: MacroValues): string {
-  return [
-    formatKcalDifference(kcal),
-    `P ${signedOneDecimal.format(protein)} g`,
-    `C ${signedOneDecimal.format(carbohydrate)} g`,
-    `G ${signedOneDecimal.format(fat)} g`,
-  ].join(' · ')
+export function formatGramsDifference(grams: number): string {
+  return `${signedOneDecimal.format(grams)} g`
 }
 
 export function formatKcal(kcal: number): string {

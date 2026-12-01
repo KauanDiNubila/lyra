@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildChange, buildNewEntry, buildQuickEntry, canRemove, canSkip } from './entryChange.ts'
-import { adjustedRice, lunchRice, milkshake, rice, skippedBeans } from './testSupport.ts'
+import { buildChange, buildNewEntry, buildQuickEntry, canRemove, canSkip, previewChange } from './entryChange.ts'
+import { adjustedRice, lunchRice, macros, milkshake, nutella, rice, skippedBeans } from './testSupport.ts'
 
 describe('the actions of an entry', () => {
   it('skips only entries from the plan that are not skipped yet', () => {
@@ -75,5 +75,34 @@ describe('buildQuickEntry', () => {
     expect(buildQuickEntry({ ...fields, fat: '' }, 'Lanche')).toBeNull()
     expect(buildQuickEntry({ ...fields, portions: '0' }, 'Lanche')).toBeNull()
     expect(buildQuickEntry({ ...fields, kcal: '-1' }, 'Lanche')).toBeNull()
+  })
+})
+
+describe('previewChange', () => {
+  it('compares a new quantity of a planned food with the plan', () => {
+    const preview = previewChange(adjustedRice, 200)
+
+    expect(preview?.comparedTo).toBe('plan')
+    expect(preview?.macros.kcal).toBeCloseTo(256)
+    expect(preview?.difference.kcal).toBeCloseTo(64)
+    expect(preview?.difference.carbohydrate).toBeCloseTo(12.8)
+  })
+
+  it('compares an extra with what was saved', () => {
+    const preview = previewChange(lunchRice, 300)
+
+    expect(preview?.comparedTo).toBe('saved')
+    expect(preview?.difference.kcal).toBeCloseTo(192.38775)
+  })
+
+  it('uses the plan to price a skipped food and the new food of a swap', () => {
+    expect(previewChange(skippedBeans, 50)?.macros).toEqual(macros(38))
+    expect(previewChange(skippedBeans, 50, nutella)?.macros.kcal).toBeCloseTo(269.5)
+    expect(previewChange(adjustedRice, 100, rice)?.difference.kcal).toBeCloseTo(128.2585 - 192)
+  })
+
+  it('shows nothing without a valid quantity', () => {
+    expect(previewChange(adjustedRice, null)).toBeNull()
+    expect(previewChange(adjustedRice, -1)).toBeNull()
   })
 })

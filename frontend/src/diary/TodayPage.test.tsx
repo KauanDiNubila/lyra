@@ -226,6 +226,25 @@ describe('switching days', () => {
 })
 
 describe('changing an entry', () => {
+  it('shows how a new quantity differs from the plan while typing', async () => {
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    openEntry('Arroz')
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    fireEvent.change(within(form).getByLabelText('Quantidade (g)'), { target: { value: '200' } })
+
+    const preview = within(form).getByRole('status', { name: 'Prévia da mudança' })
+    expect(preview).toHaveTextContent('256 kcal')
+    expect(preview).toHaveTextContent('+64 kcal em relação ao plano')
+    expect(within(preview).getByText('Carboidrato').nextElementSibling).toHaveTextContent('+12,8 g')
+    expect(within(preview).getByText('Proteína').nextElementSibling).toHaveTextContent('+6,4 g')
+
+    fireEvent.change(within(form).getByLabelText('Quantidade (g)'), { target: { value: '150' } })
+    expect(preview).toHaveTextContent('Igual ao plano')
+  })
+
   it('saves a new quantity and reloads the day', async () => {
     serve()
     render(<TodayPage />)
