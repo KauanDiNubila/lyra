@@ -72,6 +72,20 @@ class DiaryEntryPersistenceAdapter implements DiaryEntryRepository {
 
     @Override
     @Transactional(readOnly = true)
+    public List<DiaryEntry> findBetween(UserId user, LocalDate from, LocalDate to) {
+        return entityManager
+                .createQuery("select e from DiaryEntryJpaEntity e where e.userId = :user and e.entryDate between :from and :to"
+                        + " order by e.entryDate, e.entryOrder", DiaryEntryJpaEntity.class)
+                .setParameter("user", user.value())
+                .setParameter("from", from)
+                .setParameter("to", to)
+                .getResultList().stream()
+                .map(DiaryEntryPersistenceAdapter::toDomain)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<DiaryEntry> findAll(UserId user) {
         return entityManager
                 .createQuery("select e from DiaryEntryJpaEntity e where e.userId = :user order by e.entryDate, e.entryOrder",

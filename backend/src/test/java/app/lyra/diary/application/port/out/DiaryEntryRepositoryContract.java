@@ -290,6 +290,23 @@ public interface DiaryEntryRepositoryContract {
         assertThat(repository().findAll(owner())).containsExactly(first, second, later);
     }
     @Test
+    default void findsTheEntriesOfTheUserBetweenTwoDatesIncludingBoth() {
+        DiaryEntry before = entry(DATE.minusDays(1), "Almoço", "100", nutrients(null, null));
+        DiaryEntry first = entry(DATE, "Almoço", "100", nutrients(null, null));
+        DiaryEntry second = entry(DATE, "Jantar", "100", nutrients(null, null));
+        DiaryEntry last = entry(DATE.plusDays(2), "Almoço", "100", nutrients(null, null));
+        DiaryEntry after = entry(DATE.plusDays(3), "Almoço", "100", nutrients(null, null));
+        repository().save(owner(), last);
+        repository().save(owner(), before);
+        repository().save(owner(), first);
+        repository().save(otherOwner(), entry(DATE, "Almoço", "100", nutrients(null, null)));
+        repository().save(owner(), second);
+        repository().save(owner(), after);
+
+        assertThat(repository().findBetween(owner(), DATE, DATE.plusDays(2))).containsExactly(first, second, last);
+    }
+
+    @Test
     default void anotherUserCannotDeleteAnEntry() {
         DiaryEntry entry = entry(DATE, "Almoço", "100", nutrients(null, null));
         repository().save(owner(), entry);

@@ -1,5 +1,6 @@
 import { shiftDay, todayIso } from '../diary/dates.ts'
-import type { DiaryDay, DiaryEntry, EntryChange, Macros, Meal, NewEntry, NewQuickEntry, Origin } from '../diary/diaryApi.ts'
+import type { DayStatus, DayStatusOfDate, DiaryDay, DiaryEntry, EntryChange, Macros, Meal, NewEntry, NewQuickEntry, Origin } from '../diary/diaryApi.ts'
+import { markState } from '../diary/diaryFormat.ts'
 import type { Food, Quantity } from '../foods/foodApi.ts'
 import { activePlan, MOCK_PLAN, type MockPlan, type PlanItem } from './mockPlans.ts'
 
@@ -106,6 +107,12 @@ function toEntry(state: DiaryState, entry: StoredEntry): DiaryEntry {
   }
 }
 
+function statusOf(entries: DiaryEntry[]): DayStatus {
+  const state = markState(entries)
+  if (state === true) return 'COMPLETE'
+  return state === 'indeterminate' ? 'PARTIAL' : 'NOT_MARKED'
+}
+
 export function dayOf(state: DiaryState, date: string): DiaryDay {
   const entries = state.entries.filter((entry) => entry.date === date).map((entry) => toEntry(state, entry))
   const mealNames = [...new Set(entries.map((entry) => entry.mealName))]
@@ -122,6 +129,7 @@ export function dayOf(state: DiaryState, date: string): DiaryDay {
   const targets = activePlan(state)?.targets ?? null
   return {
     date,
+    status: statusOf(entries),
     meals,
     total,
     eatenTotal,
@@ -130,6 +138,11 @@ export function dayOf(state: DiaryState, date: string): DiaryDay {
     targets,
     differenceFromTargets: targets ? subtract(total, targets) : null,
   }
+}
+
+export function dayStatuses(state: DiaryState, from: string, to: string): DayStatusOfDate[] {
+  const dates = [...new Set(state.entries.map((entry) => entry.date))].filter((date) => date >= from && date <= to).sort()
+  return dates.map((date) => ({ date, status: dayOf(state, date).status }))
 }
 
 export function fillFromPlan(state: DiaryState, date: string, eaten: boolean): DiaryDay | null {

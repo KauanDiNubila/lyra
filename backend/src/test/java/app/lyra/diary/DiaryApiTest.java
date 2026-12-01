@@ -244,6 +244,32 @@ class DiaryApiTest {
     }
 
     @Test
+    void theCalendarShowsWhichDaysWereMarked() throws Exception {
+        String rice = createFood("Arroz de teste", 100);
+        String chicken = createFood("Frango de teste", 200);
+        createActivePlan(threeItems(rice, chicken));
+
+        perform(post(DAY + "/plan"));
+        perform(post("/api/diary/2026-11-18/plan").param("eaten", "true"));
+        perform(get("/api/diary/days").param("from", "2026-11-01").param("to", "2026-11-30"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].date").value("2026-11-18"))
+                .andExpect(jsonPath("$[0].status").value("COMPLETE"))
+                .andExpect(jsonPath("$[1].date").value("2026-11-19"))
+                .andExpect(jsonPath("$[1].status").value("NOT_MARKED"));
+
+        perform(post(DAY + "/meals/eaten").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"mealName\": \"Almoço\", \"eaten\": true}"));
+        perform(get("/api/diary/days").param("from", "2026-11-19").param("to", "2026-11-19"))
+                .andExpect(jsonPath("$[0].status").value("PARTIAL"));
+        perform(get(DAY)).andExpect(jsonPath("$.status").value("PARTIAL"));
+
+        perform(get("/api/diary/days").param("from", "2026-11-01").param("to", "2027-01-31"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void aDayFilledFromThePlanThenAdjustedSwappedSkippedAndRenamed() throws Exception {
         String rice = createFood("Arroz de teste", 100);
         String chicken = createFood("Frango de teste", 200);

@@ -6,6 +6,7 @@ import app.lyra.diary.application.port.in.ChangeEntryUseCase.ChangeEntryCommand;
 import app.lyra.diary.application.port.in.DeleteEntryUseCase;
 import app.lyra.diary.application.port.in.FillDayFromPlanUseCase;
 import app.lyra.diary.application.port.in.GetDiaryDayUseCase;
+import app.lyra.diary.application.port.in.ListDiaryDaysUseCase;
 import app.lyra.diary.application.port.in.LogEntryUseCase;
 import app.lyra.diary.application.port.in.MarkMealEatenUseCase;
 import app.lyra.diary.application.port.in.QuickAddUseCase;
@@ -160,6 +161,17 @@ class DiaryControllerTest extends SignedInControllerTest {
         }
 
         @Bean
+        ListDiaryDaysUseCase listDiaryDays() {
+            return (userId, from, to) -> {
+                CALLERS.add(userId);
+                if (from.isAfter(to)) {
+                    throw new InvalidInputException("from must be on or before to");
+                }
+                return List.of(new DiaryDay(DATE, List.of(LUNCH, DINNER)), planDay(PLAN_DATE));
+            };
+        }
+
+        @Bean
         DeleteEntryUseCase deleteEntry() {
             return (userId, id) -> {
                 CALLERS.add(userId);
@@ -188,8 +200,9 @@ class DiaryControllerTest extends SignedInControllerTest {
         mvc.perform(delete("/api/diary/entries/" + LUNCH_ID));
         mvc.perform(post("/api/diary/2026-11-25/meals/eaten").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"mealName\": \"Almoço\", \"eaten\": true}"));
+        mvc.perform(get("/api/diary/days?from=2026-11-01&to=2026-11-30"));
 
-        assertThat(CALLERS).hasSize(7).containsOnly(SIGNED_IN);
+        assertThat(CALLERS).hasSize(8).containsOnly(SIGNED_IN);
     }
 
     @Test
@@ -468,9 +481,28 @@ class DiaryControllerTest extends SignedInControllerTest {
     }
 
     @Test
+    void listsTheStatusOfEachDayInTheRange() throws Exception {
+        mvc.perform(get("/api/diary/days?from=2026-11-01&to=2026-11-30"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].date").value("2026-11-19"))
+                .andExpect(jsonPath("$[0].status").value("COMPLETE"))
+                .andExpect(jsonPath("$[1].date").value("2026-11-25"))
+                .andExpect(jsonPath("$[1].status").value("PARTIAL"));
+    }
+
+    @Test
+    void refusesARangeThatEndsBeforeItStartsOrMissesADate() throws Exception {
+        mvc.perform(get("/api/diary/days?from=2026-11-30&to=2026-11-01"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("from must be on or before to"));
+        mvc.perform(get("/api/diary/days?from=2026-11-01")).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void dayShowsWhatWasEatenAndItsTotal() throws Exception {
         mvc.perform(get("/api/diary/2026-11-25"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PARTIAL"))
                 .andExpect(jsonPath("$.meals[0].entries[0].eaten").value(false))
                 .andExpect(jsonPath("$.meals[0].eatenTotal.kcal").value(0))
                 .andExpect(jsonPath("$.meals[2].entries[0].eaten").value(true))

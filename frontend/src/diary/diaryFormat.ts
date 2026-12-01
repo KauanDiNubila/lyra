@@ -35,3 +35,11 @@ export const MACRO_LABELS: { key: Exclude<keyof Macros, 'kcal'>; label: string }
   { key: 'carbohydrate', label: 'Carboidrato' },
   { key: 'fat', label: 'Gordura' },
 ]
+
+export function markState(entries: DiaryEntry[]): boolean | 'indeterminate' | null {
+  const markable = entries.filter((entry) => entry.origin !== 'SKIPPED')
+  if (markable.length === 0) return null
+  const eatenCount = markable.filter((entry) => entry.eaten).length
+  if (eatenCount === markable.length) return true
+  return eatenCount === 0 ? false : 'indeterminate'
+}

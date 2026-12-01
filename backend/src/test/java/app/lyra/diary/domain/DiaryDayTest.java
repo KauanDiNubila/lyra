@@ -175,6 +175,33 @@ class DiaryDayTest {
         assertThat(day.meals().get(1).eatenTotal()).isEqualTo(Macros.ZERO);
     }
 
+    @Test
+    void isCompleteWhenEveryEntryThatWasNotSkippedIsEaten() {
+        DiaryEntry eatenRice = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("100"), 0, true);
+        DiaryEntry skippedBeans = DiaryEntry.fromPlan(BEANS, DATE, "Almoço", grams("100"), 1, false).withQuantity(grams("0"));
+        DiaryEntry extra = DiaryEntry.log(BEANS, DATE, "Lanche", grams("50"));
+
+        assertThat(new DiaryDay(DATE, List.of(eatenRice, skippedBeans, extra)).status()).isEqualTo(DayStatus.COMPLETE);
+    }
+
+    @Test
+    void isPartialWhenOnlySomeEntriesAreEaten() {
+        DiaryEntry eatenRice = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("100"), 0, true);
+        DiaryEntry beansNotYet = DiaryEntry.fromPlan(BEANS, DATE, "Almoço", grams("100"), 1, false);
+
+        assertThat(new DiaryDay(DATE, List.of(eatenRice, beansNotYet)).status()).isEqualTo(DayStatus.PARTIAL);
+    }
+
+    @Test
+    void isNotMarkedWhenNothingWasEaten() {
+        DiaryEntry riceNotYet = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("100"), 0, false);
+        DiaryEntry skippedEaten = DiaryEntry.fromPlan(BEANS, DATE, "Almoço", grams("100"), 1, true).withQuantity(grams("0"));
+
+        assertThat(new DiaryDay(DATE, List.of(riceNotYet)).status()).isEqualTo(DayStatus.NOT_MARKED);
+        assertThat(new DiaryDay(DATE, List.of(skippedEaten)).status()).isEqualTo(DayStatus.NOT_MARKED);
+        assertThat(new DiaryDay(DATE, List.of()).status()).isEqualTo(DayStatus.NOT_MARKED);
+    }
+
     private static DiaryDay dayWithAdjustedSkippedAndExtra(Optional<Macros> targets) {
         DiaryEntry adjusted = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 0, false).withQuantity(grams("250"));
         DiaryEntry skipped = DiaryEntry.fromPlan(BEANS, DATE, "Jantar", grams("100"), 1, false).withQuantity(grams("0"));

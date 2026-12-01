@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDayOfMonth, shiftDay, todayIso, weekOf } from './dates.ts'
+import { formatDayOfMonth, formatMonth, monthBounds, shiftDay, todayIso, weekOf } from './dates.ts'
 
 describe('todayIso', () => {
   it('uses the local date, not the UTC date', () => {
@@ -57,5 +57,18 @@ describe('formatDayOfMonth', () => {
   it('shows the day without a leading zero', () => {
     expect(formatDayOfMonth('2026-12-01')).toBe('1')
     expect(formatDayOfMonth('2026-11-30')).toBe('30')
+  })
+})
+
+describe('formatMonth', () => {
+  it('names the month and the year with a capital letter', () => {
+    expect(formatMonth(new Date(2026, 11, 1))).toBe('Dezembro de 2026')
+  })
+})
+
+describe('monthBounds', () => {
+  it('goes from the first to the last day of the month, leap years included', () => {
+    expect(monthBounds(new Date(2026, 10, 19))).toEqual({ first: '2026-11-01', last: '2026-11-30' })
+    expect(monthBounds(new Date(2028, 1, 10))).toEqual({ first: '2028-02-01', last: '2028-02-29' })
   })
 })

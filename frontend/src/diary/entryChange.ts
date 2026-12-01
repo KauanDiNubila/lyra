@@ -1,6 +1,6 @@
 import type { Food } from '../foods/foodApi.ts'
 import { parseNumber } from '../numbers.ts'
-import type { DiaryEntry, EntryChange, NewEntry, NewQuickEntry } from './diaryApi.ts'
+import type { DiaryEntry, EntryChange, Macros, NewEntry, NewQuickEntry } from './diaryApi.ts'
 
 export function isFromPlan(entry: DiaryEntry): boolean {
   return entry.planned !== null
@@ -57,4 +57,47 @@ export function buildQuickEntry(fields: QuickFields, mealName: string): NewQuick
   const [portions, kcal, protein, carbohydrate, fat] = numbers as number[]
   if (portions <= 0) return null
   return { name, mealName: meal, portions, macros: { kcal, protein, carbohydrate, fat } }
+}
+
+export type ChangePreview = {
+  macros: Macros
+  difference: Macros
+  comparedTo: 'plan' | 'saved'
+}
+
+function scaled(macros: Macros, from: number, to: number): Macros {
+  const ratio = to / from
+  return {
+    kcal: macros.kcal * ratio,
+    protein: macros.protein * ratio,
+    carbohydrate: macros.carbohydrate * ratio,
+    fat: macros.fat * ratio,
+  }
+}
+
+function macrosAt(entry: DiaryEntry, amount: number, swapFor: Food | null): Macros | null {
+  if (swapFor) return scaled(swapFor.nutrients, swapFor.referenceAmount.amount, amount)
+  if (entry.quantity.amount > 0) return scaled(entry.macros, entry.quantity.amount, amount)
+  const { planned } = entry
+  if (planned && planned.foodId === entry.foodId && planned.quantity.amount > 0) {
+    return scaled(planned.macros, planned.quantity.amount, amount)
+  }
+  return null
+}
+
+export function previewChange(entry: DiaryEntry, amount: number | null, swapFor: Food | null = null): ChangePreview | null {
+  if (amount === null || amount < 0) return null
+  const macros = macrosAt(entry, amount, swapFor)
+  if (macros === null) return null
+  const baseline = entry.planned?.macros ?? entry.macros
+  return {
+    macros,
+    difference: {
+      kcal: macros.kcal - baseline.kcal,
+      protein: macros.protein - baseline.protein,
+      carbohydrate: macros.carbohydrate - baseline.carbohydrate,
+      fat: macros.fat - baseline.fat,
+    },
+    comparedTo: entry.planned ? 'plan' : 'saved',
+  }
 }

@@ -13,19 +13,19 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
 import { usePanelSide } from '../useIsDesktop.ts'
 import type { Food } from '../foods/foodApi.ts'
 import { FoodPicker } from '../foods/FoodPicker.tsx'
-import { formatReference, quantityLabel } from '../foods/formatNutrients.ts'
+import { formatGramsDifference, formatKcal, formatKcalDifference, formatReference, quantityLabel } from '../foods/formatNutrients.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { changeEntry, removeEntry, type DiaryEntry } from './diaryApi.ts'
-import { planNote } from './diaryFormat.ts'
+import { MACRO_LABELS, planNote } from './diaryFormat.ts'
 import { parseNumber } from '../numbers.ts'
-import { buildChange, canRemove, canSkip } from './entryChange.ts'
+import { buildChange, canRemove, canSkip, previewChange, type ChangePreview } from './entryChange.ts'
 import { MealSelect } from './MealSelect.tsx'
+import { QuantityStepper } from './QuantityStepper.tsx'
 
 type Props = {
   entry: DiaryEntry | null
@@ -56,7 +56,9 @@ function EntryForm({ entry, mealNames, onChanged }: { entry: DiaryEntry; mealNam
   const [swapFor, setSwapFor] = useState<Food | null>(null)
   const [isPicking, setIsPicking] = useState(false)
   const { run, isRunning, error } = useSubmit()
-  const change = buildChange(entry, parseNumber(amountText), mealName, swapFor)
+  const amount = parseNumber(amountText)
+  const change = buildChange(entry, amount, mealName, swapFor)
+  const preview = previewChange(entry, amount, swapFor)
   const unit = swapFor?.referenceAmount.unit ?? entry.quantity.unit
 
   function pick(food: Food) {
@@ -126,18 +128,11 @@ function EntryForm({ entry, mealNames, onChanged }: { entry: DiaryEntry; mealNam
         <FieldGroup className="grid grid-cols-2 gap-3">
           <Field>
             <FieldLabel htmlFor="entry-amount">{quantityLabel(unit)}</FieldLabel>
-            <Input
-              id="entry-amount"
-              type="number"
-              inputMode="decimal"
-              min={0}
-              step="any"
-              value={amountText}
-              onChange={(event) => setAmountText(event.target.value)}
-            />
+            <QuantityStepper id="entry-amount" amountText={amountText} unit={unit} onChange={setAmountText} />
           </Field>
           <MealSelect id="entry-meal" value={mealName} mealNames={mealNames} onChange={setMealName} />
         </FieldGroup>
+        {preview && <PreviewBox preview={preview} />}
         <Button type="submit" size="lg" disabled={!change || isRunning}>
           {isRunning && <Spinner aria-hidden />}
           Salvar
@@ -183,5 +178,36 @@ function EntryForm({ entry, mealNames, onChanged }: { entry: DiaryEntry; mealNam
         </div>
       </div>
     </form>
+  )
+}
+
+function PreviewBox({ preview }: { preview: ChangePreview }) {
+  const isSame = Math.round(preview.difference.kcal * 10) === 0
+  const reference = preview.comparedTo === 'plan' ? 'plano' : 'registrado'
+  return (
+    <div role="status" aria-label="Prévia da mudança" className="flex flex-col gap-3 rounded-xl border bg-card/60 px-4 py-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-sm text-muted-foreground">Fica com</span>
+        <span className="text-lg font-semibold tabular-nums">{formatKcal(preview.macros.kcal)}</span>
+      </div>
+      {isSame ? (
+        <p className="text-sm text-muted-foreground">Igual ao {reference}</p>
+      ) : (
+        <>
+          <p className="text-sm text-muted-foreground">
+            <span className="font-semibold text-foreground tabular-nums">{formatKcalDifference(preview.difference.kcal)}</span> em
+            relação ao {reference}
+          </p>
+          <dl className="grid grid-cols-3 gap-2 border-t pt-3">
+            {MACRO_LABELS.map(({ key, label }) => (
+              <div key={key} className="flex flex-col gap-0.5">
+                <dt className="text-xs text-muted-foreground">{label}</dt>
+                <dd className="text-sm font-medium tabular-nums">{formatGramsDifference(preview.difference[key])}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+    </div>
   )
 }
