@@ -20,7 +20,7 @@ O usuário quer marcar o que já comeu, por refeição inteira e por alimento: n
 
 ## Opções consideradas
 
-1. **Marca por entrada**: cada entrada do diário guarda se foi comida. A refeição está feita quando todas as entradas dela estão marcadas.
+1. **Marca por entrada**: cada entrada do diário guarda se foi comida. A refeição está feita quando todas as entradas dela, fora as puladas, estão marcadas.
 2. **Marca por refeição**: uma tabela nova com data e nome da refeição. Não permite marcar um alimento sozinho.
 3. **Pelo horário do plano**: conta como comida a refeição cujo horário passou. O horário é opcional e erra quando a refeição atrasa.
 
@@ -33,10 +33,12 @@ Opção 1.
 - O dia e cada refeição ganham `eatenTotal`, a soma dos macros das entradas comidas, calculada em `BigDecimal` no domínio como os outros totais. O `total`, o `plannedTotal`, a diferença do plano e a diferença das metas continuam contando todas as entradas: comparam o registrado com o planejado e não mudam de sentido.
 - A tela usa o `eatenTotal` como "consumido", **em qualquer dia**. Esquecer de marcar vale como não comido. Não há regra especial para hoje.
 - Marcar um alimento: o `PATCH /api/diary/entries/{id}` passa a aceitar `eaten`, sozinho ou junto com os outros campos.
-- Marcar uma refeição: `POST /api/diary/{date}/meals/eaten` com `{ mealName, eaten }` marca ou desmarca todas as entradas da refeição numa transação e devolve o dia. Uma refeição sem entradas naquela data responde `404`.
+- Marcar uma refeição: `POST /api/diary/{date}/meals/eaten` com `{ mealName, eaten }` marca ou desmarca todas as entradas da refeição com um único `update` no banco e devolve o dia. Um único `update` não regrava a entrada inteira, então não desfaz uma mudança de quantidade feita ao mesmo tempo. Uma refeição sem entradas naquela data responde `404`; sem `eaten`, responde `400`.
+- A refeição aparece como feita quando todas as entradas que não foram puladas estão marcadas, e como feita em parte quando só algumas estão. Uma entrada pulada não conta, para um alimento pulado não deixar a refeição sempre em parte.
 - Preencher um dia passado: `POST /api/diary/{date}/plan?eaten=true` cria as entradas já comidas. A tela manda `eaten=true` só ao preencher pelo botão um dia anterior a hoje, porque ali se registra o que já aconteceu. O preenchimento automático de hoje e o de um dia futuro criam as entradas não comidas. Quem decide o que é "hoje" é a tela, como na ADR-011.
 - Pular continua sendo quantidade zero e é outra coisa: "sem marca" quer dizer que ainda não comeu ou não registrou; "pulado" quer dizer que decidiu não comer. Uma entrada pulada soma zero, marcada ou não.
 - Mudar a entrada de refeição leva a marca junto.
+- A exportação da conta inclui o `eaten` de cada entrada.
 
 ## Consequências
 
