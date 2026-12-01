@@ -41,6 +41,7 @@ export type Meal = {
 
 export type DiaryDay = {
   date: string
+  status: DayStatus
   meals: Meal[]
   total: Macros
   eatenTotal: Macros

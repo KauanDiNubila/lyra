@@ -10,7 +10,6 @@ import { DayCalendar } from './DayCalendar.tsx'
 import { DayPanel } from './DayPanel.tsx'
 import { DaySummary } from './DaySummary.tsx'
 import { formatFullDate, shiftDay, todayIso } from './dates.ts'
-import { dayStatusOf } from './diaryFormat.ts'
 import { changeEntry, markMealEaten, type DiaryEntry } from './diaryApi.ts'
 import { MealCard, type Marking } from './MealCard.tsx'
 import { mealForHour } from './meals.ts'
@@ -39,8 +38,7 @@ export function TodayPage() {
   }
 
   const visible = day.status === 'error' ? null : shown
-  const statusOfDate =
-    visible && visible.loaded.day.date === date ? dayStatusOf(visible.loaded.day.meals.flatMap((meal) => meal.entries)) : null
+  const statusOfDate = visible?.loaded.day.date === date ? visible.loaded.day.status : null
 
   function edit(entry: DiaryEntry) {
     setSelected(entry)

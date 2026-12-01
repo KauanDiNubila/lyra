@@ -1,5 +1,6 @@
 package app.lyra.diary.adapter.in.web;
 
+import app.lyra.diary.domain.DayStatus;
 import app.lyra.diary.domain.DiaryDay;
 
 import java.time.LocalDate;
@@ -7,6 +8,7 @@ import java.util.List;
 
 record DiaryDayResponse(
         LocalDate date,
+        DayStatus status,
         List<MealResponse> meals,
         MacrosJson total,
         MacrosJson eatenTotal,
@@ -17,7 +19,7 @@ record DiaryDayResponse(
 
     static DiaryDayResponse from(DiaryDay day) {
         List<MealResponse> meals = day.meals().stream().map(MealResponse::from).toList();
-        return new DiaryDayResponse(day.date(), meals, MacrosJson.from(day.total()), MacrosJson.from(day.eatenTotal()),
+        return new DiaryDayResponse(day.date(), day.status(), meals, MacrosJson.from(day.total()), MacrosJson.from(day.eatenTotal()),
                 MacrosJson.from(day.plannedTotal()), MacrosJson.from(day.differenceFromPlan()),
                 day.targets().map(MacrosJson::from).orElse(null),
                 day.differenceFromTargets().map(MacrosJson::from).orElse(null));

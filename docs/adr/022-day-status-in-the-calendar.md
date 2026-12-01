@@ -33,7 +33,7 @@ Opção 1, com uma rota nova para o intervalo.
   - `NOT_MARKED`: nenhuma está marcada, ou o dia só tem entradas puladas.
 - O estado não olha quantidades, trocas nem extras: marcar tudo basta. Quem registra o que comeu já disse que seguiu o dia; o quanto se afastou do plano continua no resumo do dia.
 - `GET /api/diary/days?from=2026-12-01&to=2026-12-31` devolve `[{ date, status }]` só dos dias com entradas, em ordem de data, com uma consulta só. `from` depois de `to` ou um intervalo de mais de 62 dias responde `400`.
-- O calendário busca o mês que está à vista. O dia aberto usa o estado calculado na tela a partir das entradas que ela já tem, para a marca mudar assim que o usuário marca uma refeição, sem buscar o mês de novo.
+- O dia também traz o seu `status` em `GET /api/diary/{date}`. O calendário busca o mês que está à vista, e para o dia aberto usa o `status` do dia carregado: a tela recarrega o dia a cada marcação, então a marca muda na hora sem buscar o mês de novo, e a regra só existe no domínio.
 - Visual: o completo ganha uma marca em lime (progresso, como o anel), o parcial uma marca neutra, e o dia sem marca fica sem nada.
 
 ## Consequências
@@ -42,7 +42,7 @@ Opção 1, com uma rota nova para o intervalo.
 - Bom: uma chamada por mês.
 - Ruim: os dias registrados antes da ADR-021 aparecem completos, porque a coluna `eaten` nasceu verdadeira. É coerente com o que esses dias já mostravam no total.
 - Ruim: o celular ainda não marca refeições, então um dia preenchido só pelo celular fica sem marca até a marcação chegar lá.
-- Neutro: o `openapi.json` ganha a rota e o esquema do estado.
+- Neutro: o `openapi.json` ganha a rota, o esquema do estado e o campo `status` no dia.
 
 ## Fora do escopo
 

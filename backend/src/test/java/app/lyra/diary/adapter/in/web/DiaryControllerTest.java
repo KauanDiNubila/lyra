@@ -502,6 +502,7 @@ class DiaryControllerTest extends SignedInControllerTest {
     void dayShowsWhatWasEatenAndItsTotal() throws Exception {
         mvc.perform(get("/api/diary/2026-11-25"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PARTIAL"))
                 .andExpect(jsonPath("$.meals[0].entries[0].eaten").value(false))
                 .andExpect(jsonPath("$.meals[0].eatenTotal.kcal").value(0))
                 .andExpect(jsonPath("$.meals[2].entries[0].eaten").value(true))

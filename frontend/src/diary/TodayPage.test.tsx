@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { calls, fetchMock } from '../session/testSupport.ts'
-import { dayStatusOf, followsPlan, progressOf, showsPlanDifference } from './diaryFormat.ts'
+import { followsPlan, progressOf, showsPlanDifference } from './diaryFormat.ts'
 import type { DayStatusOfDate, DiaryDay } from './diaryApi.ts'
 import { setDesktop, setWide } from '../mediaQueryTestSupport.ts'
 import { TodayPage } from './TodayPage.tsx'
@@ -50,16 +50,6 @@ describe('progressOf', () => {
     expect(progressOf(50, 200)).toEqual({ percent: 25, isOver: false })
     expect(progressOf(300, 200)).toEqual({ percent: 100, isOver: true })
     expect(progressOf(10, 0)).toEqual({ percent: 0, isOver: false })
-  })
-})
-
-describe('dayStatusOf', () => {
-  it('ignores skipped entries and tells complete, partly eaten and not marked apart', () => {
-    expect(dayStatusOf([lunchRice, { ...skippedBeans, eaten: false }])).toBe('COMPLETE')
-    expect(dayStatusOf([lunchRice, adjustedRice])).toBe('PARTIAL')
-    expect(dayStatusOf([adjustedRice])).toBe('NOT_MARKED')
-    expect(dayStatusOf([skippedBeans])).toBe('NOT_MARKED')
-    expect(dayStatusOf([])).toBe('NOT_MARKED')
   })
 })
 

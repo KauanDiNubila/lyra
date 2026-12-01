@@ -263,6 +263,7 @@ class DiaryApiTest {
                 .content("{\"mealName\": \"Almoço\", \"eaten\": true}"));
         perform(get("/api/diary/days").param("from", "2026-11-19").param("to", "2026-11-19"))
                 .andExpect(jsonPath("$[0].status").value("PARTIAL"));
+        perform(get(DAY)).andExpect(jsonPath("$.status").value("PARTIAL"));
 
         perform(get("/api/diary/days").param("from", "2026-11-01").param("to", "2027-01-31"))
                 .andExpect(status().isBadRequest());

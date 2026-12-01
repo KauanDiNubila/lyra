@@ -35,6 +35,7 @@ export const dinnerMilkshake: DiaryEntry = {
 
 export const day: DiaryDay = {
   date: '2026-11-19',
+  status: 'COMPLETE',
   meals: [
     { name: 'Almoço', entries: [lunchRice], total: lunchRice.macros, eatenTotal: lunchRice.macros, plannedTotal: zeroMacros, differenceFromPlan: lunchRice.macros },
     {
@@ -56,6 +57,7 @@ export const day: DiaryDay = {
 
 export const emptyDay = (date: string): DiaryDay => ({
   date,
+  status: 'NOT_MARKED',
   meals: [],
   total: zeroMacros,
   eatenTotal: zeroMacros,
@@ -124,6 +126,7 @@ export const snackApple: DiaryEntry = {
 
 export const planDay: DiaryDay = {
   date: '2026-11-19',
+  status: 'PARTIAL',
   meals: [
     { name: 'Almoço', entries: [adjustedRice], total: macros(320), eatenTotal: zeroMacros, plannedTotal: macros(192), differenceFromPlan: macros(128) },
     {

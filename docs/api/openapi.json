@@ -1914,6 +1914,10 @@
           },
           "eatenTotal" : {
             "$ref" : "#/components/schemas/MacrosJson"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "COMPLETE", "PARTIAL", "NOT_MARKED" ]
           }
         }
       },

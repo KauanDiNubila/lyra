@@ -1,5 +1,5 @@
 import { formatReference } from '../foods/formatNutrients.ts'
-import type { DayStatus, DiaryEntry, Macros } from './diaryApi.ts'
+import type { DiaryEntry, Macros } from './diaryApi.ts'
 
 export function planNote(entry: DiaryEntry): string | null {
   const { planned } = entry
@@ -42,10 +42,4 @@ export function markState(entries: DiaryEntry[]): boolean | 'indeterminate' | nu
   const eatenCount = markable.filter((entry) => entry.eaten).length
   if (eatenCount === markable.length) return true
   return eatenCount === 0 ? false : 'indeterminate'
-}
-
-export function dayStatusOf(entries: DiaryEntry[]): DayStatus {
-  const state = markState(entries)
-  if (state === true) return 'COMPLETE'
-  return state === 'indeterminate' ? 'PARTIAL' : 'NOT_MARKED'
 }
