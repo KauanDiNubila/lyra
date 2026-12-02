@@ -1,8 +1,8 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { useAsyncResource } from '../useAsyncResource.ts'
 import { formatDayOfMonth, formatFullDate, formatWeekday, shiftDay, todayIso, weekOf } from './dates.ts'
-import { fetchDayStatuses, type DayStatus } from './diaryApi.ts'
+import type { DayStatus } from './diaryApi.ts'
+import { useDayStatuses } from './useDayStatuses.ts'
 
 type Props = {
   date: string
@@ -19,16 +19,10 @@ const STATUS_LABELS: Record<DayStatus, string | null> = {
 export function DateStrip({ date, statusOfDate, onChange }: Props) {
   const today = todayIso()
   const week = weekOf(date)
-  const { resource } = useAsyncResource(week[0], (signal) => fetchDayStatuses(week[0], week[6], signal))
-  const statuses = resource.status === 'success' ? resource.data : []
-
-  function statusOf(day: string): DayStatus {
-    if (day === date && statusOfDate) return statusOfDate
-    return statuses.find((entry) => entry.date === day)?.status ?? 'NOT_MARKED'
-  }
+  const { statusOf } = useDayStatuses(week[0], week[6], date, statusOfDate)
 
   return (
-    <nav aria-label="Dias" className="glass sticky top-[calc(env(safe-area-inset-top)+0.5rem)] z-5 md:top-4 flex items-center gap-1 rounded-2xl p-1.5">
+    <nav aria-label="Dias" className="glass sticky top-2 z-5 md:top-4 flex items-center gap-1 rounded-2xl p-1.5">
       <Button variant="ghost" size="icon-lg" className="shrink-0 rounded-xl" onClick={() => onChange(shiftDay(date, -7))}>
         <ChevronLeft aria-hidden />
         <span className="sr-only">Semana anterior</span>
