@@ -3,7 +3,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
-import { cn } from '@/lib/utils'
 import { formatKcal, formatKcalDifference, formatReference } from '../foods/formatNutrients.ts'
 import type { DiaryEntry, Meal } from './diaryApi.ts'
 import { markState, planNote, showsPlanDifference } from './diaryFormat.ts'
@@ -12,7 +11,7 @@ type Props = {
   meal: Meal
   onSelect: (entry: DiaryEntry) => void
   onAdd: () => void
-  marking?: Marking
+  marking: Marking
 }
 
 export type Marking = {
@@ -30,17 +29,16 @@ export function MealCard({ meal, onSelect, onAdd, marking }: Props) {
       <div className="flex items-center gap-3 px-4 pt-4 pb-1">
         <h2 className="flex-1 text-base font-semibold tracking-tight">{meal.name}</h2>
         <span className="text-sm font-semibold tabular-nums">{formatKcal(meal.total.kcal)}</span>
-        {marking &&
-          (state === null ? (
-            <span className="size-4 shrink-0" />
-          ) : (
-            <Checkbox
-              aria-label={`${meal.name} feita`}
-              checked={state}
-              disabled={marking.isBusy}
-              onCheckedChange={(checked) => marking.onMeal(meal.name, checked === true)}
-            />
-          ))}
+        {state === null ? (
+          <span className="size-4 shrink-0" />
+        ) : (
+          <Checkbox
+            aria-label={`${meal.name} feita`}
+            checked={state}
+            disabled={marking.isBusy}
+            onCheckedChange={(checked) => marking.onMeal(meal.name, checked === true)}
+          />
+        )}
       </div>
       {hasPlan && (
         <p className="px-4 text-xs text-muted-foreground">
@@ -50,22 +48,20 @@ export function MealCard({ meal, onSelect, onAdd, marking }: Props) {
       <ul className="mt-2 divide-y border-t">
         {meal.entries.map((entry) => (
           <li key={entry.id} className="flex items-center transition-colors hover:bg-muted has-focus-visible:bg-muted">
-            <EntryRow entry={entry} hasMark={marking !== undefined} onSelect={() => onSelect(entry)} />
-            {marking && (
-              <span className="flex shrink-0 pr-4">
-                {entry.origin === 'SKIPPED' ? (
-                  <span className="size-4" />
-                ) : (
-                  <Checkbox
-                    className="bg-card"
-                    aria-label={`${entry.foodName} comido`}
-                    checked={entry.eaten}
-                    disabled={marking.isBusy}
-                    onCheckedChange={(checked) => marking.onEntry(entry, checked === true)}
-                  />
-                )}
-              </span>
-            )}
+            <EntryRow entry={entry} onSelect={() => onSelect(entry)} />
+            <span className="flex shrink-0 pr-4">
+              {entry.origin === 'SKIPPED' ? (
+                <span className="size-4" />
+              ) : (
+                <Checkbox
+                  className="bg-card"
+                  aria-label={`${entry.foodName} comido`}
+                  checked={entry.eaten}
+                  disabled={marking.isBusy}
+                  onCheckedChange={(checked) => marking.onEntry(entry, checked === true)}
+                />
+              )}
+            </span>
           </li>
         ))}
       </ul>
@@ -84,7 +80,7 @@ export function MealCard({ meal, onSelect, onAdd, marking }: Props) {
   )
 }
 
-function EntryRow({ entry, hasMark, onSelect }: { entry: DiaryEntry; hasMark: boolean; onSelect: () => void }) {
+function EntryRow({ entry, onSelect }: { entry: DiaryEntry; onSelect: () => void }) {
   const isSkipped = entry.origin === 'SKIPPED'
   const note = entry.origin === 'PLANNED' ? null : planNote(entry)
 
@@ -92,10 +88,7 @@ function EntryRow({ entry, hasMark, onSelect }: { entry: DiaryEntry; hasMark: bo
     <button
       type="button"
       onClick={onSelect}
-      className={cn(
-        'flex min-h-14 w-full min-w-0 items-center gap-3 px-4 py-3 text-left focus-visible:outline-none',
-        hasMark && 'pr-3',
-      )}
+      className="flex min-h-14 w-full min-w-0 items-center gap-3 py-3 pr-3 pl-4 text-left focus-visible:outline-none"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span
