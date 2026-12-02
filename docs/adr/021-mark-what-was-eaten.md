@@ -39,6 +39,7 @@ Opção 1.
 - Pular continua sendo quantidade zero e é outra coisa: "sem marca" quer dizer que ainda não comeu ou não registrou; "pulado" quer dizer que decidiu não comer. Uma entrada pulada soma zero, marcada ou não.
 - Mudar a entrada de refeição leva a marca junto.
 - A exportação da conta inclui o `eaten` de cada entrada.
+- A marcação vale em todas as larguras: o celular mostra os mesmos checks de refeição e de alimento que o desktop, e o resumo do dia ("Consumido" e as barras de macros) usa o `eatenTotal` em qualquer largura. A linha "Plano" do resumo continua usando o `total`, como no desktop.
 
 ## Consequências
 
@@ -47,9 +48,8 @@ Opção 1.
 - Bom: o contrato só ganha campos e uma rota; nenhum campo existente muda de sentido.
 - Ruim: um dia de hoje que o usuário esquece de marcar mostra menos do que foi comido.
 - Ruim: o `openapi.json` muda (campos `eaten` e `eatenTotal`, a rota nova e o parâmetro `eaten` do preenchimento).
-- Neutro: a tela do celular continua mostrando o total até ganhar a marcação, numa etapa seguinte.
+- Neutro: nenhuma rota nem campo novo para levar a marcação ao celular; só a tela muda.
 
 ## Fora do escopo
 
 - Lembretes no horário da refeição.
-- A marcação na tela do celular, que vem depois da do desktop.

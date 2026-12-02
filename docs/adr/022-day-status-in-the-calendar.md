@@ -35,16 +35,17 @@ Opção 1, com uma rota nova para o intervalo.
 - `GET /api/diary/days?from=2026-12-01&to=2026-12-31` devolve `[{ date, status }]` só dos dias com entradas, em ordem de data, com uma consulta só. `from` depois de `to` ou um intervalo de mais de 62 dias responde `400`.
 - O dia também traz o seu `status` em `GET /api/diary/{date}`. O calendário busca o mês que está à vista, e para o dia aberto usa o `status` do dia carregado: a tela recarrega o dia a cada marcação, então a marca muda na hora sem buscar o mês de novo, e a regra só existe no domínio.
 - Visual: o completo ganha uma marca em lime (progresso, como o anel), o parcial uma marca neutra, e o dia sem marca fica sem nada.
+- No celular, a faixa da semana ganha o mesmo estado: um ponto abaixo de cada dia, com a mesma regra visual (lime completo, neutro parcial, nada sem marca). Ela busca os 7 dias da semana à vista com uma chamada só ao mesmo `GET /api/diary/days`, e o dia aberto usa o `status` do dia carregado. A faixa só existe fora da tela larga; na tela larga fica o calendário do mês.
+- Fora da tela larga, um botão no cabeçalho da página abre o mês num sheet que reaproveita o mesmo calendário e fecha ao escolher o dia.
 
 ## Consequências
 
 - Bom: o mês mostra a constância do usuário sem regra nova.
 - Bom: uma chamada por mês.
 - Ruim: os dias registrados antes da ADR-021 aparecem completos, porque a coluna `eaten` nasceu verdadeira. É coerente com o que esses dias já mostravam no total.
-- Ruim: o celular ainda não marca refeições, então um dia preenchido só pelo celular fica sem marca até a marcação chegar lá.
 - Neutro: o `openapi.json` ganha a rota, o esquema do estado e o campo `status` no dia.
+- Neutro: levar o estado ao celular não muda o contrato; usa a mesma rota.
 
 ## Fora do escopo
 
-- O calendário na tela do celular.
 - Sequências ("7 dias seguidos") e estatísticas do mês.
