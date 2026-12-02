@@ -23,7 +23,7 @@ import { useSubmit } from '../useSubmit.ts'
 import { changeEntry, removeEntry, type DiaryEntry } from './diaryApi.ts'
 import { MACRO_LABELS, planNote } from './diaryFormat.ts'
 import { parseNumber } from '../numbers.ts'
-import { buildChange, canRemove, canSkip, previewChange, type ChangePreview } from './entryChange.ts'
+import { buildChange, canRemove, canSkip, previewChange, referenceOf, type ChangePreview } from './entryChange.ts'
 import { MealSelect } from './MealSelect.tsx'
 import { QuantityStepper } from './QuantityStepper.tsx'
 
@@ -132,7 +132,7 @@ function EntryForm({ entry, mealNames, onChanged }: { entry: DiaryEntry; mealNam
           </Field>
           <MealSelect id="entry-meal" value={mealName} mealNames={mealNames} onChange={setMealName} />
         </FieldGroup>
-        <PreviewBox preview={preview} comparedTo={entry.planned ? 'plan' : 'saved'} />
+        <PreviewBox preview={preview} comparedTo={referenceOf(entry)} />
         <Button type="submit" size="lg" disabled={!change || isRunning}>
           {isRunning && <Spinner aria-hidden />}
           Salvar
