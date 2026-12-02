@@ -1,14 +1,14 @@
 import { useState, type ReactNode } from 'react'
-import { Download, LogOut, Moon, Trash2, UserRound } from 'lucide-react'
+import { Download, LogOut, Trash2, UserRound } from 'lucide-react'
 import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
 import type { ThemeChoice } from '../theme.ts'
 import { useHashSubpage } from '../useHashTab.ts'
-import { THEME_LABELS, useAccountActions } from './accountActions.ts'
+import { useAccountActions } from './accountActions.ts'
 import { AccountErrors, DeleteAccountDialog } from './AccountShared.tsx'
-import { AppearancePage } from './AppearancePage.tsx'
+import { AppearanceSheet } from './AppearanceSheet.tsx'
 import { EditProfilePage } from './EditProfilePage.tsx'
-import { APPEARANCE_PAGE, EDIT_PAGE, profileHash } from './profileRoutes.ts'
+import { EDIT_PAGE, profileHash } from './profileRoutes.ts'
 import { SettingsGroup, SettingsLink, SettingsRow } from './SettingsList.tsx'
 import type { User } from './sessionApi.ts'
 import { UserAvatar } from './UserAvatar.tsx'
@@ -28,7 +28,6 @@ export function ProfilePage({ user, theme, onThemeChange, refreshUser, signOut, 
   const actions = useAccountActions(signOut, deleteAccount)
 
   if (subpage === EDIT_PAGE) return <Subpage><EditProfilePage user={user} refreshUser={refreshUser} /></Subpage>
-  if (subpage === APPEARANCE_PAGE) return <Subpage><AppearancePage theme={theme} onThemeChange={onThemeChange} /></Subpage>
 
   return (
     <div className={cn('mx-auto flex max-w-3xl flex-col gap-6', isReturning && ENTER_FROM_LEFT)}>
@@ -44,13 +43,7 @@ export function ProfilePage({ user, theme, onThemeChange, refreshUser, signOut, 
         <SettingsLink href={profileHash(EDIT_PAGE)} icon={UserRound} label="Editar perfil" hasChevron />
       </SettingsGroup>
       <SettingsGroup title="Preferências">
-        <SettingsLink
-          href={profileHash(APPEARANCE_PAGE)}
-          icon={Moon}
-          label="Aparência"
-          value={THEME_LABELS.find(({ value }) => value === theme)?.label}
-          hasChevron
-        />
+        <AppearanceSheet theme={theme} onThemeChange={onThemeChange} />
       </SettingsGroup>
       <AccountErrors actions={actions} />
       <SettingsGroup title="Dados">
@@ -69,6 +62,13 @@ export function ProfilePage({ user, theme, onThemeChange, refreshUser, signOut, 
           isDanger
           disabled={actions.removal.isRunning}
           onClick={() => actions.setIsConfirmingRemoval(true)}
+        />
+      </SettingsGroup>
+      <DeleteAccountDialog actions={actions} />
+    </div>
+  )
+}
+
 const MOTION = 'animate-in fade-in duration-300 motion-reduce:animate-none'
 const ENTER_FROM_RIGHT = `${MOTION} slide-in-from-right-4`
 const ENTER_FROM_LEFT = `${MOTION} slide-in-from-left-4`
@@ -81,13 +81,6 @@ function useIsReturning(subpage: string | null): boolean {
     setIsReturning(shown !== null && subpage === null)
   }
   return isReturning
-}
-
-        />
-      </SettingsGroup>
-      <DeleteAccountDialog actions={actions} />
-    </div>
-  )
 }
 
 function Subpage({ children }: { children: ReactNode }) {

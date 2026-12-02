@@ -157,14 +157,14 @@ describe('the theme', () => {
   it('switches to dark and remembers the choice', async () => {
     render(<App />)
     await openProfile()
-    fireEvent.click(screen.getByRole('link', { name: /^Aparência/ }))
-    const dark = await screen.findByRole('radio', { name: 'Escuro' })
+    fireEvent.click(screen.getByRole('button', { name: /^Aparência/ }))
+    const dark = await screen.findByRole('radio', { name: /^Escuro/ })
 
     fireEvent.click(dark)
 
     await waitFor(() => expect(document.documentElement).toHaveClass('dark'))
     expect(localStorage.getItem('lyra-theme')).toBe('dark')
-    expect(screen.getByRole('radio', { name: 'Escuro' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /^Escuro/ })).toBeChecked()
   })
 })
 
