@@ -54,18 +54,30 @@ class MeApiTest {
 
     @Test
     void showsWhoIsSignedIn() throws Exception {
-        User user = signIn.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "Ana@Example.com", "Ana Souza"));
+        User user = signIn.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "Ana@Example.com", "Ana Souza", null));
 
         mvc.perform(get("/api/me").with(sessionOf(user.getId())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(user.getId().toString()))
                 .andExpect(jsonPath("$.email").value("ana@example.com"))
-                .andExpect(jsonPath("$.name").value("Ana Souza"));
+                .andExpect(jsonPath("$.name").value("Ana Souza"))
+                .andExpect(jsonPath("$.pictureUrl").isEmpty())
+                .andExpect(jsonPath("$.hasCustomPicture").value(false));
+    }
+
+    @Test
+    void showsThePictureGoogleSent() throws Exception {
+        User user = signIn.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana",
+                "https://lh3.googleusercontent.com/a/ana"));
+
+        mvc.perform(get("/api/me").with(sessionOf(user.getId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pictureUrl").value("https://lh3.googleusercontent.com/a/ana"));
     }
 
     @Test
     void exportsTheAccountAsADownloadEvenWhenItHasNoData() throws Exception {
-        User user = signIn.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "Ana@Example.com", "Ana Souza"));
+        User user = signIn.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "Ana@Example.com", "Ana Souza", null));
 
         mvc.perform(get("/api/me/export").with(sessionOf(user.getId())))
                 .andExpect(status().isOk())
@@ -83,7 +95,7 @@ class MeApiTest {
 
     @Test
     void deletesTheAccountAndEndsTheSession() throws Exception {
-        User user = signIn.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana"));
+        User user = signIn.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null));
         MockHttpSession session = new MockHttpSession();
 
         mvc.perform(delete("/api/me").session(session).with(TestSessions.of(user.getId())))
@@ -95,7 +107,7 @@ class MeApiTest {
 
     @Test
     void deletingTheAccountNeedsTheCsrfToken() throws Exception {
-        User user = signIn.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana"));
+        User user = signIn.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null));
 
         mvc.perform(delete("/api/me").with(sessionOf(user.getId())))
                 .andExpect(status().isForbidden());
@@ -121,7 +133,7 @@ class MeApiTest {
 
     @Test
     void handsTheCsrfTokenToTheBrowserInACookieItCanRead() throws Exception {
-        User user = signIn.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana"));
+        User user = signIn.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null));
 
         mvc.perform(get("/api/me").with(sessionOf(user.getId())))
                 .andExpect(cookie().exists("XSRF-TOKEN"))
@@ -130,7 +142,7 @@ class MeApiTest {
 
     @Test
     void signsOutWithTheCsrfToken() throws Exception {
-        User user = signIn.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana"));
+        User user = signIn.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null));
 
         Cookie token = mvc.perform(get("/api/me").with(sessionOf(user.getId()))).andReturn().getResponse().getCookie("XSRF-TOKEN");
 

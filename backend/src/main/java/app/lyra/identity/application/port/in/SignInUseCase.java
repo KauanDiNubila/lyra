@@ -7,6 +7,7 @@ public interface SignInUseCase {
 
     User signIn(SignInCommand command);
 
-    record SignInCommand(AuthProvider provider, String providerSubject, String email, String name) {
+    record SignInCommand(AuthProvider provider, String providerSubject, String email, String name,
+                         String pictureUrl) {
     }
 }

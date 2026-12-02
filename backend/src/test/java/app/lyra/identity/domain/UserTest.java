@@ -70,12 +70,59 @@ class UserTest {
         UserId id = UserId.random();
         Instant now = Instant.now();
 
-        assertThatThrownBy(() -> new User(null, AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", now))
+        assertThatThrownBy(() -> new User(null, AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null, null, now))
                 .isInstanceOf(InvalidInputException.class);
-        assertThatThrownBy(() -> new User(id, null, "sub-1", "ana@example.com", "Ana", now))
+        assertThatThrownBy(() -> new User(id, null, "sub-1", "ana@example.com", "Ana", null, null, now))
                 .isInstanceOf(InvalidInputException.class);
-        assertThatThrownBy(() -> new User(id, AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null))
+        assertThatThrownBy(() -> new User(id, AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null, null, null))
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("A user needs an id, a provider and a creation date");
+    }
+
+    @Test
+    void keepsAnHttpsPictureAndTreatsABlankOneAsNone() {
+        User user = User.create(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana");
+
+        assertThat(user.getPictureUrl()).isNull();
+        assertThat(user.withPicture(" https://lh3.googleusercontent.com/a/ana ").getPictureUrl())
+                .isEqualTo("https://lh3.googleusercontent.com/a/ana");
+        assertThat(user.withPicture("  ").getPictureUrl()).isNull();
+        assertThat(user.withPicture(null).getPictureUrl()).isNull();
+    }
+
+    @Test
+    void refusesAPictureThatIsNotHttpsOrIsTooLong() {
+        User user = User.create(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana");
+        String tooLong = "https://example.com/" + "a".repeat(2040);
+
+        assertThatThrownBy(() -> user.withPicture("http://example.com/ana.png")).isInstanceOf(InvalidInputException.class);
+        assertThatThrownBy(() -> user.withPicture("javascript:alert(1)")).isInstanceOf(InvalidInputException.class);
+        assertThatThrownBy(() -> user.withPicture(tooLong)).isInstanceOf(InvalidInputException.class);
+    }
+
+    @Test
+    void theProfileUpdateKeepsThePicture() {
+        User user = User.create(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana")
+                .withPicture("https://lh3.googleusercontent.com/a/ana");
+
+        assertThat(user.withProfile("ana2@example.com", "Ana Maria").getPictureUrl())
+                .isEqualTo("https://lh3.googleusercontent.com/a/ana");
+    }
+
+    @Test
+    void marksAndUnmarksTheCustomPictureKeepingTheRest() {
+        Instant at = Instant.parse("2026-12-02T10:00:00Z");
+        User user = User.create(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana")
+                .withPicture("https://lh3.googleusercontent.com/a/ana");
+
+        User withCustom = user.withCustomPicture(at);
+
+        assertThat(user.hasCustomPicture()).isFalse();
+        assertThat(withCustom.hasCustomPicture()).isTrue();
+        assertThat(withCustom.getCustomPictureUpdatedAt()).isEqualTo(at);
+        assertThat(withCustom.getPictureUrl()).isEqualTo("https://lh3.googleusercontent.com/a/ana");
+        assertThat(withCustom.withProfile("ana2@example.com", "Ana Maria").hasCustomPicture()).isTrue();
+        assertThat(withCustom.withPicture(null).hasCustomPicture()).isTrue();
+        assertThat(withCustom.withoutCustomPicture().hasCustomPicture()).isFalse();
     }
 }

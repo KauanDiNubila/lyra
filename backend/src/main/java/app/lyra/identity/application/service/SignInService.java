@@ -17,8 +17,9 @@ class SignInService implements SignInUseCase {
     @Transactional
     public User signIn(SignInCommand command) {
         User user = userRepository.findByProvider(command.provider(), command.providerSubject())
-                .map(existing -> existing.withProfile(command.email(), command.name()))
-                .orElseGet(() -> User.create(command.provider(), command.providerSubject(), command.email(), command.name()));
+                .map(existing -> existing.withProfile(command.email(), command.name()).withPicture(command.pictureUrl()))
+                .orElseGet(() -> User.create(command.provider(), command.providerSubject(), command.email(), command.name())
+                        .withPicture(command.pictureUrl()));
         userRepository.save(user);
         return user;
     }

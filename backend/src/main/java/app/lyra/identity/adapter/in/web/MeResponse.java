@@ -4,9 +4,12 @@ import app.lyra.identity.domain.User;
 
 import java.util.UUID;
 
-record MeResponse(UUID id, String email, String name) {
+record MeResponse(UUID id, String email, String name, String pictureUrl, boolean hasCustomPicture) {
 
     static MeResponse from(User user) {
-        return new MeResponse(user.getId().value(), user.getEmail(), user.getName());
+        String pictureUrl = user.hasCustomPicture()
+                ? "/api/me/picture?v=" + user.getCustomPictureUpdatedAt().toEpochMilli()
+                : user.getPictureUrl();
+        return new MeResponse(user.getId().value(), user.getEmail(), user.getName(), pictureUrl, user.hasCustomPicture());
     }
 }

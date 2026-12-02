@@ -58,12 +58,15 @@ class UserPersistenceAdapter implements UserRepository {
         entity.setProviderSubject(user.getProviderSubject());
         entity.setEmail(user.getEmail());
         entity.setName(user.getName());
+        entity.setPictureUrl(user.getPictureUrl());
+        entity.setCustomPictureUpdatedAt(user.getCustomPictureUpdatedAt());
         entity.setCreatedAt(user.getCreatedAt());
         return entity;
     }
 
     private static User toDomain(UserJpaEntity entity) {
         return new User(new UserId(entity.getId()), entity.getProvider(), entity.getProviderSubject(),
-                entity.getEmail(), entity.getName(), entity.getCreatedAt());
+                entity.getEmail(), entity.getName(), entity.getPictureUrl(),
+                entity.getCustomPictureUpdatedAt(), entity.getCreatedAt());
     }
 }

@@ -16,7 +16,7 @@ class SignInServiceTest {
 
     @Test
     void createsTheUserOnTheFirstSignIn() {
-        User user = service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana"));
+        User user = service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null));
 
         assertThat(user.getEmail()).isEqualTo("ana@example.com");
         assertThat(repository.findById(user.getId())).contains(user);
@@ -25,9 +25,9 @@ class SignInServiceTest {
 
     @Test
     void findsTheSameUserOnTheNextSignIns() {
-        User first = service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana"));
+        User first = service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null));
 
-        User second = service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana"));
+        User second = service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null));
 
         assertThat(second.getId()).isEqualTo(first.getId());
         assertThat(repository.count()).isEqualTo(1);
@@ -35,9 +35,9 @@ class SignInServiceTest {
 
     @Test
     void keepsTheEmailAndTheNameUpToDate() {
-        User first = service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana"));
+        User first = service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null));
 
-        User second = service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana.souza@example.com", "Ana Souza"));
+        User second = service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana.souza@example.com", "Ana Souza", null));
 
         assertThat(second.getId()).isEqualTo(first.getId());
         assertThat(repository.findById(first.getId()).orElseThrow().getEmail()).isEqualTo("ana.souza@example.com");
@@ -46,9 +46,9 @@ class SignInServiceTest {
 
     @Test
     void differentSubjectsAreDifferentUsers() {
-        User first = service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana"));
+        User first = service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null));
 
-        User second = service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-2", "ana2@example.com", "Ana"));
+        User second = service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-2", "ana2@example.com", "Ana", null));
 
         assertThat(second.getId()).isNotEqualTo(first.getId());
         assertThat(repository.count()).isEqualTo(2);
@@ -56,9 +56,24 @@ class SignInServiceTest {
 
     @Test
     void savesNothingWhenTheProfileIsInvalid() {
-        SignInCommand command = new SignInCommand(AuthProvider.GOOGLE, "sub-1", " ", "Ana");
+        SignInCommand command = new SignInCommand(AuthProvider.GOOGLE, "sub-1", " ", "Ana", null);
 
         assertThatThrownBy(() -> service.signIn(command)).isInstanceOf(InvalidInputException.class);
         assertThat(repository.count()).isZero();
+    }
+
+    @Test
+    void keepsThePictureGoogleSentAndFollowsItOnTheNextSignIns() {
+        String first = "https://lh3.googleusercontent.com/a/first";
+        String second = "https://lh3.googleusercontent.com/a/second";
+
+        User created = service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", first));
+        assertThat(repository.findById(created.getId()).orElseThrow().getPictureUrl()).isEqualTo(first);
+
+        service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", second));
+        assertThat(repository.findById(created.getId()).orElseThrow().getPictureUrl()).isEqualTo(second);
+
+        service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null));
+        assertThat(repository.findById(created.getId()).orElseThrow().getPictureUrl()).isNull();
     }
 }
