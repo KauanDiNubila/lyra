@@ -8,7 +8,7 @@ record MeResponse(UUID id, String email, String name, String pictureUrl, boolean
 
     static MeResponse from(User user) {
         String pictureUrl = user.hasCustomPicture()
-                ? "/api/me/picture?v=" + user.getCustomPictureUpdatedAt().toEpochMilli()
+                ? ProfilePictureController.PATH + "?v=" + user.getCustomPictureUpdatedAt().toEpochMilli()
                 : user.getPictureUrl();
         return new MeResponse(user.getId().value(), user.getEmail(), user.getName(), pictureUrl, user.hasCustomPicture());
     }
