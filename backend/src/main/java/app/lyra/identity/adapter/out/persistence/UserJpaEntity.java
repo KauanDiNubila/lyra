@@ -28,5 +28,7 @@ class UserJpaEntity {
     private String providerSubject;
     private String email;
     private String name;
+    private String pictureUrl;
+    private Instant customPictureUpdatedAt;
     private Instant createdAt;
 }

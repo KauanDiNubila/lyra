@@ -80,4 +80,15 @@ public interface UserRepositoryContract {
         assertThat(found.getName()).isEqualTo("Ana Souza");
         assertThat(repository().findByProvider(AuthProvider.GOOGLE, "sub-1")).isPresent();
     }
+
+    @Test
+    default void savesAndFindsThePicture() {
+        User user = User.create(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana")
+                .withPicture("https://lh3.googleusercontent.com/a/ana");
+
+        repository().save(user);
+
+        assertThat(repository().findById(user.getId()).orElseThrow().getAvatar().googleUrl())
+                .isEqualTo("https://lh3.googleusercontent.com/a/ana");
+    }
 }

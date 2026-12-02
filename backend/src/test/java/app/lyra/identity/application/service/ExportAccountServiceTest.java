@@ -7,6 +7,7 @@ import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.Quantity;
 import app.lyra.identity.application.port.in.ExportAccountUseCase.AccountExport;
 import app.lyra.identity.domain.AuthProvider;
+import app.lyra.identity.domain.ProfilePicture;
 import app.lyra.identity.domain.User;
 import app.lyra.identity.domain.UserNotFoundException;
 import app.lyra.plan.domain.DailyTargets;
@@ -36,13 +37,14 @@ class ExportAccountServiceTest {
     private static final WeightEntry WEIGHT = new WeightEntry(LocalDate.of(2026, 11, 19), new BigDecimal("82.4"));
 
     private final InMemoryUserRepository repository = new InMemoryUserRepository();
+    private final InMemoryProfilePictureRepository pictures = new InMemoryProfilePictureRepository();
 
     @Test
     void gathersTheUserAndWhatEachModuleKnowsAboutThem() {
         User ana = User.create(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana");
         repository.save(ana);
         ExportAccountService service = new ExportAccountService(
-                repository, user -> List.of(CAKE), user -> List.of(PLAN), user -> List.of(ENTRY), user -> List.of(WEIGHT));
+                repository, pictures, user -> List.of(CAKE), user -> List.of(PLAN), user -> List.of(ENTRY), user -> List.of(WEIGHT));
 
         AccountExport export = service.export(ana.getId());
 
@@ -59,6 +61,7 @@ class ExportAccountServiceTest {
         repository.save(ana);
         ExportAccountService service = new ExportAccountService(
                 repository,
+                pictures,
                 user -> user.equals(ana.getId()) ? List.of(CAKE) : List.of(),
                 user -> user.equals(ana.getId()) ? List.of(PLAN) : List.of(),
                 user -> user.equals(ana.getId()) ? List.of(ENTRY) : List.of(),
@@ -75,11 +78,25 @@ class ExportAccountServiceTest {
     @Test
     void failsWhenThereIsNoUserWithThatId() {
         UserId unknown = UserId.random();
-        ExportAccountService service = new ExportAccountService(repository, user -> List.of(), user -> List.of(), user -> List.of(),
-                user -> List.of());
+        ExportAccountService service = new ExportAccountService(repository, pictures, user -> List.of(), user -> List.of(),
+                user -> List.of(), user -> List.of());
 
         assertThatThrownBy(() -> service.export(unknown))
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessage("User not found: " + unknown);
+    }
+
+    @Test
+    void bringsThePictureOfTheUserWhenThereIsOne() {
+        User ana = User.create(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana");
+        repository.save(ana);
+        ExportAccountService service = new ExportAccountService(
+                repository, pictures, user -> List.of(), user -> List.of(), user -> List.of(), user -> List.of());
+        assertThat(service.export(ana.getId()).picture()).isEmpty();
+
+        byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1, 2, 3};
+        pictures.save(ana.getId(), new ProfilePicture(jpeg));
+
+        assertThat(service.export(ana.getId()).picture().orElseThrow().content()).isEqualTo(jpeg);
     }
 }

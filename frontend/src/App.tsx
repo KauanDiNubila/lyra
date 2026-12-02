@@ -18,7 +18,7 @@ const ENTER: Record<NonNullable<TabDirection>, string> = {
 }
 
 function App() {
-  const { session, retry, signOut, deleteAccount } = useSession()
+  const { session, retry, refreshUser, signOut, deleteAccount } = useSession()
   const tab = useHashTab()
   const direction = useTabDirection(tab)
   const theme = useTheme()
@@ -63,7 +63,14 @@ function App() {
           {tab === 'plano' && <PlansPage />}
           {tab === 'peso' && <WeightPage />}
           {tab === 'perfil' && (
-            <ProfilePage user={session.user} theme={theme.choice} onThemeChange={theme.choose} signOut={signOut} deleteAccount={deleteAccount} />
+            <ProfilePage
+              user={session.user}
+              theme={theme.choice}
+              onThemeChange={theme.choose}
+              refreshUser={refreshUser}
+              signOut={signOut}
+              deleteAccount={deleteAccount}
+            />
           )}
         </div>
       </main>

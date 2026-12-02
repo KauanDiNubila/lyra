@@ -28,7 +28,7 @@ class GoogleOidcUserService implements OAuth2UserService<OidcUserRequest, OidcUs
         }
         try {
             User user = signIn.signIn(new SignInCommand(AuthProvider.GOOGLE, idToken.getSubject(), idToken.getEmail(),
-                    idToken.getFullName()));
+                    idToken.getFullName(), idToken.getPicture()));
             return new SignedInOidcUser(user.getId(), idToken);
         } catch (InvalidInputException cause) {
             throw failure("invalid_profile", cause.getMessage());

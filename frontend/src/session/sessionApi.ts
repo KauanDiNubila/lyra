@@ -4,6 +4,8 @@ export type User = {
   id: string
   email: string
   name: string
+  pictureUrl: string | null
+  hasCustomPicture: boolean
 }
 
 export async function fetchMe(signal: AbortSignal): Promise<User | null> {
@@ -32,6 +34,16 @@ export async function downloadExport(): Promise<void> {
   link.download = 'lyra-export.json'
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS)
+}
+
+export async function uploadPicture(picture: Blob): Promise<void> {
+  const response = await send('/api/me/picture', { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: picture })
+  await ensureOk(response)
+}
+
+export async function removePicture(): Promise<void> {
+  const response = await send('/api/me/picture', { method: 'DELETE' })
+  await ensureOk(response)
 }
 
 export async function deleteAccount(): Promise<void> {

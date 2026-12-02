@@ -12,6 +12,7 @@ export type Session =
 export function useSession(): {
   session: Session
   retry: () => void
+  refreshUser: () => void
   signOut: () => Promise<void>
   deleteAccount: () => Promise<void>
 } {
@@ -35,7 +36,7 @@ export function useSession(): {
     reload()
   }
 
-  return { session: toSession(resource, isEnded), retry, signOut, deleteAccount }
+  return { session: toSession(resource, isEnded), retry, refreshUser: reload, signOut, deleteAccount }
 }
 
 function toSession(resource: Resource<User | null>, isEnded: boolean): Session {

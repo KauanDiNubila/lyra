@@ -4,7 +4,7 @@ import App from './App.tsx'
 import { jsonResponse } from './diary/testSupport.ts'
 import { calls, fetchMock, USER } from './session/testSupport.ts'
 import { setDesktop } from './mediaQueryTestSupport.ts'
-import { tabFromHash } from './useHashTab.ts'
+import { subpageFromHash, tabFromHash } from './useHashTab.ts'
 
 beforeEach(() => {
   fetchMock.mockReset()
@@ -39,6 +39,9 @@ describe('tabFromHash', () => {
     expect(tabFromHash('#plano')).toBe('plano')
     expect(tabFromHash('#peso')).toBe('peso')
     expect(tabFromHash('#perfil')).toBe('perfil')
+    expect(tabFromHash('#perfil/editar')).toBe('perfil')
+    expect(subpageFromHash('#perfil/editar')).toBe('editar')
+    expect(subpageFromHash('#perfil')).toBeNull()
     expect(tabFromHash('')).toBe('hoje')
     expect(tabFromHash('#unknown')).toBe('hoje')
   })
@@ -74,6 +77,19 @@ describe('the profile page', () => {
     await openProfile()
 
     expect(await screen.findByText('ana@example.com')).toBeInTheDocument()
+  })
+
+  it('opens the edit page as a page of its own, with a way back', async () => {
+    render(<App />)
+    await openProfile()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Editar perfil' }))
+
+    expect(await screen.findByRole('heading', { name: 'Editar perfil' })).toBeInTheDocument()
+    expect(screen.getByText('Ana Souza')).toBeInTheDocument()
+    expect(screen.getByText('ana@example.com')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voltar para o perfil' })).toHaveAttribute('href', '#perfil')
   })
 
   it('downloads the export', async () => {
@@ -122,6 +138,7 @@ describe('the theme', () => {
   it('switches to dark and remembers the choice', async () => {
     render(<App />)
     await openProfile()
+    fireEvent.click(screen.getByRole('link', { name: /^Aparência/ }))
     const dark = await screen.findByRole('radio', { name: 'Escuro' })
 
     fireEvent.click(dark)

@@ -3,6 +3,7 @@ package app.lyra.identity.adapter.in.web;
 import app.lyra.identity.application.port.in.SignInUseCase;
 import app.lyra.identity.application.port.in.SignInUseCase.SignInCommand;
 import app.lyra.identity.domain.AuthProvider;
+import app.lyra.identity.domain.Avatar;
 import app.lyra.identity.domain.User;
 import app.lyra.shared.domain.InvalidInputException;
 import app.lyra.shared.domain.UserId;
@@ -28,7 +29,7 @@ class GoogleOidcUserServiceTest {
     private final UserId userId = UserId.random();
     private final SignInUseCase signIn = command -> {
         commands.add(command);
-        return new User(userId, AuthProvider.GOOGLE, command.providerSubject(), command.email(), command.name(), Instant.now());
+        return new User(userId, AuthProvider.GOOGLE, command.providerSubject(), command.email(), command.name(), new Avatar(command.pictureUrl(), null), Instant.now());
     };
     private final GoogleOidcUserService service = new GoogleOidcUserService(signIn);
 
@@ -37,7 +38,7 @@ class GoogleOidcUserServiceTest {
         service.loadUser(request(idToken("sub-1", "ana@example.com", true, "Ana Souza")));
 
         assertThat(commands).containsExactly(
-                new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana Souza"));
+                new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana Souza", null));
     }
 
     @Test
@@ -101,5 +102,16 @@ class GoogleOidcUserServiceTest {
     private static OidcIdToken.Builder baseToken(String subject) {
         Instant now = Instant.now();
         return OidcIdToken.withTokenValue("id-token").subject(subject).issuedAt(now).expiresAt(now.plusSeconds(60));
+    }
+
+    @Test
+    void passesThePictureGoogleSent() {
+        OidcIdToken withPicture = baseToken("sub-1").claim("email", "ana@example.com").claim("email_verified", true)
+                .claim("name", "Ana").claim("picture", "https://lh3.googleusercontent.com/a/ana").build();
+
+        service.loadUser(request(withPicture));
+
+        assertThat(commands).containsExactly(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana",
+                "https://lh3.googleusercontent.com/a/ana"));
     }
 }

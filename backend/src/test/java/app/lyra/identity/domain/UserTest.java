@@ -70,12 +70,38 @@ class UserTest {
         UserId id = UserId.random();
         Instant now = Instant.now();
 
-        assertThatThrownBy(() -> new User(null, AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", now))
+        assertThatThrownBy(() -> new User(null, AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", Avatar.NONE, now))
                 .isInstanceOf(InvalidInputException.class);
-        assertThatThrownBy(() -> new User(id, null, "sub-1", "ana@example.com", "Ana", now))
+        assertThatThrownBy(() -> new User(id, null, "sub-1", "ana@example.com", "Ana", Avatar.NONE, now))
                 .isInstanceOf(InvalidInputException.class);
-        assertThatThrownBy(() -> new User(id, AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null))
+        assertThatThrownBy(() -> new User(id, AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", Avatar.NONE, null))
                 .isInstanceOf(InvalidInputException.class)
-                .hasMessage("A user needs an id, a provider and a creation date");
+                .hasMessage("A user needs an id, a provider, an avatar and a creation date");
+    }
+
+    @Test
+    void theProfileUpdateKeepsThePicture() {
+        User user = User.create(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana")
+                .withPicture("https://lh3.googleusercontent.com/a/ana");
+
+        assertThat(user.withProfile("ana2@example.com", "Ana Maria").getAvatar().googleUrl())
+                .isEqualTo("https://lh3.googleusercontent.com/a/ana");
+    }
+
+    @Test
+    void marksAndUnmarksTheCustomPictureKeepingTheRest() {
+        Instant at = Instant.parse("2026-12-02T10:00:00Z");
+        User user = User.create(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana")
+                .withPicture("https://lh3.googleusercontent.com/a/ana");
+
+        User withCustom = user.withCustomPicture(at);
+
+        assertThat(user.getAvatar().hasCustomPicture()).isFalse();
+        assertThat(withCustom.getAvatar().hasCustomPicture()).isTrue();
+        assertThat(withCustom.getAvatar().customPictureUpdatedAt()).isEqualTo(at);
+        assertThat(withCustom.getAvatar().googleUrl()).isEqualTo("https://lh3.googleusercontent.com/a/ana");
+        assertThat(withCustom.withProfile("ana2@example.com", "Ana Maria").getAvatar().hasCustomPicture()).isTrue();
+        assertThat(withCustom.withPicture(null).getAvatar().hasCustomPicture()).isTrue();
+        assertThat(withCustom.withoutCustomPicture().getAvatar().hasCustomPicture()).isFalse();
     }
 }

@@ -4,32 +4,36 @@ import { X } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { Field, FieldDescription, FieldError } from '@/components/ui/field'
 import { Spinner } from '@/components/ui/spinner'
 import { todayIso } from '../diary/dates.ts'
 import { useAsyncResource } from '../useAsyncResource.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { deleteWeight, listWeights, recordWeight } from './weightApi.ts'
 import { parseNumber } from '../numbers.ts'
+import { WeightDate } from './WeightDate.tsx'
+import { WeightStepper } from './WeightStepper.tsx'
 import { formatDate, formatKilograms, newestFirst, weightProblem } from './weightRules.ts'
 
 export function WeightPage() {
   const [date, setDate] = useState<string>(() => todayIso())
-  const [text, setText] = useState('')
+  const [typedText, setTypedText] = useState<string | null>(null)
   const { resource: weights, reload } = useAsyncResource('weights', listWeights)
   const save = useSubmit()
   const remove = useSubmit()
+  const history = weights.status === 'success' ? weights.data : []
+  const existing = history.find((weight) => weight.date === date)
+  const startingWeight = existing ?? newestFirst(history)[0]
+  const text = typedText ?? (startingWeight ? String(startingWeight.kilograms) : '')
   const kilograms = parseNumber(text)
   const problem = weightProblem(kilograms)
-  const existing = weights.status === 'success' ? weights.data.find((weight) => weight.date === date) : undefined
 
   function submit(event: FormEvent) {
     event.preventDefault()
     if (kilograms === null || problem) return
     void save.run(async () => {
       await recordWeight(date, kilograms)
-      setText('')
+      setTypedText(null)
       reload()
     })
   }
@@ -49,40 +53,18 @@ export function WeightPage() {
         {save.error && (
           <ErrorAlert title="Não foi possível salvar o peso">{save.error}</ErrorAlert>
         )}
-        <FieldGroup className="gap-4">
-          <Field>
-            <FieldLabel htmlFor="weight-date">Data</FieldLabel>
-            <Input
-              id="weight-date"
-              type="date"
-              required
-              value={date}
-              onChange={(event) => event.target.value && setDate(event.target.value)}
-            />
-          </Field>
-          <Field data-invalid={problem !== null}>
-            <FieldLabel htmlFor="weight-kilograms">Peso (kg)</FieldLabel>
-            <Input
-              id="weight-kilograms"
-              type="number"
-              inputMode="decimal"
-              step="0.1"
-              required
-              aria-invalid={problem !== null}
-              aria-describedby="weight-kilograms-hint"
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-            />
-            <div id="weight-kilograms-hint">
-              {existing && (
-                <FieldDescription>
-                  Já existe {formatKilograms(existing.kilograms)} neste dia. Salvar troca o valor.
-                </FieldDescription>
-              )}
-              {problem && <FieldError>{problem}</FieldError>}
-            </div>
-          </Field>
-        </FieldGroup>
+        <Field data-invalid={problem !== null}>
+          <WeightStepper text={text} invalid={problem !== null} describedBy="weight-kilograms-hint" onChange={setTypedText} />
+          <div id="weight-kilograms-hint" className="text-center">
+            {existing && (
+              <FieldDescription className="text-center">
+                Já existe {formatKilograms(existing.kilograms)} neste dia. Salvar troca o valor.
+              </FieldDescription>
+            )}
+            {problem && <FieldError>{problem}</FieldError>}
+          </div>
+        </Field>
+        <WeightDate date={date} loggedDates={history.map((weight) => weight.date)} onChange={setDate} />
         <Button type="submit" size="lg" disabled={kilograms === null || problem !== null || save.isRunning}>
           {save.isRunning && <Spinner aria-hidden />}
           Salvar peso
