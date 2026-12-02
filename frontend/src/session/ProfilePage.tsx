@@ -1,16 +1,21 @@
 import type { ReactNode } from 'react'
-import { Download, LogOut, Moon, Trash2, UserRound } from 'lucide-react'
+import { Download, LogOut, Trash2, UserRound } from 'lucide-react'
 import { Spinner } from '@/components/ui/spinner'
+import { cn } from '@/lib/utils'
 import type { ThemeChoice } from '../theme.ts'
+import { ENTER_CLASS, useDirection } from '../useDirection.ts'
 import { useHashSubpage } from '../useHashTab.ts'
-import { THEME_LABELS, useAccountActions } from './accountActions.ts'
+import { useAccountActions } from './accountActions.ts'
 import { AccountErrors, DeleteAccountDialog } from './AccountShared.tsx'
-import { AppearancePage } from './AppearancePage.tsx'
+import { AppearanceSheet } from './AppearanceSheet.tsx'
 import { EditProfilePage } from './EditProfilePage.tsx'
-import { APPEARANCE_PAGE, EDIT_PAGE, profileHash } from './profileRoutes.ts'
+import { EDIT_PAGE, profileHash } from './profileRoutes.ts'
 import { SettingsGroup, SettingsLink, SettingsRow } from './SettingsList.tsx'
 import type { User } from './sessionApi.ts'
 import { UserAvatar } from './UserAvatar.tsx'
+
+const LIST_RANK = 0
+const PAGE_RANK = 1
 
 type Props = {
   user: User
@@ -23,13 +28,13 @@ type Props = {
 
 export function ProfilePage({ user, theme, onThemeChange, refreshUser, signOut, deleteAccount }: Props) {
   const subpage = useHashSubpage()
+  const direction = useDirection(subpage === null ? LIST_RANK : PAGE_RANK)
   const actions = useAccountActions(signOut, deleteAccount)
 
   if (subpage === EDIT_PAGE) return <Subpage><EditProfilePage user={user} refreshUser={refreshUser} /></Subpage>
-  if (subpage === APPEARANCE_PAGE) return <Subpage><AppearancePage theme={theme} onThemeChange={onThemeChange} /></Subpage>
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className={cn('mx-auto flex max-w-3xl flex-col gap-6', direction && ENTER_CLASS[direction])}>
       <h1 className="text-2xl font-semibold tracking-tight">Perfil</h1>
       <div className="flex flex-col items-center gap-2 text-center">
         <UserAvatar user={user} className="size-20 text-3xl" />
@@ -42,13 +47,7 @@ export function ProfilePage({ user, theme, onThemeChange, refreshUser, signOut, 
         <SettingsLink href={profileHash(EDIT_PAGE)} icon={UserRound} label="Editar perfil" hasChevron />
       </SettingsGroup>
       <SettingsGroup title="Preferências">
-        <SettingsLink
-          href={profileHash(APPEARANCE_PAGE)}
-          icon={Moon}
-          label="Aparência"
-          value={THEME_LABELS.find(({ value }) => value === theme)?.label}
-          hasChevron
-        />
+        <AppearanceSheet theme={theme} onThemeChange={onThemeChange} />
       </SettingsGroup>
       <AccountErrors actions={actions} />
       <SettingsGroup title="Dados">
@@ -75,5 +74,5 @@ export function ProfilePage({ user, theme, onThemeChange, refreshUser, signOut, 
 }
 
 function Subpage({ children }: { children: ReactNode }) {
-  return <div className="animate-in fade-in slide-in-from-right-4 duration-300 motion-reduce:animate-none">{children}</div>
+  return <div className={ENTER_CLASS.next}>{children}</div>
 }

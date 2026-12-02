@@ -17,6 +17,7 @@ import { mealForHour } from './meals.ts'
 import { EntrySheet } from './EntrySheet.tsx'
 import { useDiaryDay, type LoadedDay } from './useDiaryDay.ts'
 import { useShownDay } from './useShownDay.ts'
+import { ENTER_CLASS } from '../useDirection.ts'
 import { useIsWide } from '../useIsDesktop.ts'
 import { useSubmit } from '../useSubmit.ts'
 
@@ -71,7 +72,7 @@ export function TodayPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-5 pb-16 md:pb-6 lg:max-w-6xl">
+    <div className="mx-auto flex max-w-3xl flex-col gap-5 md:pb-6 lg:max-w-6xl">
       <div className="flex items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{isToday ? 'Hoje' : 'Diário'}</h1>
@@ -120,7 +121,7 @@ export function TodayPage() {
               key={visible.revealKey}
               aria-busy={isLoading}
               inert={isLoading}
-              className={`flex flex-col gap-4 transition-opacity animate-in fade-in duration-300 aria-busy:opacity-60 motion-reduce:animate-none ${SLIDE_IN[visible.direction]}`}
+              className={`flex flex-col gap-4 transition-opacity aria-busy:opacity-60 ${ENTER_CLASS[visible.direction]}`}
             >
               <DayContent
                 loaded={visible.loaded}
@@ -141,14 +142,6 @@ export function TodayPage() {
           </aside>
         )}
       </div>
-      <Button
-        size="icon-lg"
-        className="fixed right-4 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+4.75rem)] z-10 size-14 rounded-full bg-accent text-accent-foreground shadow-lg hover:bg-accent/90 md:hidden"
-        onClick={addNow}
-      >
-        <Plus className="size-6" aria-hidden />
-        <span className="sr-only">Adicionar alimento</span>
-      </Button>
       <EntrySheet
         entry={selected}
         isOpen={isEditing}
@@ -176,11 +169,6 @@ type DayContentProps = {
   onAdd: (mealName: string) => void
   onAddNow: () => void
   marking: Marking
-}
-
-const SLIDE_IN = {
-  previous: 'slide-in-from-left-4',
-  next: 'slide-in-from-right-4',
 }
 
 function DayContent({ loaded, isWide, onFill, onSelect, onAdd, onAddNow, marking }: DayContentProps) {

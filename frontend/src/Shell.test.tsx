@@ -92,6 +92,25 @@ describe('the profile page', () => {
     expect(screen.getByRole('link', { name: 'Voltar para o perfil' })).toHaveAttribute('href', '#perfil')
   })
 
+  it('brings the list back from the left when the user returns from a page, and not on the first visit', async () => {
+    render(<App />)
+    await openProfile()
+    expect(screen.getByRole('heading', { name: 'Perfil' }).parentElement).not.toHaveClass('enter-from-left')
+
+    act(() => {
+      window.location.hash = '#perfil/editar'
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+    })
+    expect(await screen.findByRole('heading', { name: 'Editar perfil' })).toBeInTheDocument()
+    act(() => {
+      window.location.hash = '#perfil'
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+    })
+
+    expect(await screen.findByRole('heading', { name: 'Perfil' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Perfil' }).parentElement).toHaveClass('enter-from-left')
+  })
+
   it('downloads the export', async () => {
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:lyra')
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
@@ -138,14 +157,14 @@ describe('the theme', () => {
   it('switches to dark and remembers the choice', async () => {
     render(<App />)
     await openProfile()
-    fireEvent.click(screen.getByRole('link', { name: /^Aparência/ }))
-    const dark = await screen.findByRole('radio', { name: 'Escuro' })
+    fireEvent.click(screen.getByRole('button', { name: /^Aparência/ }))
+    const dark = await screen.findByRole('radio', { name: /^Escuro/ })
 
     fireEvent.click(dark)
 
     await waitFor(() => expect(document.documentElement).toHaveClass('dark'))
     expect(localStorage.getItem('lyra-theme')).toBe('dark')
-    expect(screen.getByRole('radio', { name: 'Escuro' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /^Escuro/ })).toBeChecked()
   })
 })
 
@@ -170,11 +189,11 @@ describe('changing tabs', () => {
 
     goTo('#peso')
     const peso = await screen.findByRole('heading', { name: 'Peso' })
-    expect(peso.closest('main')!.firstElementChild).toHaveClass('slide-in-from-right-4')
+    expect(peso.closest('main')!.firstElementChild).toHaveClass('enter-from-right')
 
     goTo('#plano')
     const plano = await screen.findByRole('heading', { name: 'Plano' })
-    expect(plano.closest('main')!.firstElementChild).toHaveClass('slide-in-from-left-4')
+    expect(plano.closest('main')!.firstElementChild).toHaveClass('enter-from-left')
   })
 })
 

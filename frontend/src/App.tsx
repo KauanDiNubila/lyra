@@ -9,18 +9,14 @@ import { ProfilePage } from './session/ProfilePage.tsx'
 import { useSession } from './session/useSession.ts'
 import { useTheme } from './theme.ts'
 import { useIsDesktop } from './useIsDesktop.ts'
-import { useHashTab, useTabDirection, type TabDirection } from './useHashTab.ts'
+import { ENTER_CLASS, useDirection } from './useDirection.ts'
+import { TABS, useHashTab } from './useHashTab.ts'
 import { WeightPage } from './weight/WeightPage.tsx'
-
-const ENTER: Record<NonNullable<TabDirection>, string> = {
-  next: 'animate-in fade-in slide-in-from-right-4 duration-300 motion-reduce:animate-none',
-  previous: 'animate-in fade-in slide-in-from-left-4 duration-300 motion-reduce:animate-none',
-}
 
 function App() {
   const { session, retry, refreshUser, signOut, deleteAccount } = useSession()
   const tab = useHashTab()
-  const direction = useTabDirection(tab)
+  const direction = useDirection(TABS.indexOf(tab))
   const theme = useTheme()
   const isDesktop = useIsDesktop()
 
@@ -58,7 +54,7 @@ function App() {
         <BottomNav tab={tab} />
       )}
       <main className="px-4 py-6 lg:px-8">
-        <div key={tab} className={direction ? ENTER[direction] : undefined}>
+        <div key={tab} className={direction ? ENTER_CLASS[direction] : undefined}>
           {tab === 'hoje' && <TodayPage />}
           {tab === 'plano' && <PlansPage />}
           {tab === 'peso' && <WeightPage />}

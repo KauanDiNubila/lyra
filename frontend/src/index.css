@@ -93,11 +93,11 @@
 }
 
 @layer components {
-  .calendar-enter-from-left {
-    @apply animate-in fade-in slide-in-from-left-4 duration-300;
+  .enter-from-left {
+    @apply animate-in fade-in slide-in-from-left-4 duration-300 motion-reduce:animate-none;
   }
-  .calendar-enter-from-right {
-    @apply animate-in fade-in slide-in-from-right-4 duration-300;
+  .enter-from-right {
+    @apply animate-in fade-in slide-in-from-right-4 duration-300 motion-reduce:animate-none;
   }
   .calendar-exit-to-left {
     @apply animate-out fade-out slide-out-to-left-4 duration-300;
