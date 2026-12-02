@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
@@ -26,7 +26,6 @@ export function TodayPage() {
   const [isEditing, setIsEditing] = useState(false)
   const [addingTo, setAddingTo] = useState('')
   const [isAdding, setIsAdding] = useState(false)
-  const [isPickingDay, setIsPickingDay] = useState(false)
   const { day, reload, fill } = useDiaryDay(date)
   const marking = useSubmit()
   const isWide = useIsWide()
@@ -87,12 +86,7 @@ export function TodayPage() {
             <ChevronRight aria-hidden />
             <span className="sr-only">Próximo dia</span>
           </Button>
-          {!isWide && (
-            <Button variant="outline" size="icon" onClick={() => setIsPickingDay(true)}>
-              <CalendarDays aria-hidden />
-              <span className="sr-only">Abrir o calendário</span>
-            </Button>
-          )}
+          {!isWide && <CalendarSheet date={date} statusOfDate={statusOfDate} onChange={setDate} />}
           {!isToday && (
             <Button variant="outline" onClick={() => setDate(todayIso())}>
               Voltar para hoje
@@ -155,13 +149,6 @@ export function TodayPage() {
         <Plus className="size-6" aria-hidden />
         <span className="sr-only">Adicionar alimento</span>
       </Button>
-      <CalendarSheet
-        date={date}
-        statusOfDate={statusOfDate}
-        isOpen={isPickingDay}
-        onClose={() => setIsPickingDay(false)}
-        onChange={setDate}
-      />
       <EntrySheet
         entry={selected}
         isOpen={isEditing}
