@@ -95,7 +95,49 @@ describe('WeightPage', () => {
     expect(await within(await screen.findByRole('list')).findByText('82,4 kg')).toBeInTheDocument()
     expect(callsWith('PUT')[0]?.[0]).toBe('/api/weights/2026-11-25')
     expect(JSON.parse(String(callsWith('PUT')[0]?.[1]?.body))).toEqual({ kilograms: 82.4 })
-    expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('')
+    expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('82.4')
+  })
+
+  it('starts from the last weight and steps it by a tenth of a kilogram', async () => {
+    serveWeights([{ date: '2026-11-24', kilograms: 82.1 }])
+    render(<WeightPage />)
+    await within(await screen.findByRole('list')).findByText('82,1 kg')
+    const field = screen.getByLabelText(/^Peso/)
+    expect(field).toHaveDisplayValue('82.1')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mais 0,1 kg' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mais 0,1 kg' }))
+    expect(field).toHaveDisplayValue('82.3')
+    fireEvent.click(screen.getByRole('button', { name: 'Menos 0,1 kg' }))
+    fireEvent.click(saveButton())
+
+    await waitFor(() => expect(callsWith('PUT')).toHaveLength(1))
+    expect(JSON.parse(String(callsWith('PUT')[0]?.[1]?.body))).toEqual({ kilograms: 82.2 })
+  })
+
+  it('starts the first weight from 70 kg', async () => {
+    serveWeights([])
+    render(<WeightPage />)
+    await screen.findByText('Nenhum peso registrado')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mais 0,1 kg' }))
+
+    expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('70.1')
+  })
+
+  it('picks another day in the calendar and shows the weight that day already has', async () => {
+    serveWeights([{ date: '2026-11-24', kilograms: 82.1 }])
+    render(<WeightPage />)
+    await within(await screen.findByRole('list')).findByText('82,1 kg')
+
+    fireEvent.click(screen.getByRole('button', { name: /^Hoje, 25 nov/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Calendário' })
+    fireEvent.click(within(sheet).getByRole('button', { name: 'terça-feira, 24 de novembro, peso registrado' }))
+
+    expect(await screen.findByText('Já existe 82,1 kg neste dia. Salvar troca o valor.')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Calendário' })).not.toBeInTheDocument())
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(callsWith('PUT')[0]?.[0]).toBe('/api/weights/2026-11-24'))
   })
 
   it('warns that saving replaces the weight the chosen day already has', async () => {
