@@ -14,6 +14,9 @@ import { SettingsGroup, SettingsLink, SettingsRow } from './SettingsList.tsx'
 import type { User } from './sessionApi.ts'
 import { UserAvatar } from './UserAvatar.tsx'
 
+const LIST_RANK = 0
+const PAGE_RANK = 1
+
 type Props = {
   user: User
   theme: ThemeChoice
@@ -25,7 +28,7 @@ type Props = {
 
 export function ProfilePage({ user, theme, onThemeChange, refreshUser, signOut, deleteAccount }: Props) {
   const subpage = useHashSubpage()
-  const direction = useDirection(subpage === null ? 0 : 1)
+  const direction = useDirection(subpage === null ? LIST_RANK : PAGE_RANK)
   const actions = useAccountActions(signOut, deleteAccount)
 
   if (subpage === EDIT_PAGE) return <Subpage><EditProfilePage user={user} refreshUser={refreshUser} /></Subpage>
