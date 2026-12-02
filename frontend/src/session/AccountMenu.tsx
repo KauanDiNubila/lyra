@@ -17,6 +17,7 @@ import { isThemeChoice, type ThemeChoice } from '../theme.ts'
 import { AccountErrors, DeleteAccountDialog } from './AccountShared.tsx'
 import { THEME_LABELS, useAccountActions, type Actions } from './accountActions.ts'
 import type { User } from './sessionApi.ts'
+import { UserAvatar } from './UserAvatar.tsx'
 
 type Props = {
   user: User
@@ -39,10 +40,8 @@ export function AccountMenu(props: Props) {
 
 function AvatarButton({ user, className, ...props }: ComponentProps<typeof Button> & { user: User }) {
   return (
-    <Button {...props} variant="ghost" size="icon-lg" className={cn('rounded-full bg-accent text-accent-foreground', className)}>
-      <span aria-hidden className="text-sm font-semibold">
-        {user.name.charAt(0).toUpperCase()}
-      </span>
+    <Button {...props} variant="ghost" size="icon-lg" className={cn('rounded-full p-0', className)}>
+      <UserAvatar user={user} className="size-full text-sm" />
       <span className="sr-only">Conta</span>
     </Button>
   )

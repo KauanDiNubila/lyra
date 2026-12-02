@@ -4,9 +4,17 @@ export const TABS = ['hoje', 'plano', 'peso', 'perfil'] as const
 
 export type Tab = (typeof TABS)[number]
 
+function segmentsOf(hash: string): string[] {
+  return hash.replace('#', '').split('/')
+}
+
 export function tabFromHash(hash: string): Tab {
-  const name = hash.replace('#', '')
+  const [name] = segmentsOf(hash)
   return TABS.find((tab) => tab === name) ?? 'hoje'
+}
+
+export function subpageFromHash(hash: string): string | null {
+  return segmentsOf(hash)[1] ?? null
 }
 
 function subscribe(onChange: () => void): () => void {
@@ -16,6 +24,10 @@ function subscribe(onChange: () => void): () => void {
 
 export function useHashTab(): Tab {
   return useSyncExternalStore(subscribe, () => tabFromHash(window.location.hash))
+}
+
+export function useHashSubpage(): string | null {
+  return useSyncExternalStore(subscribe, () => subpageFromHash(window.location.hash))
 }
 
 export type TabDirection = 'next' | 'previous' | null

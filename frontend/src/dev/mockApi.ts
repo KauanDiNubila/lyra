@@ -20,11 +20,15 @@ import {
 } from './mockDiary.ts'
 import { activate, listPlans, MOCK_PLAN, planOf, removePlan, savePlan } from './mockPlans.ts'
 
-const USER: User = { id: 'mock-user', email: 'demo@lyra.app', name: 'Demo Lyra' }
+const DEMO_PICTURE =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23c8f23b'/><circle cx='32' cy='26' r='12' fill='%23121212'/><path d='M8 64c2-16 14-22 24-22s22 6 24 22z' fill='%23121212'/></svg>"
+
+const USER: User = { id: 'mock-user', email: 'demo@lyra.app', name: 'Demo Lyra', pictureUrl: DEMO_PICTURE, hasCustomPicture: false }
 
 type MockState = DiaryState & {
   signedIn: boolean
   weights: Weight[]
+  customPicture?: string
 }
 
 function json(body: unknown, status = 200): Response {
@@ -37,6 +41,15 @@ function problem(status: number, title: string, detail: string): Response {
 
 function found(body: unknown): Response {
   return body === null ? problem(404, 'Not found', 'Plan not found') : json(body)
+}
+
+function readAsDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
 }
 
 export function createMockFetch(state: MockState): typeof fetch {
@@ -54,7 +67,15 @@ export function createMockFetch(state: MockState): typeof fetch {
       state.signedIn = false
       return new Response(null, { status: 204 })
     }
-    if (path === '/api/me') return json(USER)
+    if (path === '/api/me/picture' && method === 'PUT') {
+      state.customPicture = await readAsDataUrl(init?.body as Blob)
+      return new Response(null, { status: 204 })
+    }
+    if (path === '/api/me/picture' && method === 'DELETE') {
+      state.customPicture = undefined
+      return new Response(null, { status: 204 })
+    }
+    if (path === '/api/me') return json(state.customPicture ? { ...USER, pictureUrl: state.customPicture, hasCustomPicture: true } : USER)
     if (path === '/api/me/export') return json({ account: USER, weights: state.weights })
 
     if (path === '/api/weights') return json(state.weights)
