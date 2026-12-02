@@ -225,7 +225,7 @@ function DayContent({ loaded, isWide, onFill, onSelect, onAdd, onAddNow, marking
           meal={meal}
           onSelect={onSelect}
           onAdd={() => onAdd(meal.name)}
-          marking={isWide ? marking : undefined}
+          marking={marking}
         />
       ))}
     </>

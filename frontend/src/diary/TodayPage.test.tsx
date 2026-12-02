@@ -415,11 +415,25 @@ describe('marking what was eaten on a wide screen', () => {
     })
   })
 
-  it('offers no marks on a narrower screen', async () => {
+  it('counts only what was eaten in the summary on a narrower screen', async () => {
     serve()
     render(<TodayPage />)
     await screen.findByRole('heading', { name: 'Almoço' })
 
-    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    const consumed = screen.getByText('Consumido').parentElement!
+    expect(within(consumed).getByText('250 kcal')).toBeInTheDocument()
+    expect(screen.queryByText('570 kcal')).not.toBeInTheDocument()
+  })
+
+  it('offers the same marks on a narrower screen', async () => {
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    expect(screen.getByRole('checkbox', { name: 'Jantar feita' })).toHaveAttribute('data-state', 'checked')
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Arroz, tipo 1, cozido comido' }))
+
+    await waitFor(() => expect(calls('/api/diary/entries/adjusted-rice', 'PATCH')).toHaveLength(1))
   })
 })
