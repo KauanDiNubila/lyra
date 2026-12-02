@@ -15,6 +15,7 @@ type Props = {
 
 export function WeightStepper({ text, invalid, describedBy, onChange }: Props) {
   const current = parseNumber(text)
+  const isUnreadable = text.trim() !== '' && current === null
 
   function shift(direction: 1 | -1) {
     const next = roundToTenth((current ?? FIRST_KILOGRAMS) + direction * 0.1)
@@ -23,7 +24,15 @@ export function WeightStepper({ text, invalid, describedBy, onChange }: Props) {
 
   return (
     <div className="flex items-center justify-between gap-3">
-      <Button type="button" variant="outline" size="icon-lg" className="size-12 rounded-full" aria-label="Menos 0,1 kg" onClick={() => shift(-1)}>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon-lg"
+        className="size-12 rounded-full"
+        aria-label="Menos 0,1 kg"
+        disabled={isUnreadable}
+        onClick={() => shift(-1)}
+      >
         <Minus aria-hidden />
       </Button>
       <div className="relative min-w-0 flex-1 rounded-2xl border border-input bg-card transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30">
@@ -42,7 +51,15 @@ export function WeightStepper({ text, invalid, describedBy, onChange }: Props) {
         />
         <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-muted-foreground">kg</span>
       </div>
-      <Button type="button" variant="outline" size="icon-lg" className="size-12 rounded-full" aria-label="Mais 0,1 kg" onClick={() => shift(1)}>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon-lg"
+        className="size-12 rounded-full"
+        aria-label="Mais 0,1 kg"
+        disabled={isUnreadable}
+        onClick={() => shift(1)}
+      >
         <Plus aria-hidden />
       </Button>
     </div>
