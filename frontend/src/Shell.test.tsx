@@ -25,10 +25,20 @@ afterEach(() => {
   window.history.replaceState(null, '', '/')
 })
 
+async function openProfile() {
+  await screen.findByRole('heading', { name: 'Hoje' })
+  act(() => {
+    window.location.hash = '#perfil'
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+  })
+  await screen.findByRole('heading', { name: 'Perfil' })
+}
+
 describe('tabFromHash', () => {
   it('reads a known tab and falls back to today', () => {
     expect(tabFromHash('#plano')).toBe('plano')
     expect(tabFromHash('#peso')).toBe('peso')
+    expect(tabFromHash('#perfil')).toBe('perfil')
     expect(tabFromHash('')).toBe('hoje')
     expect(tabFromHash('#unknown')).toBe('hoje')
   })
@@ -58,10 +68,10 @@ describe('the navigation', () => {
   })
 })
 
-describe('the account sheet', () => {
+describe('the profile page', () => {
   it('shows who is signed in', async () => {
     render(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Conta' }))
+    await openProfile()
 
     expect(await screen.findByText('ana@example.com')).toBeInTheDocument()
   })
@@ -70,7 +80,7 @@ describe('the account sheet', () => {
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:lyra')
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
     render(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Conta' }))
+    await openProfile()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Exportar meus dados' }))
 
@@ -79,7 +89,7 @@ describe('the account sheet', () => {
 
   it('deletes the account only after the confirmation', async () => {
     render(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Conta' }))
+    await openProfile()
     fireEvent.click(await screen.findByRole('button', { name: 'Excluir conta' }))
 
     expect(await screen.findByText('Excluir a conta?')).toBeInTheDocument()
@@ -93,7 +103,7 @@ describe('the account sheet', () => {
 
   it('keeps the account when the user cancels', async () => {
     render(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Conta' }))
+    await openProfile()
     fireEvent.click(await screen.findByRole('button', { name: 'Excluir conta' }))
 
     fireEvent.click(await screen.findByRole('button', { name: 'Cancelar' }))
@@ -111,7 +121,7 @@ describe('the theme', () => {
 
   it('switches to dark and remembers the choice', async () => {
     render(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Conta' }))
+    await openProfile()
     const dark = await screen.findByRole('radio', { name: 'Escuro' })
 
     fireEvent.click(dark)
@@ -119,6 +129,35 @@ describe('the theme', () => {
     await waitFor(() => expect(document.documentElement).toHaveClass('dark'))
     expect(localStorage.getItem('lyra-theme')).toBe('dark')
     expect(screen.getByRole('radio', { name: 'Escuro' })).toBeChecked()
+  })
+})
+
+describe('changing tabs', () => {
+  function goTo(hash: string) {
+    act(() => {
+      window.location.hash = hash
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+    })
+  }
+
+  it('does not animate the first screen', async () => {
+    render(<App />)
+    const heading = await screen.findByRole('heading', { name: 'Hoje' })
+
+    expect(heading.closest('main')!.firstElementChild).not.toHaveClass('animate-in')
+  })
+
+  it('brings the new screen from the side of its tab', async () => {
+    render(<App />)
+    await screen.findByRole('heading', { name: 'Hoje' })
+
+    goTo('#peso')
+    const peso = await screen.findByRole('heading', { name: 'Peso' })
+    expect(peso.closest('main')!.firstElementChild).toHaveClass('slide-in-from-right-4')
+
+    goTo('#plano')
+    const plano = await screen.findByRole('heading', { name: 'Plano' })
+    expect(plano.closest('main')!.firstElementChild).toHaveClass('slide-in-from-left-4')
   })
 })
 

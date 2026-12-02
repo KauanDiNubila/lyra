@@ -23,7 +23,10 @@ function serve({ me, logout }: Server = {}) {
 }
 
 function openAccount() {
-  fireEvent.click(screen.getByRole('button', { name: 'Conta' }))
+  act(() => {
+    window.location.hash = '#perfil'
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+  })
 }
 
 beforeEach(() => {
@@ -52,9 +55,8 @@ describe('opening the app', () => {
     serve()
     render(<App />)
 
-    expect(await screen.findByText('Ana Souza')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Peso' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Conta' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Peso' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Perfil' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Entrar com Google' })).not.toBeInTheDocument()
   })
 
@@ -76,7 +78,7 @@ describe('opening the app', () => {
     expect(screen.getByText('Sem conexão com o servidor. Verifique a internet e tente de novo.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }))
 
-    expect(await screen.findByText('Ana Souza')).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Peso' })).toBeInTheDocument()
   })
 })
 
@@ -115,7 +117,7 @@ describe('signing out', () => {
     document.cookie = 'XSRF-TOKEN=token-123; path=/'
     serve()
     render(<App />)
-    await screen.findByText('Ana Souza')
+    await screen.findByRole('link', { name: 'Peso' })
 
     openAccount()
     fireEvent.click(screen.getByRole('button', { name: 'Sair' }))
@@ -125,14 +127,14 @@ describe('signing out', () => {
     expect(calls('/api/logout')[0][1]?.method).toBe('POST')
     expect(new Headers(calls('/api/logout')[0][1]?.headers).get('X-XSRF-TOKEN')).toBe('token-123')
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
-    expect(screen.queryByText('Ana Souza')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Peso' })).not.toBeInTheDocument()
   })
 
   it('signs out once when the user clicks twice', async () => {
     let answer: (response: Response) => void = () => {}
     serve({ logout: () => new Promise((resolve) => { answer = resolve }) })
     render(<App />)
-    await screen.findByText('Ana Souza')
+    await screen.findByRole('link', { name: 'Peso' })
     openAccount()
     const button = screen.getByRole('button', { name: 'Sair' })
 
@@ -148,7 +150,7 @@ describe('signing out', () => {
   it('stays in the app and says why when the server cannot sign the user out', async () => {
     serve({ logout: () => Promise.resolve(jsonResponse({ detail: 'Invalid CSRF token' }, 403)) })
     render(<App />)
-    await screen.findByText('Ana Souza')
+    await screen.findByRole('link', { name: 'Peso' })
 
     openAccount()
     fireEvent.click(screen.getByRole('button', { name: 'Sair' }))
@@ -170,7 +172,7 @@ describe('a session that ends while the user is in the app', () => {
       return jsonResponse([])
     })
     render(<App />)
-    await screen.findByText('Ana Souza')
+    await screen.findByRole('link', { name: 'Peso' })
     signedIn = false
 
     fireEvent.change(screen.getByLabelText(/^Peso/), { target: { value: '82.4' } })
@@ -184,7 +186,7 @@ describe('a session that ends while the user is in the app', () => {
     window.history.replaceState(null, '', '/#peso')
     serve()
     render(<App />)
-    await screen.findByText('Ana Souza')
+    await screen.findByRole('link', { name: 'Peso' })
     expect(await screen.findByRole('heading', { name: 'Peso' })).toBeInTheDocument()
 
     openAccount()
