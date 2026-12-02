@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Spinner } from '@/components/ui/spinner'
 import { AddSheet } from './AddSheet.tsx'
+import { CalendarSheet } from './CalendarSheet.tsx'
 import { DateStrip } from './DateStrip.tsx'
 import { DayCalendar } from './DayCalendar.tsx'
 import { DayPanel } from './DayPanel.tsx'
@@ -25,6 +26,7 @@ export function TodayPage() {
   const [isEditing, setIsEditing] = useState(false)
   const [addingTo, setAddingTo] = useState('')
   const [isAdding, setIsAdding] = useState(false)
+  const [isPickingDay, setIsPickingDay] = useState(false)
   const { day, reload, fill } = useDiaryDay(date)
   const marking = useSubmit()
   const isWide = useIsWide()
@@ -85,6 +87,12 @@ export function TodayPage() {
             <ChevronRight aria-hidden />
             <span className="sr-only">Próximo dia</span>
           </Button>
+          {!isWide && (
+            <Button variant="outline" size="icon" onClick={() => setIsPickingDay(true)}>
+              <CalendarDays aria-hidden />
+              <span className="sr-only">Abrir o calendário</span>
+            </Button>
+          )}
           {!isToday && (
             <Button variant="outline" onClick={() => setDate(todayIso())}>
               Voltar para hoje
@@ -98,7 +106,7 @@ export function TodayPage() {
       </div>
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
         <div className="flex flex-col gap-5">
-          <DateStrip date={date} onChange={setDate} />
+          {!isWide && <DateStrip date={date} statusOfDate={statusOfDate} onChange={setDate} />}
           {isLoading && visible === null && (
             <div className="flex justify-center py-10">
               <Spinner className="size-6 text-muted-foreground" aria-label="Carregando o dia" />
@@ -147,6 +155,13 @@ export function TodayPage() {
         <Plus className="size-6" aria-hidden />
         <span className="sr-only">Adicionar alimento</span>
       </Button>
+      <CalendarSheet
+        date={date}
+        statusOfDate={statusOfDate}
+        isOpen={isPickingDay}
+        onClose={() => setIsPickingDay(false)}
+        onChange={setDate}
+      />
       <EntrySheet
         entry={selected}
         isOpen={isEditing}
