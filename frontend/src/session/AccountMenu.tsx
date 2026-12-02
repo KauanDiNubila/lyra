@@ -1,16 +1,5 @@
 import type { ComponentProps } from 'react'
 import { Download, LogOut, Trash2 } from 'lucide-react'
-import { ErrorAlert } from '@/components/ErrorAlert'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import {
@@ -25,6 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Spinner } from '@/components/ui/spinner'
 import { isThemeChoice, type ThemeChoice } from '../theme.ts'
+import { AccountErrors, DeleteAccountDialog } from './AccountShared.tsx'
 import { THEME_LABELS, useAccountActions, type Actions } from './accountActions.ts'
 import type { User } from './sessionApi.ts'
 
@@ -34,27 +24,6 @@ type Props = {
   onThemeChange: (theme: ThemeChoice) => void
   signOut: () => Promise<void>
   deleteAccount: () => Promise<void>
-}
-
-export function DeleteAccountDialog({ actions }: { actions: Actions }) {
-  return (
-    <AlertDialog open={actions.isConfirmingRemoval} onOpenChange={actions.setIsConfirmingRemoval}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Excluir a conta?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Seus planos, diário, alimentos e pesos serão apagados para sempre. Exporte antes se quiser guardar.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={actions.remove}>
-            Excluir para sempre
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  )
 }
 
 export function AccountMenu(props: Props) {
@@ -76,16 +45,6 @@ function AvatarButton({ user, className, ...props }: ComponentProps<typeof Butto
       </span>
       <span className="sr-only">Conta</span>
     </Button>
-  )
-}
-
-export function AccountErrors({ actions }: { actions: Actions }) {
-  return (
-    <>
-      {actions.exit.error && <ErrorAlert title="Não foi possível sair">{actions.exit.error}</ErrorAlert>}
-      {actions.download.error && <ErrorAlert title="Não foi possível exportar">{actions.download.error}</ErrorAlert>}
-      {actions.removal.error && <ErrorAlert title="Não foi possível excluir a conta">{actions.removal.error}</ErrorAlert>}
-    </>
   )
 }
 

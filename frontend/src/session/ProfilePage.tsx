@@ -5,7 +5,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { isThemeChoice, type ThemeChoice } from '../theme.ts'
 import { THEME_LABELS, useAccountActions } from './accountActions.ts'
-import { AccountErrors, DeleteAccountDialog } from './AccountMenu.tsx'
+import { AccountErrors, DeleteAccountDialog } from './AccountShared.tsx'
 import type { User } from './sessionApi.ts'
 
 type Props = {
