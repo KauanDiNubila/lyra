@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { PHONE_SHEET_CLASS } from './phoneSheet.ts'
+import { PHONE_SHEET_CLASS } from '@/components/phoneSheet'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 
 type Props = {
