@@ -1,4 +1,5 @@
 import { Check, Moon } from 'lucide-react'
+import { PHONE_SHEET_CLASS } from '@/components/phoneSheet'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { isThemeChoice, type ThemeChoice } from '../theme.ts'
@@ -39,10 +40,7 @@ export function AppearanceSheet({ theme, onThemeChange }: Props) {
       <SheetTrigger asChild>
         <SettingsRow icon={Moon} label="Aparência" value={current?.label} hasChevron />
       </SheetTrigger>
-      <SheetContent
-        side="bottom"
-        className="glass mx-auto max-w-lg rounded-t-3xl border-0 bg-(--glass-surface) [--glass-tint:var(--glass-sheet)] pb-[max(1rem,env(safe-area-inset-bottom))]"
-      >
+      <SheetContent side="bottom" className={PHONE_SHEET_CLASS}>
         <div aria-hidden className="mx-auto mt-2 h-1 w-9 rounded-full bg-muted-foreground/40" />
         <SheetHeader className="pb-0">
           <SheetTitle className="text-lg">Aparência</SheetTitle>
