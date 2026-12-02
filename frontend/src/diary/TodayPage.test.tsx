@@ -223,13 +223,15 @@ describe('changing an entry', () => {
     const form = await screen.findByRole('form', { name: 'Editar entrada' })
     fireEvent.change(within(form).getByLabelText('Quantidade (g)'), { target: { value: '200' } })
 
-    const preview = within(form).getByRole('status', { name: 'Prévia da mudança' })
     expect(preview).toHaveTextContent('256 kcal')
     expect(preview).toHaveTextContent('+64 kcal em relação ao plano')
     expect(within(preview).getByText('Carboidrato').nextElementSibling).toHaveTextContent('+12,8 g')
     expect(within(preview).getByText('Proteína').nextElementSibling).toHaveTextContent('+6,4 g')
 
     fireEvent.change(within(form).getByLabelText('Quantidade (g)'), { target: { value: '150' } })
+    const preview = within(form).getByRole('status', { name: 'Prévia da mudança' })
+    expect(preview).toHaveTextContent('320 kcal')
+
     expect(preview).toHaveTextContent('Igual ao plano')
   })
 
@@ -240,6 +242,8 @@ describe('changing an entry', () => {
 
     openEntry('Arroz')
     const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    expect(within(preview).getByText('Carboidrato').nextElementSibling).toHaveTextContent('38,4 g')
+    expect(within(preview).getByText('Carboidrato').nextElementSibling).not.toHaveTextContent('+')
     const amount = within(form).getByLabelText('Quantidade (g)')
     fireEvent.click(within(form).getByRole('button', { name: 'Mais 1 g' }))
     expect(amount).toHaveValue(251)
