@@ -6,6 +6,7 @@ import app.lyra.diary.domain.Planned;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.identity.application.port.in.ExportAccountUseCase.AccountExport;
+import app.lyra.identity.domain.ProfilePicture;
 import app.lyra.identity.domain.User;
 import app.lyra.plan.domain.DailyTargets;
 import app.lyra.plan.domain.DietPlan;
@@ -17,7 +18,9 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 record AccountExportResponse(
@@ -35,17 +38,18 @@ record AccountExportResponse(
         return new AccountExportResponse(
                 VERSION,
                 Instant.now(),
-                ExportAccountJson.from(export.user()),
+                ExportAccountJson.from(export.user(), export.picture()),
                 export.customFoods().stream().map(ExportFoodJson::from).toList(),
                 export.plans().stream().map(ExportPlanJson::from).toList(),
                 export.diaryEntries().stream().map(ExportDiaryEntryJson::from).toList(),
                 export.weights().stream().map(ExportWeightJson::from).toList());
     }
 
-    record ExportAccountJson(UUID id, String email, String name, Instant createdAt) {
+    record ExportAccountJson(UUID id, String email, String name, Instant createdAt, String pictureJpegBase64) {
 
-        static ExportAccountJson from(User user) {
-            return new ExportAccountJson(user.getId().value(), user.getEmail(), user.getName(), user.getCreatedAt());
+        static ExportAccountJson from(User user, Optional<ProfilePicture> picture) {
+            return new ExportAccountJson(user.getId().value(), user.getEmail(), user.getName(), user.getCreatedAt(),
+                    picture.map(found -> Base64.getEncoder().encodeToString(found.content())).orElse(null));
         }
     }
 

@@ -3,6 +3,7 @@ package app.lyra.identity.application.service;
 import app.lyra.diary.application.port.in.ListDiaryEntriesUseCase;
 import app.lyra.food.application.port.in.ListCustomFoodsUseCase;
 import app.lyra.identity.application.port.in.ExportAccountUseCase;
+import app.lyra.identity.application.port.out.ProfilePictureRepository;
 import app.lyra.identity.application.port.out.UserRepository;
 import app.lyra.identity.domain.User;
 import app.lyra.identity.domain.UserNotFoundException;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 class ExportAccountService implements ExportAccountUseCase {
 
     private final UserRepository userRepository;
+    private final ProfilePictureRepository pictureRepository;
     private final ListCustomFoodsUseCase listCustomFoods;
     private final ListPlansUseCase listPlans;
     private final ListDiaryEntriesUseCase listDiaryEntries;
@@ -27,6 +29,7 @@ class ExportAccountService implements ExportAccountUseCase {
         User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
         return new AccountExport(
                 user,
+                pictureRepository.find(userId),
                 listCustomFoods.listCustomFoods(userId),
                 listPlans.listPlans(userId),
                 listDiaryEntries.listEntries(userId),

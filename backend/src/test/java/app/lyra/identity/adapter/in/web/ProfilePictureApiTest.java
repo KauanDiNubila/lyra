@@ -5,6 +5,7 @@ import app.lyra.TestcontainersConfiguration;
 import app.lyra.identity.application.port.in.SignInUseCase;
 import app.lyra.identity.application.port.in.SignInUseCase.SignInCommand;
 import app.lyra.identity.domain.AuthProvider;
+import app.lyra.identity.domain.ProfilePicture;
 import app.lyra.identity.domain.User;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.Base64;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -123,5 +126,31 @@ class ProfilePictureApiTest {
         mvc.perform(delete("/api/me").with(TestSessions.of(user.getId()))).andExpect(status().isNoContent());
 
         assertThat(jdbc.sql("select count(*) from user_picture").query(Integer.class).single()).isZero();
+    }
+
+    @Test
+    void refusesAPictureOverTheLimit() throws Exception {
+        User user = signedInUser();
+        byte[] tooBig = new byte[ProfilePicture.MAX_BYTES + 1000];
+        tooBig[0] = (byte) 0xFF;
+        tooBig[1] = (byte) 0xD8;
+        tooBig[2] = (byte) 0xFF;
+
+        mvc.perform(put("/api/me/picture").contentType(MediaType.IMAGE_JPEG).content(tooBig).with(TestSessions.of(user.getId())))
+                .andExpect(status().isBadRequest());
+
+        assertThat(jdbc.sql("select count(*) from user_picture").query(Integer.class).single()).isZero();
+    }
+
+    @Test
+    void exportsThePictureOfTheAccount() throws Exception {
+        User user = signedInUser();
+        mvc.perform(get("/api/me/export").with(TestSessions.of(user.getId())))
+                .andExpect(jsonPath("$.account.pictureJpegBase64").isEmpty());
+        mvc.perform(put("/api/me/picture").contentType(MediaType.IMAGE_JPEG).content(JPEG).with(TestSessions.of(user.getId())))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/me/export").with(TestSessions.of(user.getId())))
+                .andExpect(jsonPath("$.account.pictureJpegBase64").value(Base64.getEncoder().encodeToString(JPEG)));
     }
 }
