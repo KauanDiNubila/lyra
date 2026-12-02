@@ -1,6 +1,7 @@
 import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { profileHash } from './profileRoutes.ts'
 
 export function SettingsGroup({ title, children }: { title?: string; children: ReactNode }) {
   return (
@@ -58,7 +59,7 @@ export function SubpageHeader({ title }: { title: string }) {
   return (
     <div className="relative flex min-h-10 items-center justify-center">
       <a
-        href="#perfil"
+        href={profileHash()}
         aria-label="Voltar para o perfil"
         className="absolute left-0 flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >

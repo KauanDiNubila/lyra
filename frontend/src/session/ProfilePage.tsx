@@ -7,6 +7,7 @@ import { THEME_LABELS, useAccountActions } from './accountActions.ts'
 import { AccountErrors, DeleteAccountDialog } from './AccountShared.tsx'
 import { AppearancePage } from './AppearancePage.tsx'
 import { EditProfilePage } from './EditProfilePage.tsx'
+import { APPEARANCE_PAGE, EDIT_PAGE, profileHash } from './profileRoutes.ts'
 import { SettingsGroup, SettingsLink, SettingsRow } from './SettingsList.tsx'
 import type { User } from './sessionApi.ts'
 import { UserAvatar } from './UserAvatar.tsx'
@@ -24,8 +25,8 @@ export function ProfilePage({ user, theme, onThemeChange, refreshUser, signOut, 
   const subpage = useHashSubpage()
   const actions = useAccountActions(signOut, deleteAccount)
 
-  if (subpage === 'editar') return <Subpage><EditProfilePage user={user} refreshUser={refreshUser} /></Subpage>
-  if (subpage === 'aparencia') return <Subpage><AppearancePage theme={theme} onThemeChange={onThemeChange} /></Subpage>
+  if (subpage === EDIT_PAGE) return <Subpage><EditProfilePage user={user} refreshUser={refreshUser} /></Subpage>
+  if (subpage === APPEARANCE_PAGE) return <Subpage><AppearancePage theme={theme} onThemeChange={onThemeChange} /></Subpage>
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
@@ -38,11 +39,11 @@ export function ProfilePage({ user, theme, onThemeChange, refreshUser, signOut, 
         </div>
       </div>
       <SettingsGroup>
-        <SettingsLink href="#perfil/editar" icon={UserRound} label="Editar perfil" hasChevron />
+        <SettingsLink href={profileHash(EDIT_PAGE)} icon={UserRound} label="Editar perfil" hasChevron />
       </SettingsGroup>
       <SettingsGroup title="Preferências">
         <SettingsLink
-          href="#perfil/aparencia"
+          href={profileHash(APPEARANCE_PAGE)}
           icon={Moon}
           label="Aparência"
           value={THEME_LABELS.find(({ value }) => value === theme)?.label}
