@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Download, LogOut, Moon, Trash2, UserRound } from 'lucide-react'
 import { Spinner } from '@/components/ui/spinner'
+import { cn } from '@/lib/utils'
 import type { ThemeChoice } from '../theme.ts'
 import { useHashSubpage } from '../useHashTab.ts'
 import { THEME_LABELS, useAccountActions } from './accountActions.ts'
@@ -23,13 +24,14 @@ type Props = {
 
 export function ProfilePage({ user, theme, onThemeChange, refreshUser, signOut, deleteAccount }: Props) {
   const subpage = useHashSubpage()
+  const isReturning = useIsReturning(subpage)
   const actions = useAccountActions(signOut, deleteAccount)
 
   if (subpage === EDIT_PAGE) return <Subpage><EditProfilePage user={user} refreshUser={refreshUser} /></Subpage>
   if (subpage === APPEARANCE_PAGE) return <Subpage><AppearancePage theme={theme} onThemeChange={onThemeChange} /></Subpage>
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className={cn('mx-auto flex max-w-3xl flex-col gap-6', isReturning && ENTER_FROM_LEFT)}>
       <h1 className="text-2xl font-semibold tracking-tight">Perfil</h1>
       <div className="flex flex-col items-center gap-2 text-center">
         <UserAvatar user={user} className="size-20 text-3xl" />
@@ -67,6 +69,20 @@ export function ProfilePage({ user, theme, onThemeChange, refreshUser, signOut, 
           isDanger
           disabled={actions.removal.isRunning}
           onClick={() => actions.setIsConfirmingRemoval(true)}
+const MOTION = 'animate-in fade-in duration-300 motion-reduce:animate-none'
+const ENTER_FROM_RIGHT = `${MOTION} slide-in-from-right-4`
+const ENTER_FROM_LEFT = `${MOTION} slide-in-from-left-4`
+
+function useIsReturning(subpage: string | null): boolean {
+  const [shown, setShown] = useState(subpage)
+  const [isReturning, setIsReturning] = useState(false)
+  if (shown !== subpage) {
+    setShown(subpage)
+    setIsReturning(shown !== null && subpage === null)
+  }
+  return isReturning
+}
+
         />
       </SettingsGroup>
       <DeleteAccountDialog actions={actions} />
@@ -75,5 +91,5 @@ export function ProfilePage({ user, theme, onThemeChange, refreshUser, signOut, 
 }
 
 function Subpage({ children }: { children: ReactNode }) {
-  return <div className="animate-in fade-in slide-in-from-right-4 duration-300 motion-reduce:animate-none">{children}</div>
+  return <div className={ENTER_FROM_RIGHT}>{children}</div>
 }

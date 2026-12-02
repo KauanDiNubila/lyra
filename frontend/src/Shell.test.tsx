@@ -92,6 +92,25 @@ describe('the profile page', () => {
     expect(screen.getByRole('link', { name: 'Voltar para o perfil' })).toHaveAttribute('href', '#perfil')
   })
 
+  it('brings the list back from the left when the user returns from a page, and not on the first visit', async () => {
+    render(<App />)
+    await openProfile()
+    expect(screen.getByRole('heading', { name: 'Perfil' }).parentElement).not.toHaveClass('slide-in-from-left-4')
+
+    act(() => {
+      window.location.hash = '#perfil/editar'
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+    })
+    expect(await screen.findByRole('heading', { name: 'Editar perfil' })).toBeInTheDocument()
+    act(() => {
+      window.location.hash = '#perfil'
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+    })
+
+    expect(await screen.findByRole('heading', { name: 'Perfil' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Perfil' }).parentElement).toHaveClass('slide-in-from-left-4')
+  })
+
   it('downloads the export', async () => {
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:lyra')
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
