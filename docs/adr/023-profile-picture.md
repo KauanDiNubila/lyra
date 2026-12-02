@@ -33,11 +33,12 @@ Opção 2. Quando há as duas fotos, a própria vale.
 - **Foto própria.** Tabela `user_picture` (`user_id` chave primária, chave estrangeira para `app_user` com `on delete cascade`, e `content bytea`). `app_user.custom_picture_updated_at` marca que existe uma foto própria e serve de versão na URL.
 - **Regras da imagem**, no domínio (`ProfilePicture`): JPEG (confere os primeiros bytes, não confia no tipo enviado) e no máximo 256 KiB. O aplicativo recorta um quadrado central, reduz para 256 px e converte para JPEG antes de enviar, o que fica em 20 a 40 KB.
 - **Rotas**:
-  - `PUT /api/me/picture` com `image/jpeg`: guarda a foto e responde `204`. Imagem inválida responde `400` e outro tipo de conteúdo responde `415`.
+  - `PUT /api/me/picture` com `image/jpeg`: guarda a foto e responde `204`. O servidor lê no máximo 256 KiB mais um byte do corpo e deixa o domínio recusar o que passar. Imagem inválida responde `400` e outro tipo de conteúdo responde `415`.
   - `GET /api/me/picture`: devolve a imagem, com `Cache-Control: private, immutable` por um ano. A URL leva a versão, então uma foto nova muda a URL. Sem foto própria responde `404`.
   - `DELETE /api/me/picture`: apaga a foto própria e responde `204`; o avatar volta à foto do Google.
 - **`GET /api/me`** ganha `pictureUrl` e `hasCustomPicture`. `pictureUrl` é `/api/me/picture?v=<milissegundos>` quando há foto própria, a URL do Google quando não há, ou nulo.
 - Trocar e remover gravam a imagem e a marca no usuário na mesma transação.
+- A exportação da conta inclui a foto própria, em `account.pictureJpegBase64`, ou nulo quando não há.
 - Apagar a conta apaga a imagem pelo `on delete cascade`, coberto pelo teste que confere o cascade de toda tabela com `user_id`.
 - A tela mostra a foto com `referrerPolicy="no-referrer"` e volta à inicial do nome se a imagem não carregar.
 
@@ -47,14 +48,11 @@ Opção 2. Quando há as duas fotos, a própria vale.
 - Bom: sem dependência nova e sem serviço externo.
 - Bom: o cache imutável por versão evita ler a imagem do banco a cada abertura do app.
 - Ruim: o banco passa a guardar dados binários, até 256 KiB por usuário.
-- Ruim: o servidor lê o corpo inteiro do envio antes de validar o tamanho. Só quem tem sessão chega a essa rota.
 - Ruim: a foto do Google só muda no próximo login, e o aparelho a pede direto ao Google, que vê o endereço IP do usuário. O `no-referrer` evita só o envio do endereço do Lyra.
-- Ruim: a foto própria não entra na exportação da conta, por enquanto.
-- Neutro: o `openapi.json` ganha as três rotas e os campos novos de `MeResponse`.
+- Neutro: o `openapi.json` ganha as três rotas, os campos novos de `MeResponse` e o campo da foto na exportação. O gerador de contrato não descreve o corpo do `PUT`, porque o servidor lê o fluxo de entrada para limitar o tamanho; o corpo é `image/jpeg`, como dito acima. A exportação engorda uns 55 KB por usuário com foto, em base64.
 
 ## Fora do escopo
 
 - Editar o nome.
-- Incluir a foto própria na exportação da conta.
 - Ajustar o recorte à mão, com zoom e posição.
 - Outros formatos além de JPEG.

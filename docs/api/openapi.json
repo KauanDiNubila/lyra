@@ -405,17 +405,6 @@
       "put" : {
         "tags" : [ "profile-picture-controller" ],
         "operationId" : "change",
-        "requestBody" : {
-          "content" : {
-            "image/jpeg" : {
-              "schema" : {
-                "type" : "string",
-                "format" : "byte"
-              }
-            }
-          },
-          "required" : true
-        },
         "responses" : {
           "400" : {
             "description" : "Bad Request",
@@ -2251,6 +2240,9 @@
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "pictureJpegBase64" : {
+            "type" : "string"
           }
         }
       },
