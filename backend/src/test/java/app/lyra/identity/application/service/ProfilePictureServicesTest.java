@@ -1,10 +1,10 @@
 package app.lyra.identity.application.service;
 
 import app.lyra.identity.domain.AuthProvider;
+import app.lyra.identity.domain.ProfilePicture;
 import app.lyra.identity.domain.ProfilePictureNotFoundException;
 import app.lyra.identity.domain.User;
 import app.lyra.identity.domain.UserNotFoundException;
-import app.lyra.shared.domain.InvalidInputException;
 import app.lyra.shared.domain.UserId;
 import org.junit.jupiter.api.Test;
 
@@ -29,39 +29,28 @@ class ProfilePictureServicesTest {
     void keepsThePictureAndMarksTheUser() {
         User user = signedInUser();
 
-        change.change(user.getId(), jpeg);
+        change.change(user.getId(), new ProfilePicture(jpeg));
 
         assertThat(get.get(user.getId()).content()).isEqualTo(jpeg);
-        assertThat(users.findById(user.getId()).orElseThrow().hasCustomPicture()).isTrue();
+        assertThat(users.findById(user.getId()).orElseThrow().getAvatar().hasCustomPicture()).isTrue();
     }
 
     @Test
     void removesThePictureAndUnmarksTheUser() {
         User user = signedInUser();
-        change.change(user.getId(), jpeg);
+        change.change(user.getId(), new ProfilePicture(jpeg));
 
         change.remove(user.getId());
 
-        assertThat(users.findById(user.getId()).orElseThrow().hasCustomPicture()).isFalse();
+        assertThat(users.findById(user.getId()).orElseThrow().getAvatar().hasCustomPicture()).isFalse();
         assertThatThrownBy(() -> get.get(user.getId())).isInstanceOf(ProfilePictureNotFoundException.class);
-    }
-
-    @Test
-    void refusesWhatIsNotAJpegAndKeepsTheUserAsItWas() {
-        User user = signedInUser();
-
-        assertThatThrownBy(() -> change.change(user.getId(), new byte[]{1, 2, 3, 4}))
-                .isInstanceOf(InvalidInputException.class);
-
-        assertThat(users.findById(user.getId()).orElseThrow().hasCustomPicture()).isFalse();
-        assertThat(pictures.find(user.getId())).isEmpty();
     }
 
     @Test
     void refusesAnUnknownUser() {
         UserId stranger = UserId.random();
 
-        assertThatThrownBy(() -> change.change(stranger, jpeg)).isInstanceOf(UserNotFoundException.class);
+        assertThatThrownBy(() -> change.change(stranger, new ProfilePicture(jpeg))).isInstanceOf(UserNotFoundException.class);
         assertThatThrownBy(() -> change.remove(stranger)).isInstanceOf(UserNotFoundException.class);
     }
 

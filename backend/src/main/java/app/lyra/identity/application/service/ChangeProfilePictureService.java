@@ -22,9 +22,9 @@ class ChangeProfilePictureService implements ChangeProfilePictureUseCase {
 
     @Override
     @Transactional
-    public void change(UserId userId, byte[] content) {
+    public void change(UserId userId, ProfilePicture picture) {
         User user = find(userId);
-        pictureRepository.save(userId, new ProfilePicture(content));
+        pictureRepository.save(userId, picture);
         userRepository.save(user.withCustomPicture(Instant.now()));
     }
 

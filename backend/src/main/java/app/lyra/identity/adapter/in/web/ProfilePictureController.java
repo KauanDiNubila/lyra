@@ -41,7 +41,7 @@ class ProfilePictureController {
     @PutMapping(consumes = MediaType.IMAGE_JPEG_VALUE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void change(UserId userId, HttpServletRequest request) throws IOException {
-        changePicture.change(userId, request.getInputStream().readNBytes(ProfilePicture.MAX_BYTES + 1));
+        changePicture.change(userId, ProfilePicture.read(request.getInputStream()));
     }
 
     @DeleteMapping

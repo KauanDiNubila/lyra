@@ -2,6 +2,9 @@ package app.lyra.identity.domain;
 
 import app.lyra.shared.domain.InvalidInputException;
 
+import java.io.IOException;
+import java.io.InputStream;
+
 public record ProfilePicture(byte[] content) {
 
     public static final int MAX_BYTES = 256 * 1024;
@@ -16,6 +19,10 @@ public record ProfilePicture(byte[] content) {
         if (!isJpeg(content)) {
             throw new InvalidInputException("The picture must be a JPEG image");
         }
+    }
+
+    public static ProfilePicture read(InputStream source) throws IOException {
+        return new ProfilePicture(source.readNBytes(MAX_BYTES + 1));
     }
 
     private static boolean isJpeg(byte[] bytes) {
