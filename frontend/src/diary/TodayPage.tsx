@@ -141,14 +141,6 @@ export function TodayPage() {
           </aside>
         )}
       </div>
-      <Button
-        size="icon-lg"
-        className="fixed right-4 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+4.75rem)] z-10 size-14 rounded-full bg-accent text-accent-foreground shadow-lg hover:bg-accent/90 md:hidden"
-        onClick={addNow}
-      >
-        <Plus className="size-6" aria-hidden />
-        <span className="sr-only">Adicionar alimento</span>
-      </Button>
       <EntrySheet
         entry={selected}
         isOpen={isEditing}
