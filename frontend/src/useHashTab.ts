@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 
 export const TABS = ['hoje', 'plano', 'peso', 'perfil'] as const
 
@@ -28,14 +28,4 @@ export function useHashTab(): Tab {
 
 export function useHashSubpage(): string | null {
   return useSyncExternalStore(subscribe, () => subpageFromHash(window.location.hash))
-}
-
-export type TabDirection = 'next' | 'previous' | null
-
-export function useTabDirection(tab: Tab): TabDirection {
-  const [shown, setShown] = useState<{ tab: Tab; direction: TabDirection }>({ tab, direction: null })
-  if (shown.tab !== tab) {
-    setShown({ tab, direction: TABS.indexOf(tab) > TABS.indexOf(shown.tab) ? 'next' : 'previous' })
-  }
-  return shown.direction
 }

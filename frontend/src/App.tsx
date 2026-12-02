@@ -9,18 +9,19 @@ import { ProfilePage } from './session/ProfilePage.tsx'
 import { useSession } from './session/useSession.ts'
 import { useTheme } from './theme.ts'
 import { useIsDesktop } from './useIsDesktop.ts'
-import { useHashTab, useTabDirection, type TabDirection } from './useHashTab.ts'
+import { useDirection, type Direction } from './useDirection.ts'
+import { TABS, useHashTab } from './useHashTab.ts'
 import { WeightPage } from './weight/WeightPage.tsx'
 
-const ENTER: Record<NonNullable<TabDirection>, string> = {
-  next: 'animate-in fade-in slide-in-from-right-4 duration-300 motion-reduce:animate-none',
-  previous: 'animate-in fade-in slide-in-from-left-4 duration-300 motion-reduce:animate-none',
+const ENTER: Record<Direction, string> = {
+  next: 'enter-from-right',
+  previous: 'enter-from-left',
 }
 
 function App() {
   const { session, retry, refreshUser, signOut, deleteAccount } = useSession()
   const tab = useHashTab()
-  const direction = useTabDirection(tab)
+  const direction = useDirection(TABS.indexOf(tab))
   const theme = useTheme()
   const isDesktop = useIsDesktop()
 

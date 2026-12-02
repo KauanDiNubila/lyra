@@ -95,7 +95,7 @@ describe('the profile page', () => {
   it('brings the list back from the left when the user returns from a page, and not on the first visit', async () => {
     render(<App />)
     await openProfile()
-    expect(screen.getByRole('heading', { name: 'Perfil' }).parentElement).not.toHaveClass('slide-in-from-left-4')
+    expect(screen.getByRole('heading', { name: 'Perfil' }).parentElement).not.toHaveClass('enter-from-left')
 
     act(() => {
       window.location.hash = '#perfil/editar'
@@ -108,7 +108,7 @@ describe('the profile page', () => {
     })
 
     expect(await screen.findByRole('heading', { name: 'Perfil' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Perfil' }).parentElement).toHaveClass('slide-in-from-left-4')
+    expect(screen.getByRole('heading', { name: 'Perfil' }).parentElement).toHaveClass('enter-from-left')
   })
 
   it('downloads the export', async () => {
@@ -189,11 +189,11 @@ describe('changing tabs', () => {
 
     goTo('#peso')
     const peso = await screen.findByRole('heading', { name: 'Peso' })
-    expect(peso.closest('main')!.firstElementChild).toHaveClass('slide-in-from-right-4')
+    expect(peso.closest('main')!.firstElementChild).toHaveClass('enter-from-right')
 
     goTo('#plano')
     const plano = await screen.findByRole('heading', { name: 'Plano' })
-    expect(plano.closest('main')!.firstElementChild).toHaveClass('slide-in-from-left-4')
+    expect(plano.closest('main')!.firstElementChild).toHaveClass('enter-from-left')
   })
 })
 

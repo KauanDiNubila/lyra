@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Download, LogOut, Trash2, UserRound } from 'lucide-react'
 import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
 import type { ThemeChoice } from '../theme.ts'
+import { useDirection } from '../useDirection.ts'
 import { useHashSubpage } from '../useHashTab.ts'
 import { useAccountActions } from './accountActions.ts'
 import { AccountErrors, DeleteAccountDialog } from './AccountShared.tsx'
@@ -24,13 +25,13 @@ type Props = {
 
 export function ProfilePage({ user, theme, onThemeChange, refreshUser, signOut, deleteAccount }: Props) {
   const subpage = useHashSubpage()
-  const isReturning = useIsReturning(subpage)
+  const direction = useDirection(subpage === null ? 0 : 1)
   const actions = useAccountActions(signOut, deleteAccount)
 
   if (subpage === EDIT_PAGE) return <Subpage><EditProfilePage user={user} refreshUser={refreshUser} /></Subpage>
 
   return (
-    <div className={cn('mx-auto flex max-w-3xl flex-col gap-6', isReturning && ENTER_FROM_LEFT)}>
+    <div className={cn('mx-auto flex max-w-3xl flex-col gap-6', direction === 'previous' && 'enter-from-left')}>
       <h1 className="text-2xl font-semibold tracking-tight">Perfil</h1>
       <div className="flex flex-col items-center gap-2 text-center">
         <UserAvatar user={user} className="size-20 text-3xl" />
@@ -69,20 +70,6 @@ export function ProfilePage({ user, theme, onThemeChange, refreshUser, signOut, 
   )
 }
 
-const MOTION = 'animate-in fade-in duration-300 motion-reduce:animate-none'
-const ENTER_FROM_RIGHT = `${MOTION} slide-in-from-right-4`
-const ENTER_FROM_LEFT = `${MOTION} slide-in-from-left-4`
-
-function useIsReturning(subpage: string | null): boolean {
-  const [shown, setShown] = useState(subpage)
-  const [isReturning, setIsReturning] = useState(false)
-  if (shown !== subpage) {
-    setShown(subpage)
-    setIsReturning(shown !== null && subpage === null)
-  }
-  return isReturning
-}
-
 function Subpage({ children }: { children: ReactNode }) {
-  return <div className={ENTER_FROM_RIGHT}>{children}</div>
+  return <div className="enter-from-right">{children}</div>
 }

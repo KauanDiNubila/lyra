@@ -120,7 +120,7 @@ export function TodayPage() {
               key={visible.revealKey}
               aria-busy={isLoading}
               inert={isLoading}
-              className={`flex flex-col gap-4 transition-opacity animate-in fade-in duration-300 aria-busy:opacity-60 motion-reduce:animate-none ${SLIDE_IN[visible.direction]}`}
+              className={`flex flex-col gap-4 transition-opacity aria-busy:opacity-60 ${ENTER[visible.direction]}`}
             >
               <DayContent
                 loaded={visible.loaded}
@@ -170,9 +170,9 @@ type DayContentProps = {
   marking: Marking
 }
 
-const SLIDE_IN = {
-  previous: 'slide-in-from-left-4',
-  next: 'slide-in-from-right-4',
+const ENTER = {
+  previous: 'enter-from-left',
+  next: 'enter-from-right',
 }
 
 function DayContent({ loaded, isWide, onFill, onSelect, onAdd, onAddNow, marking }: DayContentProps) {
