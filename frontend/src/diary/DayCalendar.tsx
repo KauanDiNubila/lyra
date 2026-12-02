@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { ptBR } from 'react-day-picker/locale'
 import { Calendar } from '@/components/ui/calendar'
 import { formatFullDate, formatMonth, monthBounds, toDate, toIsoDate } from './dates.ts'
-import { fetchDayStatuses, type DayStatus } from './diaryApi.ts'
-import { useAsyncResource } from '../useAsyncResource.ts'
+import type { DayStatus } from './diaryApi.ts'
+import { useDayStatuses } from './useDayStatuses.ts'
 
 type Props = {
   date: string
@@ -18,14 +18,7 @@ export function DayCalendar(props: Props) {
 function MonthCalendar({ date, statusOfDate, onChange }: Props) {
   const [month, setMonth] = useState(() => toDate(date))
   const { first, last } = monthBounds(month)
-  const { resource } = useAsyncResource(first, (signal) => fetchDayStatuses(first, last, signal))
-  const statuses = resource.status === 'success' ? resource.data : []
-
-  function datesWith(status: DayStatus): Date[] {
-    const others = statuses.filter((day) => day.date !== date && day.status === status).map((day) => toDate(day.date))
-    const selectedStatus = statusOfDate ?? statuses.find((day) => day.date === date)?.status
-    return selectedStatus === status ? [...others, toDate(date)] : others
-  }
+  const { datesWith, hasFailed } = useDayStatuses(first, last, date, statusOfDate)
 
   return (
     <div className="flex flex-col gap-2">
@@ -52,7 +45,7 @@ function MonthCalendar({ date, statusOfDate, onChange }: Props) {
               .filter(Boolean)
               .join(', '),
         }}
-        modifiers={{ complete: datesWith('COMPLETE'), partial: datesWith('PARTIAL') }}
+        modifiers={{ complete: datesWith('COMPLETE').map(toDate), partial: datesWith('PARTIAL').map(toDate) }}
         modifiersClassNames={{
           complete: 'after:bg-accent after:ring-1 after:ring-foreground/30',
           partial: 'after:bg-muted-foreground',
@@ -71,7 +64,7 @@ function MonthCalendar({ date, statusOfDate, onChange }: Props) {
         }}
         className="w-full rounded-xl border bg-card p-3 [--cell-size:--spacing(9)]"
       />
-      {resource.status === 'error' && (
+      {hasFailed && (
         <p role="status" className="px-1 text-xs text-muted-foreground">
           Não foi possível carregar as marcas do mês.
         </p>

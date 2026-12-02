@@ -1,26 +1,28 @@
-import { CalendarDays, ClipboardList, Scale, type LucideIcon } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { TodayPage } from './diary/TodayPage.tsx'
+import { BottomNav, Sidebar } from './Navigation.tsx'
 import { PlansPage } from './plans/PlansPage.tsx'
-import { AccountSheet } from './session/AccountSheet.tsx'
 import { LoginPage } from './session/LoginPage.tsx'
+import { ProfilePage } from './session/ProfilePage.tsx'
 import { useSession } from './session/useSession.ts'
 import { useTheme } from './theme.ts'
-import { useHashTab, type Tab } from './useHashTab.ts'
+import { useIsDesktop } from './useIsDesktop.ts'
+import { useHashTab, useTabDirection, type TabDirection } from './useHashTab.ts'
 import { WeightPage } from './weight/WeightPage.tsx'
 
-const NAV: { tab: Tab; label: string; icon: LucideIcon }[] = [
-  { tab: 'hoje', label: 'Hoje', icon: CalendarDays },
-  { tab: 'plano', label: 'Plano', icon: ClipboardList },
-  { tab: 'peso', label: 'Peso', icon: Scale },
-]
+const ENTER: Record<NonNullable<TabDirection>, string> = {
+  next: 'animate-in fade-in slide-in-from-right-4 duration-300 motion-reduce:animate-none',
+  previous: 'animate-in fade-in slide-in-from-left-4 duration-300 motion-reduce:animate-none',
+}
 
 function App() {
   const { session, retry, signOut, deleteAccount } = useSession()
   const tab = useHashTab()
+  const direction = useTabDirection(tab)
   const theme = useTheme()
+  const isDesktop = useIsDesktop()
 
   if (session.status === 'loading') {
     return (
@@ -43,36 +45,27 @@ function App() {
 
   return (
     <div className="min-h-dvh pb-28 md:pb-0 md:pl-60">
-      <header className="sticky top-0 z-10 md:fixed md:inset-y-0 md:left-0 md:w-60">
-        <div aria-hidden className="glass absolute inset-0 -z-10 border-x-0 border-t-0 md:border-y-0 md:border-r md:border-l-0" />
-        <div className="mx-auto flex h-14 max-w-3xl items-center gap-4 px-4 md:h-full md:flex-col md:items-stretch md:gap-8 md:px-3 md:py-6">
-          <span className="text-lg font-semibold tracking-tight md:px-3 md:text-xl">Lyra</span>
-          <nav
-            aria-label="Principal"
-            className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 flex justify-around rounded-full p-1.5 max-md:glass md:static md:flex-col md:justify-start md:gap-1 md:rounded-none md:p-0"
-          >
-            {NAV.map(({ tab: target, label, icon: Icon }) => (
-              <a
-                key={target}
-                href={`#${target}`}
-                aria-current={tab === target ? 'page' : undefined}
-                className="flex flex-1 flex-col items-center gap-0.5 rounded-full px-4 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground md:flex-none md:flex-row md:gap-3 md:rounded-xl md:px-3 md:py-2.5 md:text-sm md:hover:bg-muted md:aria-[current=page]:hover:bg-accent"
-              >
-                <Icon className="size-5" aria-hidden />
-                {label}
-              </a>
-            ))}
-          </nav>
-          <div className="ml-auto flex min-w-0 items-center gap-3 md:mt-auto md:ml-0 md:flex-row-reverse md:justify-end md:px-1">
-            <span className="truncate text-sm text-muted-foreground">{session.user.name}</span>
-            <AccountSheet user={session.user} theme={theme.choice} onThemeChange={theme.choose} signOut={signOut} deleteAccount={deleteAccount} />
-          </div>
-        </div>
-      </header>
+      {isDesktop ? (
+        <Sidebar
+          tab={tab}
+          user={session.user}
+          theme={theme.choice}
+          onThemeChange={theme.choose}
+          signOut={signOut}
+          deleteAccount={deleteAccount}
+        />
+      ) : (
+        <BottomNav tab={tab} />
+      )}
       <main className="px-4 py-6 lg:px-8">
-        {tab === 'hoje' && <TodayPage />}
-        {tab === 'plano' && <PlansPage />}
-        {tab === 'peso' && <WeightPage />}
+        <div key={tab} className={direction ? ENTER[direction] : undefined}>
+          {tab === 'hoje' && <TodayPage />}
+          {tab === 'plano' && <PlansPage />}
+          {tab === 'peso' && <WeightPage />}
+          {tab === 'perfil' && (
+            <ProfilePage user={session.user} theme={theme.choice} onThemeChange={theme.choose} signOut={signOut} deleteAccount={deleteAccount} />
+          )}
+        </div>
       </main>
     </div>
   )

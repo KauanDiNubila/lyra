@@ -59,6 +59,10 @@ export function buildQuickEntry(fields: QuickFields, mealName: string): NewQuick
   return { name, mealName: meal, portions, macros: { kcal, protein, carbohydrate, fat } }
 }
 
+export function referenceOf(entry: DiaryEntry): 'plan' | 'saved' {
+  return entry.planned ? 'plan' : 'saved'
+}
+
 export type ChangePreview = {
   macros: Macros
   difference: Macros
@@ -98,6 +102,6 @@ export function previewChange(entry: DiaryEntry, amount: number | null, swapFor:
       carbohydrate: macros.carbohydrate - baseline.carbohydrate,
       fat: macros.fat - baseline.fat,
     },
-    comparedTo: entry.planned ? 'plan' : 'saved',
+    comparedTo: referenceOf(entry),
   }
 }

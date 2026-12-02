@@ -12,6 +12,7 @@ function serve(barcode: () => Response = () => jsonResponse(nutella)) {
   fetchMock.mockImplementation(async (url, init) => {
     const path = String(url)
     const method = init?.method ?? 'GET'
+    if (path.startsWith('/api/diary/days?')) return jsonResponse([])
     if (path.startsWith('/api/foods?query=nada')) return jsonResponse([])
     if (path.startsWith('/api/foods?query=')) return jsonResponse([rice, milkshake])
     if (path.startsWith('/api/foods/barcode/')) return barcode()

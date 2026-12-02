@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Spinner } from '@/components/ui/spinner'
 import { AddSheet } from './AddSheet.tsx'
+import { CalendarSheet } from './CalendarSheet.tsx'
 import { DateStrip } from './DateStrip.tsx'
 import { DayCalendar } from './DayCalendar.tsx'
 import { DayPanel } from './DayPanel.tsx'
@@ -85,6 +86,7 @@ export function TodayPage() {
             <ChevronRight aria-hidden />
             <span className="sr-only">Próximo dia</span>
           </Button>
+          {!isWide && <CalendarSheet date={date} statusOfDate={statusOfDate} onChange={setDate} />}
           {!isToday && (
             <Button variant="outline" onClick={() => setDate(todayIso())}>
               Voltar para hoje
@@ -98,7 +100,7 @@ export function TodayPage() {
       </div>
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
         <div className="flex flex-col gap-5">
-          <DateStrip date={date} onChange={setDate} />
+          {!isWide && <DateStrip date={date} statusOfDate={statusOfDate} onChange={setDate} />}
           {isLoading && visible === null && (
             <div className="flex justify-center py-10">
               <Spinner className="size-6 text-muted-foreground" aria-label="Carregando o dia" />
@@ -225,7 +227,7 @@ function DayContent({ loaded, isWide, onFill, onSelect, onAdd, onAddNow, marking
           meal={meal}
           onSelect={onSelect}
           onAdd={() => onAdd(meal.name)}
-          marking={isWide ? marking : undefined}
+          marking={marking}
         />
       ))}
     </>
