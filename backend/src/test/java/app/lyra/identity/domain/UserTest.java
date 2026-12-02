@@ -70,13 +70,13 @@ class UserTest {
         UserId id = UserId.random();
         Instant now = Instant.now();
 
-        assertThatThrownBy(() -> new User(null, AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null, null, now))
+        assertThatThrownBy(() -> new User(null, AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", Avatar.NONE, now))
                 .isInstanceOf(InvalidInputException.class);
-        assertThatThrownBy(() -> new User(id, null, "sub-1", "ana@example.com", "Ana", null, null, now))
+        assertThatThrownBy(() -> new User(id, null, "sub-1", "ana@example.com", "Ana", Avatar.NONE, now))
                 .isInstanceOf(InvalidInputException.class);
-        assertThatThrownBy(() -> new User(id, AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null, null, null))
+        assertThatThrownBy(() -> new User(id, AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", Avatar.NONE, null))
                 .isInstanceOf(InvalidInputException.class)
-                .hasMessage("A user needs an id, a provider and a creation date");
+                .hasMessage("A user needs an id, a provider, an avatar and a creation date");
     }
 
     @Test

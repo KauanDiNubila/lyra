@@ -3,6 +3,7 @@ package app.lyra.identity.adapter.in.web;
 import app.lyra.identity.application.port.in.SignInUseCase;
 import app.lyra.identity.application.port.in.SignInUseCase.SignInCommand;
 import app.lyra.identity.domain.AuthProvider;
+import app.lyra.identity.domain.Avatar;
 import app.lyra.identity.domain.User;
 import app.lyra.shared.domain.InvalidInputException;
 import app.lyra.shared.domain.UserId;
@@ -28,7 +29,7 @@ class GoogleOidcUserServiceTest {
     private final UserId userId = UserId.random();
     private final SignInUseCase signIn = command -> {
         commands.add(command);
-        return new User(userId, AuthProvider.GOOGLE, command.providerSubject(), command.email(), command.name(), command.pictureUrl(), null, Instant.now());
+        return new User(userId, AuthProvider.GOOGLE, command.providerSubject(), command.email(), command.name(), new Avatar(command.pictureUrl(), null), Instant.now());
     };
     private final GoogleOidcUserService service = new GoogleOidcUserService(signIn);
 

@@ -2,6 +2,7 @@ package app.lyra.identity.adapter.out.persistence;
 
 import app.lyra.identity.application.port.out.UserRepository;
 import app.lyra.identity.domain.AuthProvider;
+import app.lyra.identity.domain.Avatar;
 import app.lyra.identity.domain.User;
 import app.lyra.shared.domain.UserId;
 import jakarta.persistence.EntityManager;
@@ -66,7 +67,6 @@ class UserPersistenceAdapter implements UserRepository {
 
     private static User toDomain(UserJpaEntity entity) {
         return new User(new UserId(entity.getId()), entity.getProvider(), entity.getProviderSubject(),
-                entity.getEmail(), entity.getName(), entity.getPictureUrl(),
-                entity.getCustomPictureUpdatedAt(), entity.getCreatedAt());
+                entity.getEmail(), entity.getName(), new Avatar(entity.getPictureUrl(), entity.getCustomPictureUpdatedAt()), entity.getCreatedAt());
     }
 }
