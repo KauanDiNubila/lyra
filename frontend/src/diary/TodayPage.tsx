@@ -71,7 +71,7 @@ export function TodayPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-5 pb-16 md:pb-6 lg:max-w-6xl">
+    <div className="mx-auto flex max-w-3xl flex-col gap-5 md:pb-6 lg:max-w-6xl">
       <div className="flex items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{isToday ? 'Hoje' : 'Diário'}</h1>
