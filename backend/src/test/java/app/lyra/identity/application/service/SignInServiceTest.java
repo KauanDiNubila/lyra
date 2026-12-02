@@ -68,12 +68,12 @@ class SignInServiceTest {
         String second = "https://lh3.googleusercontent.com/a/second";
 
         User created = service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", first));
-        assertThat(repository.findById(created.getId()).orElseThrow().getPictureUrl()).isEqualTo(first);
+        assertThat(repository.findById(created.getId()).orElseThrow().getAvatar().googleUrl()).isEqualTo(first);
 
         service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", second));
-        assertThat(repository.findById(created.getId()).orElseThrow().getPictureUrl()).isEqualTo(second);
+        assertThat(repository.findById(created.getId()).orElseThrow().getAvatar().googleUrl()).isEqualTo(second);
 
         service.signIn(new SignInCommand(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana", null));
-        assertThat(repository.findById(created.getId()).orElseThrow().getPictureUrl()).isNull();
+        assertThat(repository.findById(created.getId()).orElseThrow().getAvatar().googleUrl()).isNull();
     }
 }

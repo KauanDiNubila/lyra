@@ -88,7 +88,7 @@ public interface UserRepositoryContract {
 
         repository().save(user);
 
-        assertThat(repository().findById(user.getId()).orElseThrow().getPictureUrl())
+        assertThat(repository().findById(user.getId()).orElseThrow().getAvatar().googleUrl())
                 .isEqualTo("https://lh3.googleusercontent.com/a/ana");
     }
 }

@@ -7,9 +7,9 @@ import java.util.UUID;
 record MeResponse(UUID id, String email, String name, String pictureUrl, boolean hasCustomPicture) {
 
     static MeResponse from(User user) {
-        String pictureUrl = user.hasCustomPicture()
-                ? ProfilePictureController.PATH + "?v=" + user.getCustomPictureUpdatedAt().toEpochMilli()
-                : user.getPictureUrl();
-        return new MeResponse(user.getId().value(), user.getEmail(), user.getName(), pictureUrl, user.hasCustomPicture());
+        String pictureUrl = user.getAvatar().hasCustomPicture()
+                ? ProfilePictureController.PATH + "?v=" + user.getAvatar().customPictureUpdatedAt().toEpochMilli()
+                : user.getAvatar().googleUrl();
+        return new MeResponse(user.getId().value(), user.getEmail(), user.getName(), pictureUrl, user.getAvatar().hasCustomPicture());
     }
 }

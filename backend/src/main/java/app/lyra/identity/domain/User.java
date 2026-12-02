@@ -46,34 +46,22 @@ public class User {
     }
 
     public User withProfile(String newEmail, String newName) {
-        return withAvatar(newEmail, newName, avatar);
+        return copy(newEmail, newName, avatar);
     }
 
     public User withPicture(String googleUrl) {
-        return withAvatar(email, name, avatar.withGoogleUrl(googleUrl));
+        return copy(email, name, avatar.withGoogleUrl(googleUrl));
     }
 
     public User withCustomPicture(Instant updatedAt) {
-        return withAvatar(email, name, avatar.withCustomPicture(updatedAt));
+        return copy(email, name, avatar.withCustomPicture(updatedAt));
     }
 
     public User withoutCustomPicture() {
         return withCustomPicture(null);
     }
 
-    public String getPictureUrl() {
-        return avatar.googleUrl();
-    }
-
-    public Instant getCustomPictureUpdatedAt() {
-        return avatar.customPictureUpdatedAt();
-    }
-
-    public boolean hasCustomPicture() {
-        return avatar.hasCustomPicture();
-    }
-
-    private User withAvatar(String newEmail, String newName, Avatar newAvatar) {
+    private User copy(String newEmail, String newName, Avatar newAvatar) {
         return new User(id, provider, providerSubject, newEmail, newName, newAvatar, createdAt);
     }
 }

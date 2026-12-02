@@ -59,8 +59,8 @@ class UserPersistenceAdapter implements UserRepository {
         entity.setProviderSubject(user.getProviderSubject());
         entity.setEmail(user.getEmail());
         entity.setName(user.getName());
-        entity.setPictureUrl(user.getPictureUrl());
-        entity.setCustomPictureUpdatedAt(user.getCustomPictureUpdatedAt());
+        entity.setPictureUrl(user.getAvatar().googleUrl());
+        entity.setCustomPictureUpdatedAt(user.getAvatar().customPictureUpdatedAt());
         entity.setCreatedAt(user.getCreatedAt());
         return entity;
     }
