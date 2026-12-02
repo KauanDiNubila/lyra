@@ -13,7 +13,7 @@ const NAV: { tab: Tab; label: string; icon: LucideIcon; onlyOnPhone?: boolean }[
 ]
 
 const LINK =
-  'relative isolate flex items-center font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-accent-foreground'
+  'relative isolate flex items-center font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-primary-foreground'
 const PHONE_LINK = `${LINK} flex-1 flex-col gap-0.5 rounded-full px-4 py-2 text-xs`
 const SIDEBAR_LINK = `${LINK} gap-3 rounded-xl px-3 py-2.5 text-sm hover:bg-muted`
 
@@ -26,7 +26,7 @@ function NavLinks({ tab, isSidebar }: { tab: Tab; isSidebar: boolean }) {
             <motion.span
               layoutId="nav-pill"
               aria-hidden
-              className="absolute inset-0 -z-10 rounded-[inherit] bg-accent"
+              className="absolute inset-0 -z-10 rounded-[inherit] bg-primary"
               transition={{ type: 'spring', duration: 0.4, bounce: 0.15 }}
             />
           )}
