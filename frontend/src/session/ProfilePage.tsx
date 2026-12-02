@@ -3,7 +3,7 @@ import { Download, LogOut, Trash2, UserRound } from 'lucide-react'
 import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
 import type { ThemeChoice } from '../theme.ts'
-import { useDirection } from '../useDirection.ts'
+import { ENTER_CLASS, useDirection } from '../useDirection.ts'
 import { useHashSubpage } from '../useHashTab.ts'
 import { useAccountActions } from './accountActions.ts'
 import { AccountErrors, DeleteAccountDialog } from './AccountShared.tsx'
@@ -31,7 +31,7 @@ export function ProfilePage({ user, theme, onThemeChange, refreshUser, signOut, 
   if (subpage === EDIT_PAGE) return <Subpage><EditProfilePage user={user} refreshUser={refreshUser} /></Subpage>
 
   return (
-    <div className={cn('mx-auto flex max-w-3xl flex-col gap-6', direction === 'previous' && 'enter-from-left')}>
+    <div className={cn('mx-auto flex max-w-3xl flex-col gap-6', direction && ENTER_CLASS[direction])}>
       <h1 className="text-2xl font-semibold tracking-tight">Perfil</h1>
       <div className="flex flex-col items-center gap-2 text-center">
         <UserAvatar user={user} className="size-20 text-3xl" />
@@ -71,5 +71,5 @@ export function ProfilePage({ user, theme, onThemeChange, refreshUser, signOut, 
 }
 
 function Subpage({ children }: { children: ReactNode }) {
-  return <div className="enter-from-right">{children}</div>
+  return <div className={ENTER_CLASS.next}>{children}</div>
 }

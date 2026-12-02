@@ -17,6 +17,7 @@ import { mealForHour } from './meals.ts'
 import { EntrySheet } from './EntrySheet.tsx'
 import { useDiaryDay, type LoadedDay } from './useDiaryDay.ts'
 import { useShownDay } from './useShownDay.ts'
+import { ENTER_CLASS } from '../useDirection.ts'
 import { useIsWide } from '../useIsDesktop.ts'
 import { useSubmit } from '../useSubmit.ts'
 
@@ -120,7 +121,7 @@ export function TodayPage() {
               key={visible.revealKey}
               aria-busy={isLoading}
               inert={isLoading}
-              className={`flex flex-col gap-4 transition-opacity aria-busy:opacity-60 ${ENTER[visible.direction]}`}
+              className={`flex flex-col gap-4 transition-opacity aria-busy:opacity-60 ${ENTER_CLASS[visible.direction]}`}
             >
               <DayContent
                 loaded={visible.loaded}
@@ -168,11 +169,6 @@ type DayContentProps = {
   onAdd: (mealName: string) => void
   onAddNow: () => void
   marking: Marking
-}
-
-const ENTER = {
-  previous: 'enter-from-left',
-  next: 'enter-from-right',
 }
 
 function DayContent({ loaded, isWide, onFill, onSelect, onAdd, onAddNow, marking }: DayContentProps) {

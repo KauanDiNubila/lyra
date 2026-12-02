@@ -9,14 +9,9 @@ import { ProfilePage } from './session/ProfilePage.tsx'
 import { useSession } from './session/useSession.ts'
 import { useTheme } from './theme.ts'
 import { useIsDesktop } from './useIsDesktop.ts'
-import { useDirection, type Direction } from './useDirection.ts'
+import { ENTER_CLASS, useDirection } from './useDirection.ts'
 import { TABS, useHashTab } from './useHashTab.ts'
 import { WeightPage } from './weight/WeightPage.tsx'
-
-const ENTER: Record<Direction, string> = {
-  next: 'enter-from-right',
-  previous: 'enter-from-left',
-}
 
 function App() {
   const { session, retry, refreshUser, signOut, deleteAccount } = useSession()
@@ -59,7 +54,7 @@ function App() {
         <BottomNav tab={tab} />
       )}
       <main className="px-4 py-6 lg:px-8">
-        <div key={tab} className={direction ? ENTER[direction] : undefined}>
+        <div key={tab} className={direction ? ENTER_CLASS[direction] : undefined}>
           {tab === 'hoje' && <TodayPage />}
           {tab === 'plano' && <PlansPage />}
           {tab === 'peso' && <WeightPage />}
