@@ -110,7 +110,7 @@ function PlanCard({ plan, isBusy, onEdit, onActivate, onDelete }: PlanCardProps)
     <Card className="gap-4 px-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="truncate text-base font-semibold">{plan.name}</h2>
-        {plan.active && <Badge className="bg-accent text-accent-foreground">Ativo</Badge>}
+        {plan.active && <Badge>Ativo</Badge>}
       </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={onEdit}>

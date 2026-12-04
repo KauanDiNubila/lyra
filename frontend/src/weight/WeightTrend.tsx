@@ -32,7 +32,7 @@ export function WeightTrend({ weights }: { weights: Weight[] }) {
           onValueChange={(value) => isPeriodKey(value) && setPeriod(value)}
         >
           {PERIODS.map(({ key, label }) => (
-            <ToggleGroupItem key={key} value={key} className="flex-1 data-[state=on]:bg-accent data-[state=on]:text-accent-foreground">
+            <ToggleGroupItem key={key} value={key} className="flex-1 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
               {label}
             </ToggleGroupItem>
           ))}
