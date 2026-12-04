@@ -8,7 +8,8 @@ import type { Food } from '../foods/foodApi.ts'
 import { FoodPicker } from '../foods/FoodPicker.tsx'
 import { unitLabels } from '../foods/formatNutrients.ts'
 import { parseNumber } from '../numbers.ts'
-import { newKey, type ISOTimeString, type ItemDraft, type MealDraft } from './planDraft.ts'
+import { newKey, type ItemDraft, type MealDraft } from './planDraft.ts'
+import { TimeSelect } from './TimeSelect.tsx'
 
 type Props = {
   meal: MealDraft
@@ -58,15 +59,7 @@ export function MealEditor({ meal, position, canRemove, onChange, onRemove }: Pr
         </Field>
         <Field>
           <FieldLabel htmlFor={`meal-time-${meal.key}`}>Horário</FieldLabel>
-          <Input
-            id={`meal-time-${meal.key}`}
-            type="time"
-            value={meal.time?.slice(0, 5) ?? ''}
-            onChange={(event) => {
-              const time = (event.target.value || null) as ISOTimeString | null
-              onChange((current) => ({ ...current, time }))
-            }}
-          />
+          <TimeSelect id={`meal-time-${meal.key}`} value={meal.time} onChange={(time) => onChange((current) => ({ ...current, time }))} />
         </Field>
       </div>
       {meal.items.length > 0 && (
