@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { TodayPage } from './diary/TodayPage.tsx'
 import { BottomNav, Sidebar } from './Navigation.tsx'
+import { useOnline } from './offline/useOnline.ts'
 import { PlansPage } from './plans/PlansPage.tsx'
 import { LoginPage } from './session/LoginPage.tsx'
 import { ProfilePage } from './session/ProfilePage.tsx'
@@ -19,6 +20,7 @@ function App() {
   const direction = useDirection(TABS.indexOf(tab))
   const theme = useTheme()
   const isDesktop = useIsDesktop()
+  const isOnline = useOnline()
 
   if (session.status === 'loading') {
     return (
@@ -54,6 +56,11 @@ function App() {
         <BottomNav tab={tab} />
       )}
       <main className="px-4 py-6 lg:px-8">
+        {!isOnline && (
+          <p role="status" className="mx-auto mb-4 max-w-3xl rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground lg:max-w-6xl">
+            Sem internet. Você vê os últimos dados salvos, e o que marcar é enviado quando a conexão voltar.
+          </p>
+        )}
         <div key={tab} className={direction ? ENTER_CLASS[direction] : undefined}>
           {tab === 'hoje' && <TodayPage />}
           {tab === 'plano' && <PlansPage />}

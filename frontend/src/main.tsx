@@ -2,6 +2,12 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { flushPendingWrites } from './offline/pendingWrites.ts'
+import { reloadOnceOnPreloadError } from './preloadRecovery.ts'
+
+window.addEventListener('vite:preloadError', (event) => reloadOnceOnPreloadError(event, () => window.location.reload()))
+window.addEventListener('online', () => void flushPendingWrites())
+void flushPendingWrites()
 
 if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('mock')) {
   const { installMockApi } = await import('./dev/mockApi.ts')

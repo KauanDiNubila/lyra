@@ -2,6 +2,8 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { afterEach } from 'vitest'
 import { installFakeMatchMedia, resetMediaQueries } from './mediaQueryTestSupport.ts'
+import { forgetOfflineData } from './offline/pendingWrites.ts'
+import { clearResourceCache } from './useAsyncResource.ts'
 
 configure({ asyncUtilTimeout: 3000 })
 
@@ -17,4 +19,6 @@ installFakeMatchMedia()
 afterEach(() => {
   cleanup()
   resetMediaQueries()
+  clearResourceCache()
+  void forgetOfflineData()
 })

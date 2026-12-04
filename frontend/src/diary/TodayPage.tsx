@@ -11,12 +11,13 @@ import { DayCalendar } from './DayCalendar.tsx'
 import { DayPanel } from './DayPanel.tsx'
 import { DaySummary } from './DaySummary.tsx'
 import { formatFullDate, shiftDay, todayIso } from './dates.ts'
-import { changeEntry, markMealEaten, type DiaryEntry } from './diaryApi.ts'
+import type { DiaryEntry } from './diaryApi.ts'
 import { MealCard, type Marking } from './MealCard.tsx'
 import { mealForHour } from './meals.ts'
 import { EntrySheet } from './EntrySheet.tsx'
 import { useDiaryDay, type LoadedDay } from './useDiaryDay.ts'
 import { useShownDay } from './useShownDay.ts'
+import { writeOrQueue } from '../offline/pendingWrites.ts'
 import { ENTER_CLASS } from '../useDirection.ts'
 import { useIsWide } from '../useIsDesktop.ts'
 import { useSubmit } from '../useSubmit.ts'
@@ -67,8 +68,9 @@ export function TodayPage() {
 
   const markingActions: Marking = {
     isBusy: marking.isRunning,
-    onMeal: (mealName, eaten) => markAndReload(() => markMealEaten(date, mealName, eaten)),
-    onEntry: (entry, eaten) => markAndReload(() => changeEntry(entry.id, { eaten })),
+    onMeal: (mealName, eaten) => markAndReload(() => writeOrQueue({ kind: 'meal-eaten', date, mealName, eaten })),
+    onEntry: (entry, eaten) =>
+      markAndReload(() => writeOrQueue({ kind: 'entry-eaten', date: entry.date, entryId: entry.id, eaten })),
   }
 
   return (
