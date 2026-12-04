@@ -17,32 +17,27 @@ describe('the actions of an entry', () => {
 
 describe('buildChange', () => {
   it('sends nothing when nothing changed', () => {
-    expect(buildChange(lunchRice, 150, 'Almoço')).toBeNull()
+    expect(buildChange(lunchRice, 150)).toBeNull()
   })
 
   it('sends the new quantity in the unit of the entry', () => {
-    expect(buildChange(lunchRice, 200, 'Almoço')).toEqual({ quantity: { amount: 200, unit: 'GRAM' } })
+    expect(buildChange(lunchRice, 200)).toEqual({ quantity: { amount: 200, unit: 'GRAM' } })
   })
 
-  it('sends the new meal without spaces around it', () => {
-    expect(buildChange(lunchRice, 150, '  Jantar ')).toEqual({ mealName: 'Jantar' })
-  })
-
-  it('rejects an empty meal, a missing quantity and a negative one', () => {
-    expect(buildChange(lunchRice, 200, ' ')).toBeNull()
-    expect(buildChange(lunchRice, null, 'Almoço')).toBeNull()
-    expect(buildChange(lunchRice, -1, 'Almoço')).toBeNull()
+  it('rejects a missing quantity and a negative one', () => {
+    expect(buildChange(lunchRice, null)).toBeNull()
+    expect(buildChange(lunchRice, -1)).toBeNull()
   })
 
   it('accepts zero only for an entry from the plan', () => {
-    expect(buildChange(lunchRice, 0, 'Almoço')).toBeNull()
-    expect(buildChange(adjustedRice, 0, 'Almoço')).toEqual({ quantity: { amount: 0, unit: 'GRAM' } })
+    expect(buildChange(lunchRice, 0)).toBeNull()
+    expect(buildChange(adjustedRice, 0)).toEqual({ quantity: { amount: 0, unit: 'GRAM' } })
   })
 })
 
 describe('swapping the food of an entry', () => {
   it('sends the new food with the quantity in its unit', () => {
-    expect(buildChange(adjustedRice, 1, 'Almoço', milkshake)).toEqual({ foodId: 'milkshake', quantity: { amount: 1, unit: 'PORTION' } })
+    expect(buildChange(adjustedRice, 1, milkshake)).toEqual({ foodId: 'milkshake', quantity: { amount: 1, unit: 'PORTION' } })
   })
 })
 
