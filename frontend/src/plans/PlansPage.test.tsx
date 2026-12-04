@@ -132,13 +132,13 @@ describe('the plan editor', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Criar meu plano' }))
     await screen.findByRole('form', { name: 'Plano' })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
 
     await waitFor(() => expect(screen.queryByRole('form', { name: 'Plano' })).not.toBeInTheDocument())
     expect(screen.queryByText('Descartar as alterações?')).not.toBeInTheDocument()
   })
 
-  it('asks before discarding changes, on the close button and on Escape', async () => {
+  it('asks before discarding changes, on Cancelar and on Escape', async () => {
     serve([])
     render(<PlansPage />)
     fireEvent.click(await screen.findByRole('button', { name: 'Criar meu plano' }))
@@ -151,7 +151,7 @@ describe('the plan editor', () => {
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(within(form).getByLabelText('Nome do plano')).toHaveValue('Rascunho')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
     fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Descartar' }))
 
     await waitFor(() => expect(screen.queryByRole('form', { name: 'Plano' })).not.toBeInTheDocument())
