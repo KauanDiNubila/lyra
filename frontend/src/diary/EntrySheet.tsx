@@ -12,7 +12,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
 import { usePanelSide } from '../useIsDesktop.ts'
@@ -24,18 +24,16 @@ import { changeEntry, removeEntry, type DiaryEntry } from './diaryApi.ts'
 import { MACRO_LABELS, planNote } from './diaryFormat.ts'
 import { parseNumber } from '../numbers.ts'
 import { buildChange, canRemove, canSkip, previewChange, referenceOf, type ChangePreview } from './entryChange.ts'
-import { MealSelect } from './MealSelect.tsx'
 import { QuantityStepper } from './QuantityStepper.tsx'
 
 type Props = {
   entry: DiaryEntry | null
   isOpen: boolean
-  mealNames: string[]
   onClose: () => void
   onChanged: () => void
 }
 
-export function EntrySheet({ entry, isOpen, mealNames, onClose, onChanged }: Props) {
+export function EntrySheet({ entry, isOpen, onClose, onChanged }: Props) {
   const side = usePanelSide()
 
   return (
@@ -44,20 +42,19 @@ export function EntrySheet({ entry, isOpen, mealNames, onClose, onChanged }: Pro
         side={side}
         className="glass border-0 bg-(--glass-surface) [--glass-tint:var(--glass-sheet)] data-[side=bottom]:mx-auto data-[side=bottom]:max-w-lg data-[side=bottom]:rounded-t-3xl data-[side=bottom]:pb-[max(1rem,env(safe-area-inset-bottom))] data-[side=right]:w-full data-[side=right]:overflow-y-auto data-[side=right]:sm:max-w-md"
       >
-        {entry && <EntryForm key={entry.id} entry={entry} mealNames={mealNames} onChanged={onChanged} />}
+        {entry && <EntryForm key={entry.id} entry={entry} onChanged={onChanged} />}
       </SheetContent>
     </Sheet>
   )
 }
 
-function EntryForm({ entry, mealNames, onChanged }: { entry: DiaryEntry; mealNames: string[]; onChanged: () => void }) {
+function EntryForm({ entry, onChanged }: { entry: DiaryEntry; onChanged: () => void }) {
   const [amountText, setAmountText] = useState(String(entry.quantity.amount))
-  const [mealName, setMealName] = useState(entry.mealName)
   const [swapFor, setSwapFor] = useState<Food | null>(null)
   const [isPicking, setIsPicking] = useState(false)
   const { run, isRunning, error } = useSubmit()
   const amount = parseNumber(amountText)
-  const change = buildChange(entry, amount, mealName, swapFor)
+  const change = buildChange(entry, amount, swapFor)
   const preview = previewChange(entry, amount, swapFor)
   const unit = swapFor?.referenceAmount.unit ?? entry.quantity.unit
 
@@ -125,13 +122,10 @@ function EntryForm({ entry, mealNames, onChanged }: { entry: DiaryEntry; mealNam
       </SheetHeader>
       <div className="flex flex-col gap-4 px-4">
         {error && <ErrorAlert title="Não foi possível salvar">{error}</ErrorAlert>}
-        <FieldGroup className="grid grid-cols-2 gap-3">
-          <Field>
-            <FieldLabel htmlFor="entry-amount">{quantityLabel(unit)}</FieldLabel>
-            <QuantityStepper id="entry-amount" amountText={amountText} unit={unit} onChange={setAmountText} />
-          </Field>
-          <MealSelect id="entry-meal" value={mealName} mealNames={mealNames} onChange={setMealName} />
-        </FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="entry-amount">{quantityLabel(unit)}</FieldLabel>
+          <QuantityStepper id="entry-amount" amountText={amountText} unit={unit} onChange={setAmountText} />
+        </Field>
         <PreviewBox preview={preview} comparedTo={referenceOf(entry)} />
         <Button type="submit" size="lg" disabled={!change || isRunning}>
           {isRunning && <Spinner aria-hidden />}

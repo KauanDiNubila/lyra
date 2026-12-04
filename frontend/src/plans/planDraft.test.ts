@@ -7,7 +7,7 @@ function validForm(): PlanFormState {
 }
 
 describe('turning the form into a request', () => {
-  it('sends the plan the way it was loaded, with the trimmed names', () => {
+  it('sends the plan the way it was loaded, with trimmed names and times without seconds', () => {
     const form = validForm()
     form.name = '  Cutting  '
     form.meals[0].name = ' Almoço '
@@ -18,7 +18,7 @@ describe('turning the form into a request', () => {
       name: 'Cutting',
       targets: cutting.targets,
       meals: [
-        { name: 'Almoço', time: '12:30:00', items: [{ foodId: 'rice', quantity: { amount: 150, unit: 'GRAM' } }] },
+        { name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 150, unit: 'GRAM' } }] },
         { name: 'Jantar', time: null, items: [{ foodId: 'milkshake', quantity: { amount: 1, unit: 'PORTION' } }] },
       ],
     })

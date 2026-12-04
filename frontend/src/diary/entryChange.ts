@@ -14,14 +14,8 @@ export function canRemove(entry: DiaryEntry): boolean {
   return !isFromPlan(entry)
 }
 
-export function buildChange(
-  entry: DiaryEntry,
-  amount: number | null,
-  mealName: string,
-  swapFor: Food | null = null,
-): EntryChange | null {
-  const meal = mealName.trim()
-  if (amount === null || meal === '') return null
+export function buildChange(entry: DiaryEntry, amount: number | null, swapFor: Food | null = null): EntryChange | null {
+  if (amount === null) return null
   if (amount < 0 || (amount === 0 && !isFromPlan(entry))) return null
   const change: EntryChange = {}
   if (swapFor) {
@@ -30,7 +24,6 @@ export function buildChange(
   } else if (amount !== entry.quantity.amount) {
     change.quantity = { amount, unit: entry.quantity.unit }
   }
-  if (meal !== entry.mealName) change.mealName = meal
   return Object.keys(change).length === 0 ? null : change
 }
 

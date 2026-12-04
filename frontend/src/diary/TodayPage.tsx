@@ -147,7 +147,6 @@ export function TodayPage() {
       <EntrySheet
         entry={selected}
         isOpen={isEditing}
-        mealNames={mealNames}
         onClose={() => setIsEditing(false)}
         onChanged={showChanged}
       />

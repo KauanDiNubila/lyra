@@ -50,7 +50,7 @@ export function formFromPlan(plan: Plan): PlanFormState {
     meals: plan.meals.map((meal) => ({
       key: newKey(),
       name: meal.name,
-      time: meal.time as ISOTimeString | null,
+      time: (meal.time?.slice(0, 5) ?? null) as ISOTimeString | null,
       items: meal.items.map((item) => ({
         key: newKey(),
         foodId: item.foodId,

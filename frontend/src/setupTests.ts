@@ -14,6 +14,8 @@ HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
   this.open = false
 }
 
+Element.prototype.scrollIntoView ??= function () {}
+
 installFakeMatchMedia()
 
 afterEach(() => {
