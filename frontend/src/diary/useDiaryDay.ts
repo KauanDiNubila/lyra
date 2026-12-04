@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { errorMessage } from '../http.ts'
-import { withPendingMarks } from '../offline/pendingWrites.ts'
 import { useAsyncResource, type Resource } from '../useAsyncResource.ts'
 import { todayIso } from './dates.ts'
 import { fetchDay, fillDay, type DiaryDay } from './diaryApi.ts'
+import { withPendingMarks } from './pendingMarks.ts'
 
 export type LoadedDay = {
   day: DiaryDay

@@ -1,14 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { jsonResponse, planDay } from '../diary/testSupport.ts'
 import { calls, fetchMock } from '../session/testSupport.ts'
-import {
-  flushPendingWrites,
-  forgetOfflineData,
-  pendingWrites,
-  withPendingMarks,
-  withPendingWeights,
-  writeOrQueue,
-} from './pendingWrites.ts'
+import { cancelPendingWeight, flushPendingWrites, forgetOfflineData, pendingWrites, writeOrQueue } from './pendingWrites.ts'
 
 function offline() {
   fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
@@ -34,7 +27,7 @@ describe('writeOrQueue', () => {
 
     await writeOrQueue({ kind: 'weight', date: '2026-11-25', kilograms: 82.4 })
 
-    expect(pendingWrites()).toEqual([{ kind: 'weight', date: '2026-11-25', kilograms: 82.4 }])
+    expect(pendingWrites()).toMatchObject([{ kind: 'weight', date: '2026-11-25', kilograms: 82.4 }])
   })
 
   it('lets a server error through without queueing it', async () => {
@@ -51,7 +44,7 @@ describe('writeOrQueue', () => {
     await writeOrQueue({ kind: 'meal-eaten', date: '2026-11-19', mealName: 'Jantar', eaten: true })
     await writeOrQueue({ kind: 'entry-eaten', date: '2026-11-19', entryId: 'adjusted-rice', eaten: false })
 
-    expect(pendingWrites()).toEqual([
+    expect(pendingWrites()).toMatchObject([
       { kind: 'meal-eaten', date: '2026-11-19', mealName: 'Jantar', eaten: true },
       { kind: 'entry-eaten', date: '2026-11-19', entryId: 'adjusted-rice', eaten: false },
     ])
@@ -87,7 +80,7 @@ describe('flushPendingWrites', () => {
 
     await flushPendingWrites()
 
-    expect(pendingWrites()).toEqual([{ kind: 'weight', date: '2026-11-25', kilograms: 82.4 }])
+    expect(pendingWrites()).toMatchObject([{ kind: 'weight', date: '2026-11-25', kilograms: 82.4 }])
   })
 
   it('keeps the queue when the server fails', async () => {
@@ -102,45 +95,31 @@ describe('flushPendingWrites', () => {
   })
 })
 
-describe('withPendingMarks', () => {
-  it('shows the queued marks of the day and counts them as eaten', async () => {
+describe('cancelPendingWeight', () => {
+  it('drops the queued weight of that day only', async () => {
     offline()
-    await writeOrQueue({ kind: 'entry-eaten', date: '2026-11-19', entryId: 'adjusted-rice', eaten: true })
-    await writeOrQueue({ kind: 'meal-eaten', date: '2026-11-19', mealName: 'Lanche', eaten: false })
+    await writeOrQueue({ kind: 'weight', date: '2026-11-24', kilograms: 82 })
+    await writeOrQueue({ kind: 'weight', date: '2026-11-25', kilograms: 82.4 })
 
-    const day = withPendingMarks(planDay)
+    cancelPendingWeight('2026-11-24')
 
-    expect(day.meals[0].entries[0].eaten).toBe(true)
-    expect(day.meals[0].eatenTotal.kcal).toBe(320)
-    expect(day.meals[2].entries[0].eaten).toBe(false)
-    expect(day.eatenTotal.kcal).toBe(510)
-    expect(day.status).toBe('PARTIAL')
-  })
-
-  it('leaves another day as the server sent it', async () => {
-    offline()
-    await writeOrQueue({ kind: 'meal-eaten', date: '2026-11-20', mealName: 'Almoço', eaten: true })
-
-    expect(withPendingMarks(planDay)).toBe(planDay)
+    expect(pendingWrites()).toMatchObject([{ kind: 'weight', date: '2026-11-25', kilograms: 82.4 }])
   })
 })
 
-describe('withPendingWeights', () => {
-  it('adds or replaces the queued weights in date order', async () => {
+describe('writeOrQueue with writes already queued', () => {
+  it('sends the older writes first and reports a refusal of its own write', async () => {
     offline()
     await writeOrQueue({ kind: 'weight', date: '2026-11-24', kilograms: 82 })
-    await writeOrQueue({ kind: 'weight', date: '2026-11-22', kilograms: 83 })
+    fetchMock.mockReset()
+    fetchMock.mockResolvedValueOnce(jsonResponse({ date: '2026-11-24', kilograms: 82 }))
+    fetchMock.mockResolvedValueOnce(jsonResponse({ detail: 'Não encontrado' }, 404))
 
-    expect(
-      withPendingWeights([
-        { date: '2026-11-23', kilograms: 82.5 },
-        { date: '2026-11-24', kilograms: 81 },
-      ]),
-    ).toEqual([
-      { date: '2026-11-22', kilograms: 83 },
-      { date: '2026-11-23', kilograms: 82.5 },
-      { date: '2026-11-24', kilograms: 82 },
-    ])
+    await expect(
+      writeOrQueue({ kind: 'entry-eaten', date: '2026-11-19', entryId: 'gone', eaten: true }),
+    ).rejects.toThrow('Não encontrado')
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/api/weights/2026-11-24', '/api/diary/entries/gone'])
+    expect(pendingWrites()).toEqual([])
   })
 })
 

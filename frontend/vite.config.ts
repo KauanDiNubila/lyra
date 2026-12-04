@@ -20,7 +20,7 @@ export default defineConfig({
             urlPattern: ({ url, sameOrigin }) =>
               sameOrigin && /^\/api\/(me|weights|plans(\/.+)?|diary\/.+)$/.test(url.pathname),
             handler: 'NetworkFirst',
-            options: { cacheName: 'lyra-api', networkTimeoutSeconds: 3, cacheableResponse: { statuses: [200] } },
+            options: { cacheName: 'lyra-api', cacheableResponse: { statuses: [200] } },
           },
         ],
         globIgnores: ['**/node_modules/**/*', '**/zxing_reader-*', '**/ponyfill-*'],

@@ -219,7 +219,7 @@ describe('WeightPage', () => {
     fireEvent.click(saveButton())
     fireEvent.submit(screen.getByRole('form', { name: 'Registrar peso' }))
 
-    expect(callsWith('PUT')).toHaveLength(1)
+    await waitFor(() => expect(callsWith('PUT')).toHaveLength(1))
     await act(async () => answerPut(jsonResponse({ date: '2026-11-25', kilograms: 82.4 })))
     expect(callsWith('PUT')).toHaveLength(1)
   })

@@ -23,7 +23,7 @@ O usuário também quer marcar o que comeu (o check da [ADR-021](021-mark-what-w
 
 Para a leitura:
 
-1. **NetworkFirst no service worker** para os `GET` de `/api`: com rede, busca no servidor e guarda a resposta; sem rede ou depois de um tempo limite, devolve a última resposta guardada.
+1. **NetworkFirst no service worker** para os `GET` de `/api`: com rede, busca no servidor e guarda a resposta; sem rede, devolve a última resposta guardada.
 2. **Guardar os dados no `localStorage` pela página**: cada tela salva o que leu. Duplica o que o service worker já faz e espalha a regra por todas as telas.
 
 Para a escrita:
@@ -43,16 +43,17 @@ Precache (o que é baixado ao instalar e a cada versão):
 
 Leitura offline:
 
-- O service worker usa NetworkFirst com tempo limite de 3 segundos para os `GET` de `/api/me`, `/api/diary/**`, `/api/plans/**` e `/api/weights`, num cache próprio (`lyra-api`). A busca de alimentos, a foto de perfil (que já tem cache HTTP de um ano com versão na URL) e a exportação não entram.
+- O service worker usa NetworkFirst, sem tempo limite, para os `GET` de `/api/me`, `/api/diary/**`, `/api/plans/**` e `/api/weights`, num cache próprio (`lyra-api`). Sem tempo limite, uma rede lenta espera o servidor em vez de devolver um dado guardado anterior a uma marcação recém-enviada; a troca de abas já é instantânea pelo cache em memória das telas. A busca de alimentos, a foto de perfil (que já tem cache HTTP de um ano com versão na URL) e a exportação não entram.
 - O cache `lyra-api` é apagado ao sair da conta, ao excluir a conta e ao receber `401`, no mesmo ponto que já limpa o cache em memória das telas.
 - Sem internet, um aviso no topo diz que o app está offline e mostra o último estado conhecido.
 
 Escrita offline:
 
-- Marcar alimento, marcar refeição e salvar peso entram numa fila no `localStorage` quando o envio falha por falta de rede. Um erro do servidor (4xx, 5xx) não entra na fila e aparece como hoje.
+- Marcar alimento, marcar refeição e salvar peso sempre passam por uma fila no `localStorage`, enviada em ordem. Sem rede ou com erro 5xx, a escrita fica na fila para a próxima tentativa. Com erro 4xx, sai da fila e o erro aparece na tela que fez a escrita.
+- Apagar o peso de um dia também tira da fila o peso pendente desse dia, para o envio não recriá-lo.
 - A tela mostra a mudança na hora, aplicando a fila por cima do último estado conhecido. O "consumido" do dia é recalculado na tela somando as entradas marcadas, só enquanto houver marcação pendente; a resposta do servidor substitui esse valor.
 - A fila é enviada em ordem quando o navegador volta a ficar online e quando o app abre. Depois de enviar, as telas abertas recarregam os dados do servidor. Uma marcação nova para o mesmo alimento ou a mesma refeição substitui a pendente.
-- Conflito: vence a última marcação enviada. Uma entrada que não existe mais (`404`) é descartada da fila.
+- Conflito: vence a última marcação enviada. Uma entrada que não existe mais (`404`) sai da fila.
 - As outras escritas (adicionar alimento, preencher o dia, editar quantidade, planos, excluir) continuam como hoje: sem internet, falham com a mensagem de que não há conexão.
 - A fila é apagada junto com o cache ao sair da conta.
 
@@ -60,7 +61,6 @@ Escrita offline:
 
 - Bom: abrir o app sem rede mostra o dia, o plano e os pesos; marcar o que comeu funciona no metrô e é enviado depois.
 - Bom: nenhuma dependência nova (o Workbox já vem com o `vite-plugin-pwa`) e nenhum contrato da API muda.
-- Bom: o tempo limite de 3 segundos também ajuda com rede lenta, não só sem rede.
 - Ruim: dados pessoais ficam no Cache Storage do aparelho enquanto a conta estiver aberta.
 - Ruim: o "consumido" recalculado na tela pode diferir na última casa decimal do valor do servidor até o envio.
 - Ruim: um dia que nunca foi aberto com internet (por exemplo, amanhã cedo, sem rede) não tem o que mostrar nem pode ser preenchido pelo plano.
