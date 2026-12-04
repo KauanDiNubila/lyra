@@ -60,7 +60,7 @@ export function PlanEditor({ target, isOpen, onClose, onSaved }: Props) {
       <SheetContent
         side={side}
         showCloseButton={false}
-        className="gap-0 overflow-y-auto border-0 bg-background p-0 data-[side=bottom]:h-[var(--visual-height,100dvh)] data-[side=right]:w-full data-[side=right]:border-l data-[side=right]:sm:max-w-2xl"
+        className="gap-0 overflow-y-auto border-0 bg-background p-0 data-[side=bottom]:h-[var(--visual-height,100dvh)] data-[side=bottom]:max-h-none data-[side=right]:w-full data-[side=right]:border-l data-[side=right]:sm:max-w-2xl"
       >
         {target.kind === 'new' ? (
           <PlanForm initial={emptyForm()} planId={null} title={title} onCancel={requestClose} onDirtyChange={setIsDirty} onSaved={onSaved} />
