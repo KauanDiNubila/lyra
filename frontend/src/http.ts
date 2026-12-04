@@ -7,6 +7,8 @@ export class ApiError extends Error {
   }
 }
 
+export class NetworkError extends Error {}
+
 const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS']
 const unauthorizedListeners = new Set<() => void>()
 
@@ -37,7 +39,7 @@ export async function send(url: string, init: RequestInit = {}): Promise<Respons
     response = await fetch(url, withCsrfToken(init))
   } catch (cause) {
     if (init.signal?.aborted) throw cause
-    throw new Error('Sem conexão com o servidor. Verifique a internet e tente de novo.')
+    throw new NetworkError('Sem conexão com o servidor. Verifique a internet e tente de novo.')
   }
   if (response.status === 401) unauthorizedListeners.forEach((listener) => listener())
   return response

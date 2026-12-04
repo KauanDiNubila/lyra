@@ -9,7 +9,8 @@ import { Spinner } from '@/components/ui/spinner'
 import { todayIso } from '../diary/dates.ts'
 import { useAsyncResource } from '../useAsyncResource.ts'
 import { useSubmit } from '../useSubmit.ts'
-import { deleteWeight, listWeights, recordWeight } from './weightApi.ts'
+import { withPendingWeights, writeOrQueue } from '../offline/pendingWrites.ts'
+import { deleteWeight, listWeights } from './weightApi.ts'
 import { parseNumber } from '../numbers.ts'
 import { WeightDate } from './WeightDate.tsx'
 import { WeightStepper } from './WeightStepper.tsx'
@@ -18,7 +19,7 @@ import { formatDate, formatKilograms, newestFirst, weightProblem } from './weigh
 export function WeightPage() {
   const [date, setDate] = useState<string>(() => todayIso())
   const [typedText, setTypedText] = useState<string | null>(null)
-  const { resource: weights, reload } = useAsyncResource('weights', listWeights)
+  const { resource: weights, reload } = useAsyncResource('weights', async (signal) => withPendingWeights(await listWeights(signal)))
   const save = useSubmit()
   const remove = useSubmit()
   const history = weights.status === 'success' ? weights.data : []
@@ -32,7 +33,7 @@ export function WeightPage() {
     event.preventDefault()
     if (kilograms === null || problem) return
     void save.run(async () => {
-      await recordWeight(date, kilograms)
+      await writeOrQueue({ kind: 'weight', date, kilograms })
       setTypedText(null)
       reload()
     })

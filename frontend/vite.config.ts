@@ -15,6 +15,14 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html}', 'assets/geist-latin-wght-*.woff2', 'apple-touch-icon.png'],
         navigateFallbackDenylist: [/^\/api/, /^\/oauth2/, /^\/login/],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin && /^\/api\/(me|weights|plans(\/.+)?|diary\/.+)$/.test(url.pathname),
+            handler: 'NetworkFirst',
+            options: { cacheName: 'lyra-api', networkTimeoutSeconds: 3, cacheableResponse: { statuses: [200] } },
+          },
+        ],
         globIgnores: ['**/node_modules/**/*', '**/zxing_reader-*', '**/ponyfill-*'],
       },
       manifest: {

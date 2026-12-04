@@ -10,9 +10,14 @@ export type Resource<T> =
 type Answer<T> = { key: string; attemptKey: string; resource: Resource<T> }
 
 const lastData = new Map<string, unknown>()
+const reloaders = new Set<() => void>()
 
 export function clearResourceCache() {
   lastData.clear()
+}
+
+export function reloadAllResources() {
+  reloaders.forEach((reload) => reload())
 }
 
 function currentResource<T>(key: string | null, attemptKey: string, answer: Answer<T> | null): Resource<T> {
@@ -32,6 +37,14 @@ export function useAsyncResource<T>(
   const attemptKey = `${attempt}:${key}`
   const [answer, setAnswer] = useState<Answer<T> | null>(null)
   const loadLatest = useEffectEvent(load)
+
+  useEffect(() => {
+    const reload = () => setAttempt((count) => count + 1)
+    reloaders.add(reload)
+    return () => {
+      reloaders.delete(reload)
+    }
+  }, [])
 
   useEffect(() => {
     if (key === null) return

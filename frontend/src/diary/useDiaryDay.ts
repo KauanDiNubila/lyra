@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { errorMessage } from '../http.ts'
+import { withPendingMarks } from '../offline/pendingWrites.ts'
 import { useAsyncResource, type Resource } from '../useAsyncResource.ts'
 import { todayIso } from './dates.ts'
 import { fetchDay, fillDay, type DiaryDay } from './diaryApi.ts'
@@ -11,7 +12,7 @@ export type LoadedDay = {
 }
 
 async function loadDay(date: string, isFillAsked: boolean, signal: AbortSignal): Promise<LoadedDay> {
-  const day = await fetchDay(date, signal)
+  const day = withPendingMarks(await fetchDay(date, signal))
   const shouldFill = day.meals.length === 0 && (isFillAsked || date === todayIso())
   if (!shouldFill) return { day, hasNoPlan: false, fillFailure: null }
   try {

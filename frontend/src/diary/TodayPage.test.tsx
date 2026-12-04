@@ -456,6 +456,26 @@ describe('marking what was eaten on a wide screen', () => {
     await waitFor(() => expect(calls(`/api/diary/${TODAY}`)).toHaveLength(2))
   })
 
+  it('keeps a mark made without internet and counts it in the summary', async () => {
+    setWide(true)
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+    const serveDay = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation(async (url, init) => {
+      if (init?.method === 'PATCH') throw new TypeError('Failed to fetch')
+      return serveDay(url, init)
+    })
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Arroz, tipo 1, cozido comido' }))
+
+    await waitFor(() =>
+      expect(screen.getByRole('checkbox', { name: 'Arroz, tipo 1, cozido comido' })).toHaveAttribute('data-state', 'checked'),
+    )
+    expect(within(screen.getByLabelText('Resumo do dia')).getByText('1.430 kcal')).toBeInTheDocument()
+    expect(screen.queryByText(/Sem conexão/)).not.toBeInTheDocument()
+  })
+
   it('marks a whole meal at once', async () => {
     setWide(true)
     serve()

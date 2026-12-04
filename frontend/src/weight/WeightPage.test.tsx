@@ -98,6 +98,23 @@ describe('WeightPage', () => {
     expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('82.4')
   })
 
+  it('keeps a weight saved without internet in the history', async () => {
+    serveWeights([])
+    render(<WeightPage />)
+    await screen.findByText('Nenhum peso registrado')
+    const serveList = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation(async (url, init) => {
+      if (init?.method === 'PUT') throw new TypeError('Failed to fetch')
+      return serveList(url, init)
+    })
+
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+
+    expect(await within(await screen.findByRole('list')).findByText('82,4 kg')).toBeInTheDocument()
+    expect(screen.queryByText('Não foi possível salvar o peso')).not.toBeInTheDocument()
+  })
+
   it('starts from the last weight and steps it by a tenth of a kilogram', async () => {
     serveWeights([{ date: '2026-11-24', kilograms: 82.1 }])
     render(<WeightPage />)
