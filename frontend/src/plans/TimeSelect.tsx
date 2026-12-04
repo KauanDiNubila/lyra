@@ -21,23 +21,22 @@ type Props = {
 }
 
 export function TimeSelect({ id, value, onChange }: Props) {
-  const current = value?.slice(0, 5) ?? null
   const [hasOpened, setHasOpened] = useState(false)
 
   return (
     <Select
-      value={current ?? NO_TIME}
+      value={value ?? NO_TIME}
       onValueChange={(next) => onChange(next === NO_TIME ? null : (next as ISOTimeString))}
       onOpenChange={(open) => open && setHasOpened(true)}
     >
       <SelectTrigger id={id} className="w-24">
-        <SelectValue>{current ?? '--:--'}</SelectValue>
+        <SelectValue>{value ?? '--:--'}</SelectValue>
       </SelectTrigger>
       <SelectContent position="popper" className="max-h-64">
         {hasOpened && (
           <>
             <SelectItem value={NO_TIME}>--:--</SelectItem>
-            {timeOptions(current).map((time) => (
+            {timeOptions(value).map((time) => (
               <SelectItem key={time} value={time}>
                 {time}
               </SelectItem>
