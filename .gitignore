@@ -4,3 +4,5 @@
 .env
 .env.*
 .claude/launch.json
+!.env.example
+deploy/certs/

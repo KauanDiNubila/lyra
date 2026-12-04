@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+.git
+.github
+.claude
+.impeccable
+backend
+docs
+landing
+lyra-logo
+tools
+deploy/.env
+deploy/certs
