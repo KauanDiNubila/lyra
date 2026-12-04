@@ -1,0 +1,100 @@
+import type { Food } from '../foods/foodApi.ts'
+import { parseNumber } from '../numbers.ts'
+import type { DiaryEntry, EntryChange, Macros, NewEntry, NewQuickEntry } from './diaryApi.ts'
+
+export function isFromPlan(entry: DiaryEntry): boolean {
+  return entry.planned !== null
+}
+
+export function canSkip(entry: DiaryEntry): boolean {
+  return isFromPlan(entry) && entry.origin !== 'SKIPPED'
+}
+
+export function canRemove(entry: DiaryEntry): boolean {
+  return !isFromPlan(entry)
+}
+
+export function buildChange(entry: DiaryEntry, amount: number | null, swapFor: Food | null = null): EntryChange | null {
+  if (amount === null) return null
+  if (amount < 0 || (amount === 0 && !isFromPlan(entry))) return null
+  const change: EntryChange = {}
+  if (swapFor) {
+    change.foodId = swapFor.id
+    change.quantity = { amount, unit: swapFor.referenceAmount.unit }
+  } else if (amount !== entry.quantity.amount) {
+    change.quantity = { amount, unit: entry.quantity.unit }
+  }
+  return Object.keys(change).length === 0 ? null : change
+}
+
+export function buildNewEntry(food: Food, amount: number | null, mealName: string): NewEntry | null {
+  const meal = mealName.trim()
+  if (amount === null || amount <= 0 || meal === '') return null
+  return { foodId: food.id, mealName: meal, quantity: { amount, unit: food.referenceAmount.unit } }
+}
+
+export type QuickFields = {
+  name: string
+  portions: string
+  kcal: string
+  protein: string
+  carbohydrate: string
+  fat: string
+}
+
+export function buildQuickEntry(fields: QuickFields, mealName: string): NewQuickEntry | null {
+  const name = fields.name.trim()
+  const meal = mealName.trim()
+  const numbers = [fields.portions, fields.kcal, fields.protein, fields.carbohydrate, fields.fat].map(parseNumber)
+  if (name.length < 2 || meal === '' || numbers.some((value) => value === null || value < 0)) return null
+  const [portions, kcal, protein, carbohydrate, fat] = numbers as number[]
+  if (portions <= 0) return null
+  return { name, mealName: meal, portions, macros: { kcal, protein, carbohydrate, fat } }
+}
+
+export function referenceOf(entry: DiaryEntry): 'plan' | 'saved' {
+  return entry.planned ? 'plan' : 'saved'
+}
+
+export type ChangePreview = {
+  macros: Macros
+  difference: Macros
+  comparedTo: 'plan' | 'saved'
+}
+
+function scaled(macros: Macros, from: number, to: number): Macros {
+  const ratio = to / from
+  return {
+    kcal: macros.kcal * ratio,
+    protein: macros.protein * ratio,
+    carbohydrate: macros.carbohydrate * ratio,
+    fat: macros.fat * ratio,
+  }
+}
+
+function macrosAt(entry: DiaryEntry, amount: number, swapFor: Food | null): Macros | null {
+  if (swapFor) return scaled(swapFor.nutrients, swapFor.referenceAmount.amount, amount)
+  if (entry.quantity.amount > 0) return scaled(entry.macros, entry.quantity.amount, amount)
+  const { planned } = entry
+  if (planned && planned.foodId === entry.foodId && planned.quantity.amount > 0) {
+    return scaled(planned.macros, planned.quantity.amount, amount)
+  }
+  return null
+}
+
+export function previewChange(entry: DiaryEntry, amount: number | null, swapFor: Food | null = null): ChangePreview | null {
+  if (amount === null || amount < 0) return null
+  const macros = macrosAt(entry, amount, swapFor)
+  if (macros === null) return null
+  const baseline = entry.planned?.macros ?? entry.macros
+  return {
+    macros,
+    difference: {
+      kcal: macros.kcal - baseline.kcal,
+      protein: macros.protein - baseline.protein,
+      carbohydrate: macros.carbohydrate - baseline.carbohydrate,
+      fat: macros.fat - baseline.fat,
+    },
+    comparedTo: referenceOf(entry),
+  }
+}
