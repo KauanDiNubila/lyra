@@ -59,7 +59,7 @@ export function PlanEditor({ target, isOpen, onClose, onSaved }: Props) {
       <SheetContent
         side={side}
         showCloseButton={false}
-        className="gap-0 overflow-y-auto border-0 bg-background p-0 data-[side=bottom]:h-dvh data-[side=right]:w-full data-[side=right]:border-l data-[side=right]:sm:max-w-2xl"
+        className="gap-0 overflow-y-auto border-0 bg-background p-0 data-[side=bottom]:h-[var(--visual-height,100dvh)] data-[side=right]:w-full data-[side=right]:border-l data-[side=right]:sm:max-w-2xl"
       >
         <SheetHeader className="glass sticky top-0 z-10 flex-row items-start justify-between gap-3 border-x-0 border-t-0">
           <div className="flex flex-col gap-0.5">
