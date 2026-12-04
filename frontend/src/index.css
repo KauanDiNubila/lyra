@@ -69,6 +69,15 @@
   }
 }
 
+@utility glass-bar {
+  --glass-blur: var(--glass-bar-blur);
+  --glass-tint: var(--glass-bar);
+}
+
+@utility glass-raised {
+  box-shadow: 0 8px 32px var(--glass-shadow), inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 var(--glass-lowlight);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
