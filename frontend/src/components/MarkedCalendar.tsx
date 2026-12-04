@@ -39,7 +39,7 @@ export function MarkedCalendar({ date, month, onMonthChange, onChange, complete,
       }}
       modifiers={{ complete: complete.map(toDate), partial: partial.map(toDate) }}
       modifiersClassNames={{
-        complete: 'after:bg-accent after:ring-1 after:ring-foreground/30',
+        complete: 'after:bg-primary after:ring-1 after:ring-foreground/30',
         partial: 'after:bg-muted-foreground',
       }}
       classNames={{

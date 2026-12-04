@@ -45,14 +45,14 @@ export function DateStrip({ date, statusOfDate, onChange }: Props) {
                 <span
                   aria-hidden
                   data-today={day === today}
-                  className="flex size-8 items-center justify-center rounded-full text-sm tabular-nums transition-colors data-[today=true]:font-semibold data-[today=true]:ring-1 data-[today=true]:ring-foreground/30 group-aria-[current=date]:bg-accent group-aria-[current=date]:font-medium group-aria-[current=date]:text-accent-foreground group-aria-[current=date]:ring-0"
+                  className="flex size-8 items-center justify-center rounded-full text-sm tabular-nums transition-colors data-[today=true]:font-semibold data-[today=true]:ring-1 data-[today=true]:ring-foreground/30 group-aria-[current=date]:bg-primary group-aria-[current=date]:font-medium group-aria-[current=date]:text-primary-foreground group-aria-[current=date]:ring-0"
                 >
                   {formatDayOfMonth(day)}
                 </span>
                 <span
                   aria-hidden
                   data-status={status}
-                  className="size-1.5 rounded-full data-[status=COMPLETE]:bg-accent data-[status=COMPLETE]:ring-1 data-[status=COMPLETE]:ring-foreground/30 data-[status=PARTIAL]:bg-muted-foreground"
+                  className="size-1.5 rounded-full data-[status=COMPLETE]:bg-primary data-[status=COMPLETE]:ring-1 data-[status=COMPLETE]:ring-foreground/30 data-[status=PARTIAL]:bg-muted-foreground"
                 />
               </button>
             </li>

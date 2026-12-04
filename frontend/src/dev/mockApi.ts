@@ -21,7 +21,7 @@ import {
 import { activate, listPlans, MOCK_PLAN, planOf, removePlan, savePlan } from './mockPlans.ts'
 
 const DEMO_PICTURE =
-  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23c8f23b'/><circle cx='32' cy='26' r='12' fill='%23121212'/><path d='M8 64c2-16 14-22 24-22s22 6 24 22z' fill='%23121212'/></svg>"
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23e5e5e5'/><circle cx='32' cy='26' r='12' fill='%23121212'/><path d='M8 64c2-16 14-22 24-22s22 6 24 22z' fill='%23121212'/></svg>"
 
 const USER: User = { id: 'mock-user', email: 'demo@lyra.app', name: 'Demo Lyra', pictureUrl: DEMO_PICTURE, hasCustomPicture: false }
 

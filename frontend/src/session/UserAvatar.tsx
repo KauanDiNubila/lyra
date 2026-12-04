@@ -18,7 +18,7 @@ export function UserAvatar({ user, className }: { user: User; className?: string
   }
 
   return (
-    <span aria-hidden className={cn('flex shrink-0 items-center justify-center rounded-full bg-accent font-semibold text-accent-foreground', className)}>
+    <span aria-hidden className={cn('flex shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground', className)}>
       {user.name.charAt(0).toUpperCase()}
     </span>
   )
