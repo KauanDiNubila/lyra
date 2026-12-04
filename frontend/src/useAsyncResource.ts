@@ -9,10 +9,17 @@ export type Resource<T> =
 
 type Answer<T> = { key: string; attemptKey: string; resource: Resource<T> }
 
+const lastData = new Map<string, unknown>()
+
+export function clearResourceCache() {
+  lastData.clear()
+}
+
 function currentResource<T>(key: string | null, attemptKey: string, answer: Answer<T> | null): Resource<T> {
   if (key === null) return { status: 'idle' }
   if (answer?.attemptKey === attemptKey) return answer.resource
   if (answer?.key === key && answer.resource.status === 'success') return answer.resource
+  if (lastData.has(key)) return { status: 'success', data: lastData.get(key) as T }
   return { status: 'loading' }
 }
 
@@ -32,7 +39,9 @@ export function useAsyncResource<T>(
     const timer = setTimeout(() => {
       loadLatest(controller.signal)
         .then((data) => {
-          if (!controller.signal.aborted) setAnswer({ key, attemptKey, resource: { status: 'success', data } })
+          if (controller.signal.aborted) return
+          lastData.set(key, data)
+          setAnswer({ key, attemptKey, resource: { status: 'success', data } })
         })
         .catch((error: unknown) => {
           if (controller.signal.aborted) return

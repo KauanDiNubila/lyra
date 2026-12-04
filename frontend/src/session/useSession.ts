@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { onUnauthorized } from '../http.ts'
-import { useAsyncResource, type Resource } from '../useAsyncResource.ts'
+import { clearResourceCache, useAsyncResource, type Resource } from '../useAsyncResource.ts'
 import { deleteAccount as requestAccountDeletion, fetchMe, logout, type User } from './sessionApi.ts'
 
 export type Session =
@@ -19,16 +19,21 @@ export function useSession(): {
   const { resource, reload } = useAsyncResource('me', fetchMe)
   const [isEnded, setIsEnded] = useState(false)
 
-  useEffect(() => onUnauthorized(() => setIsEnded(true)), [])
+  useEffect(() => onUnauthorized(end), [])
+
+  function end() {
+    clearResourceCache()
+    setIsEnded(true)
+  }
 
   async function signOut() {
     await logout()
-    setIsEnded(true)
+    end()
   }
 
   async function deleteAccount() {
     await requestAccountDeletion()
-    setIsEnded(true)
+    end()
   }
 
   function retry() {
