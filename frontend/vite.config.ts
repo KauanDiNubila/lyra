@@ -13,6 +13,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
+        globPatterns: ['**/*.{js,css,html}', 'assets/geist-latin-wght-*.woff2', 'apple-touch-icon.png'],
         navigateFallbackDenylist: [/^\/api/, /^\/oauth2/, /^\/login/],
         globIgnores: ['**/node_modules/**/*', '**/zxing_reader-*', '**/ponyfill-*'],
       },
