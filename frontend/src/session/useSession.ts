@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { onUnauthorized } from '../http.ts'
+import { forgetOfflineData } from '../offline/pendingWrites.ts'
 import { clearResourceCache, useAsyncResource, type Resource } from '../useAsyncResource.ts'
 import { deleteAccount as requestAccountDeletion, fetchMe, logout, type User } from './sessionApi.ts'
 
@@ -23,6 +24,7 @@ export function useSession(): {
 
   function end() {
     clearResourceCache()
+    void forgetOfflineData()
     setIsEnded(true)
   }
 

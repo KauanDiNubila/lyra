@@ -98,6 +98,23 @@ describe('WeightPage', () => {
     expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('82.4')
   })
 
+  it('keeps a weight saved without internet in the history', async () => {
+    serveWeights([])
+    render(<WeightPage />)
+    await screen.findByText('Nenhum peso registrado')
+    const serveList = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation(async (url, init) => {
+      if (init?.method === 'PUT') throw new TypeError('Failed to fetch')
+      return serveList(url, init)
+    })
+
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+
+    expect(await within(await screen.findByRole('list')).findByText('82,4 kg')).toBeInTheDocument()
+    expect(screen.queryByText('Não foi possível salvar o peso')).not.toBeInTheDocument()
+  })
+
   it('starts from the last weight and steps it by a tenth of a kilogram', async () => {
     serveWeights([{ date: '2026-11-24', kilograms: 82.1 }])
     render(<WeightPage />)
@@ -202,7 +219,7 @@ describe('WeightPage', () => {
     fireEvent.click(saveButton())
     fireEvent.submit(screen.getByRole('form', { name: 'Registrar peso' }))
 
-    expect(callsWith('PUT')).toHaveLength(1)
+    await waitFor(() => expect(callsWith('PUT')).toHaveLength(1))
     await act(async () => answerPut(jsonResponse({ date: '2026-11-25', kilograms: 82.4 })))
     expect(callsWith('PUT')).toHaveLength(1)
   })
