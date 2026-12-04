@@ -127,6 +127,18 @@ describe('the plan editor', () => {
     expect(body('/api/plans/plan-1', 'PUT').meals.map((meal: { name: string }) => meal.name)).toEqual(['Almoço'])
   })
 
+  it('builds the time options only once a time select opens', async () => {
+    serve()
+    render(<PlansPage />)
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Editar' }))[0])
+    const form = await screen.findByRole('form', { name: 'Plano' })
+    expect(screen.queryAllByRole('option', { hidden: true })).toHaveLength(0)
+
+    fireEvent.keyDown(within(form).getAllByRole('combobox', { name: 'Horário' })[0], { key: 'Enter' })
+
+    expect(await screen.findByRole('option', { name: '12:30' })).toBeInTheDocument()
+  })
+
   it('closes at once when nothing changed', async () => {
     serve([])
     render(<PlansPage />)
