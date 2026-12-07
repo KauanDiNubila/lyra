@@ -1,0 +1,779 @@
+---
+import { Image } from 'astro:assets'
+import appToday from '../assets/app-today.webp'
+import Base from '../layouts/Base.astro'
+import { changeKcal, CHANGED_GRAMS, dayKcal, GRAM_STEP, MAX_GRAMS, MIN_GRAMS, PLANNED_GRAMS, PLANNED_KCAL, PLANNED_LUNCH_KCAL } from '../portion.ts'
+import { lunchItems, meals } from '../samplePlan.ts'
+
+const github = 'https://github.com/KauanDiNubila/lyra'
+const otherItems = lunchItems.slice(1)
+const scenes = ['Abertura', 'O dia pronto', 'A mudança', 'O ajuste', 'A lira']
+const kcal = (value: number) => `${value.toLocaleString('pt-BR')} kcal`
+---
+
+<Base
+  title="Lyra · o diário alimentar que segue o seu plano"
+  description="O diário já abre pronto com o seu plano alimentar. Você só muda o que foi diferente."
+>
+  <link slot="head" rel="preload" href="/models/lyre.glb" as="fetch" type="model/gltf-binary" crossorigin="anonymous" />
+  <div class="stage" data-stage aria-hidden="true">
+    <canvas data-canvas></canvas>
+    {meals.map((meal) => <span class="label" data-label>{meal.name}</span>)}
+  </div>
+
+  <header>
+    <a href="/" class="wordmark">Lyra</a>
+    <a href="/app/">Entrar</a>
+  </header>
+
+  <nav class="scroll" aria-label="Cenas">
+    <ol>
+      {scenes.map((scene, index) => <li><a href={`#cena-${index + 1}`} aria-label={scene} data-scene></a></li>)}
+    </ol>
+    <span class="thumb" aria-hidden="true" data-thumb></span>
+  </nav>
+
+  <main>
+    <section id="cena-1" class="opening" data-moment>
+      <h1>Lyra</h1>
+      <p class="tagline">Seu plano dá o tom.</p>
+      <p class="above">O diário já abre pronto com o seu plano alimentar. Você só muda o que foi diferente.</p>
+    </section>
+
+    <section id="cena-2" class="chapter" data-moment>
+      <div class="above">
+        <h2>O dia já começa afinado.</h2>
+        <p>Cada corda é uma refeição do seu plano: café da manhã, almoço, lanche, jantar e ceia. O dia abre com tudo no lugar.</p>
+      </div>
+    </section>
+
+    <section id="cena-3" class="chapter" data-moment>
+      <div class="above">
+        <h2>Mudou o almoço? Mude só o almoço.</h2>
+        <p>Você comeu mais arroz. Só essa linha muda, e as outras refeições ficam como no plano.</p>
+        <div class="day" data-day data-changed>
+          {meals.map((meal) => meal.name === 'Almoço' ? (
+            <>
+              <p class="row lunch"><span>{meal.name}</span><s data-change>{PLANNED_LUNCH_KCAL}</s><b data-lunch-kcal>{kcal(PLANNED_LUNCH_KCAL + changeKcal(CHANGED_GRAMS))}</b></p>
+              <p class="row item rice"><span>Arroz</span><s data-change>{PLANNED_GRAMS}</s><b data-rice>{CHANGED_GRAMS} g</b></p>
+              {otherItems.map((item) => <p class="row item extra"><span>{item.name}</span><b>{item.grams} g</b></p>)}
+            </>
+          ) : (
+            <p class="row other"><span>{meal.name}</span><b>{kcal(meal.kcal)}</b></p>
+          ))}
+          <p class="row total"><span>Dia</span><s data-change>{PLANNED_KCAL.toLocaleString('pt-BR')}</s><b data-day-kcal>{kcal(dayKcal(CHANGED_GRAMS))}</b></p>
+        </div>
+        <p class="note">Dados de exemplo</p>
+      </div>
+    </section>
+
+    <section id="cena-4" class="chapter" data-moment>
+      <div class="above">
+        <h2>O resto se ajusta.</h2>
+        <p>Puxe a corda do almoço para o lado, ou use o controle abaixo.</p>
+        <p class="amount" aria-hidden="true"><span>Arroz</span> <strong data-grams>{CHANGED_GRAMS} g</strong></p>
+        <input
+          type="range"
+          min={MIN_GRAMS}
+          max={MAX_GRAMS}
+          step={GRAM_STEP}
+          value={CHANGED_GRAMS}
+          autocomplete="off"
+          aria-label="Arroz no almoço, em gramas"
+          aria-valuetext={`${CHANGED_GRAMS} gramas, ${kcal(dayKcal(CHANGED_GRAMS))} no dia`}
+          data-slider
+        />
+        <p class="amount" aria-hidden="true"><span>Dia</span> <strong data-kcal>{kcal(dayKcal(CHANGED_GRAMS))}</strong></p>
+        <p class="note">Plano do dia: {kcal(PLANNED_KCAL)}. Dados de exemplo</p>
+      </div>
+    </section>
+
+    <section id="cena-5" class="ending" data-moment>
+      <div class="ending-copy above">
+        <h2>Lyra</h2>
+        <p>O plano é a música. O seu dia é como você toca.</p>
+        <a href="/app/" class="button">Entrar no Lyra</a>
+        <p class="links"><a href="/privacidade/">Privacidade</a> <a href={github}>Código no GitHub</a></p>
+      </div>
+      <figure class="above">
+        <Image src={appToday} alt="Tela Hoje do Lyra, com as refeições do plano e as calorias do dia" widths={[390, 780]} sizes="320px" />
+        <figcaption>Dados de exemplo</figcaption>
+      </figure>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .stage {
+    position: fixed;
+    inset: 0;
+    height: 100lvh;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  canvas {
+    opacity: 0;
+    transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  [data-state='ready'] canvas {
+    opacity: 1;
+  }
+
+  :global(.still) .stage {
+    display: none;
+  }
+
+  .above {
+    position: relative;
+    z-index: 2;
+  }
+
+  header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem clamp(1.25rem, 4vw, 4rem);
+    font-weight: 500;
+    pointer-events: none;
+  }
+
+  header a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    margin: 0 -0.9rem;
+    border-radius: 999px;
+    background: var(--glass);
+    pointer-events: auto;
+  }
+
+  .wordmark {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  section {
+    min-height: max(100svh, 34rem);
+    padding: 6rem clamp(1.25rem, 4vw, 4rem) clamp(2.5rem, 8vh, 6rem);
+  }
+
+  .opening {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background: radial-gradient(90% 80% at 72% 40%, var(--secondary), transparent 68%);
+  }
+
+  :global(html::-webkit-scrollbar) {
+    display: none;
+  }
+
+  .scroll {
+    --track: 34svh;
+    position: fixed;
+    top: 50%;
+    right: 0.5rem;
+    z-index: 3;
+    height: var(--track);
+    transform: translateY(-50%);
+  }
+
+  .scroll::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    background: var(--muted-foreground);
+    opacity: 0.45;
+  }
+
+  .scroll ol {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+
+  .scroll li {
+    height: 0;
+  }
+
+  .scroll a {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    transform: translateY(-50%);
+    border-radius: 999px;
+  }
+
+  .scroll a::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--foreground);
+    transition: scale 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .scroll a:hover::before {
+    scale: 1.6;
+  }
+
+  .thumb {
+    position: absolute;
+    top: -1rem;
+    left: 50%;
+    width: 0.75rem;
+    height: 2rem;
+    margin-left: -0.375rem;
+    border-radius: 999px;
+    background: var(--foreground);
+    pointer-events: none;
+    transform: translateY(calc(var(--place, 0) * var(--track))) scaleY(var(--stretch, 1));
+  }
+
+  @media (pointer: coarse) {
+    .scroll {
+      right: 0;
+      pointer-events: none;
+    }
+  }
+
+  main {
+    touch-action: pan-y;
+  }
+
+  .label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    writing-mode: vertical-rl;
+    font-size: clamp(0.8rem, 1vw, 1.05rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .day {
+    margin-top: 2rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .day .row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    max-width: none;
+    margin: 0;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--border);
+    font-size: clamp(0.95rem, 1.1vw, 1.15rem);
+    line-height: 1.3;
+  }
+
+  .row span {
+    margin-right: auto;
+  }
+
+  .row b {
+    min-width: 5.5em;
+    font-weight: 400;
+    text-align: right;
+  }
+
+  .day .lunch,
+  .day .rice,
+  .day .total {
+    color: var(--foreground);
+  }
+
+  .day .lunch b,
+  .day .lunch span,
+  .day .rice b,
+  .day .total {
+    font-weight: 600;
+  }
+
+  .day .total b {
+    font-weight: 600;
+  }
+
+  .day .item {
+    padding: 0.2rem 0 0.2rem 1.25rem;
+    border-top: 0;
+    font-size: clamp(0.875rem, 1vw, 1rem);
+  }
+
+  .row s {
+    color: var(--muted-foreground);
+    font-weight: 400;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  [data-changed] s {
+    opacity: 1;
+  }
+
+  .chapter {
+    display: flex;
+    align-items: center;
+    margin-top: 60svh;
+  }
+
+  .chapter > div {
+    width: min(34rem, 42vw);
+  }
+
+  .chapter h2 {
+    font-size: clamp(2.5rem, 5vw, 5.25rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .amount {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    max-width: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .amount span {
+    min-width: 3.5rem;
+  }
+
+  .amount strong {
+    font-size: clamp(2rem, 3vw, 3.25rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--foreground);
+  }
+
+  .note {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+  }
+
+  input {
+    width: 100%;
+    height: 2.75rem;
+    margin-top: 1rem;
+    accent-color: var(--foreground);
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  h1 {
+    margin-left: -0.05em;
+    font-size: min(24vw, 46svh);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.06em;
+  }
+
+  .opening .tagline {
+    max-width: none;
+    margin-top: 0.15em;
+    font-size: min(5.6vw, 11svh);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    color: var(--foreground);
+  }
+
+  .opening .above {
+    margin-top: 1.5rem;
+  }
+
+  h2 {
+    font-size: clamp(5rem, 11vw, 12rem);
+    font-weight: 600;
+    line-height: 0.86;
+    letter-spacing: -0.06em;
+  }
+
+  p {
+    max-width: 30ch;
+    margin-top: 2rem;
+    font-size: clamp(1.05rem, 1.35vw, 1.35rem);
+    line-height: 1.45;
+    color: var(--muted-foreground);
+  }
+
+  .ending {
+    margin-top: 60svh;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 4rem;
+  }
+
+  .links {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.95rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .button {
+    display: inline-block;
+    margin-top: 2rem;
+    padding: 1rem 1.75rem;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 600;
+  }
+
+  figure {
+    width: min(20rem, 24vw);
+    justify-self: end;
+  }
+
+  figure :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 2.25rem;
+  }
+
+  figcaption {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    text-align: center;
+    color: var(--muted-foreground);
+  }
+
+  :global(.still) main > section:nth-of-type(1) {
+    background: center / cover no-repeat url('../assets/posters/wide-1.webp');
+  }
+
+  :global(.still) main > section:nth-of-type(2) {
+    background: center / cover no-repeat url('../assets/posters/wide-2.webp');
+  }
+
+  :global(.still) main > section:nth-of-type(3) {
+    background: center / cover no-repeat url('../assets/posters/wide-3.webp');
+  }
+
+  :global(.still) main > section:nth-of-type(4) {
+    background: center / cover no-repeat url('../assets/posters/wide-3.webp');
+  }
+
+  :global(.still) main > section:nth-of-type(5) {
+    background: center / cover no-repeat url('../assets/posters/wide-5.webp');
+  }
+
+  @media (max-aspect-ratio: 9/10) {
+    h1 {
+      font-size: min(42vw, 34svh);
+    }
+
+    .opening .tagline {
+      font-size: min(9.4vw, 8svh);
+    }
+
+    :global(.still) main > section:nth-of-type(1) {
+      background: center / cover no-repeat url('../assets/posters/tall-1.webp');
+    }
+
+    :global(.still) main > section:nth-of-type(2) {
+      background: center / cover no-repeat url('../assets/posters/tall-2.webp');
+    }
+
+    :global(.still) main > section:nth-of-type(3) {
+      background: center / cover no-repeat url('../assets/posters/tall-3.webp');
+    }
+
+    :global(.still) main > section:nth-of-type(4) {
+      background: center / cover no-repeat url('../assets/posters/tall-3.webp');
+    }
+
+    :global(.still) main > section:nth-of-type(5) {
+      background: top / 100svw 100svh no-repeat url('../assets/posters/tall-5.webp');
+    }
+
+    canvas {
+      mask-image: linear-gradient(black 66%, transparent 82%);
+    }
+
+    .chapter {
+      align-items: flex-end;
+      padding-bottom: 2rem;
+    }
+
+    .chapter {
+      padding-inline: 0;
+    }
+
+    .chapter > div {
+      width: 100%;
+      padding: 4rem max(2.75rem, 4vw) 0 clamp(1.25rem, 4vw, 4rem);
+      background: linear-gradient(transparent, var(--background) 4rem);
+    }
+
+    .chapter p {
+      margin-top: 1rem;
+    }
+
+    .chapter .amount {
+      margin-top: 0.5rem;
+    }
+
+    .day {
+      margin-top: 0.75rem;
+    }
+
+    .day .row,
+    .chapter .day .row {
+      margin: 0;
+      padding-block: 0.3rem;
+    }
+
+    .chapter .day .item {
+      padding-block: 0.05rem;
+    }
+
+    .chapter input {
+      margin-top: 0;
+    }
+
+    .ending {
+      margin-top: 60svh;
+      grid-template-columns: 1fr;
+      padding-top: 0;
+      gap: 5rem;
+    }
+
+    .ending-copy {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding-bottom: 3rem;
+    }
+
+    .ending-copy p {
+      margin-top: 1rem;
+    }
+
+    .ending-copy .button {
+      margin-top: 1.25rem;
+    }
+
+    h2 {
+      font-size: clamp(2.5rem, 8svh, 4.5rem);
+    }
+
+    figure {
+      width: min(20rem, 100%);
+      justify-self: center;
+    }
+  }
+
+  @media (max-height: 44rem) {
+    .day .extra,
+    .day .other {
+      display: none;
+    }
+
+    .chapter .day .row {
+      margin: 0;
+    }
+  }
+
+  @media (max-height: 30rem) and (min-aspect-ratio: 9/10) {
+    section {
+      min-height: 100svh;
+      padding-block: 4rem 1rem;
+    }
+
+    h1 {
+      font-size: 38svh;
+    }
+
+    .opening .tagline {
+      font-size: 10svh;
+    }
+
+    .opening .above {
+      margin-top: 0.6rem;
+    }
+
+    .chapter h2 {
+      font-size: 9.5svh;
+    }
+
+    .ending h2 {
+      font-size: 20svh;
+    }
+
+    p,
+    .button {
+      margin-top: 0.6rem;
+      font-size: 0.95rem;
+    }
+
+    .chapter p {
+      margin-top: 0.4rem;
+    }
+
+    .day {
+      margin-top: 0.5rem;
+    }
+
+    .chapter .day .row {
+      margin: 0;
+      padding-block: 0.2rem;
+    }
+
+    .amount strong {
+      font-size: 1.6rem;
+    }
+
+    .chapter input {
+      margin-top: 0;
+    }
+
+    .note {
+      font-size: 0.8rem;
+    }
+
+    .ending {
+      gap: 1rem;
+    }
+
+    .ending-copy {
+      max-width: 36vw;
+    }
+
+    figure {
+      width: 30svh;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row s {
+      transition: none;
+    }
+
+    canvas {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import Lenis from 'lenis'
+  import { changeKcal, dayKcal, gramsOnTheWay, PLANNED_GRAMS, PLANNED_LUNCH_KCAL } from '../portion.ts'
+  import { changeAmount, momentAt } from '../scene/story.ts'
+
+  function find<T extends Element>(selector: string): T {
+    const element = document.querySelector<T>(selector)
+    if (!element) throw new Error(`The page is missing ${selector}`)
+    return element
+  }
+
+  const stage = find<HTMLElement>('[data-stage]')
+  const canvas = find<HTMLCanvasElement>('[data-canvas]')
+  const slider = find<HTMLInputElement>('[data-slider]')
+  const gramsText = find<HTMLElement>('[data-grams]')
+  const kcalText = find<HTMLElement>('[data-kcal]')
+  const day = find<HTMLElement>('[data-day]')
+  const riceText = find<HTMLElement>('[data-rice]')
+  const lunchKcalText = find<HTMLElement>('[data-lunch-kcal]')
+  const dayKcalText = find<HTMLElement>('[data-day-kcal]')
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-moment]')]
+  const labels = [...document.querySelectorAll<HTMLElement>('[data-label]')]
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  let refresh = () => {}
+
+  const thumb = find<HTMLElement>('[data-thumb]')
+  const sceneLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-scene]')]
+
+  const getGrams = () => slider.valueAsNumber
+
+  const kcalOf = (value: number) => `${value.toLocaleString('pt-BR')} kcal`
+
+  const showDay = (moment: number) => {
+    const amount = changeAmount(reduceMotion ? Math.round(moment) : Math.min(moment, 2))
+    const grams = gramsOnTheWay(getGrams(), amount)
+    day.toggleAttribute('data-changed', grams !== PLANNED_GRAMS)
+    riceText.textContent = `${grams} g`
+    lunchKcalText.textContent = kcalOf(PLANNED_LUNCH_KCAL + changeKcal(grams))
+    dayKcalText.textContent = kcalOf(dayKcal(grams))
+  }
+
+  const showPlace = () => {
+    const moment = momentAt(scrollY, sections.map((section) => section.offsetTop))
+    showDay(moment)
+    thumb.style.setProperty('--place', String(moment / (sections.length - 1)))
+    sceneLinks.forEach((link, index) => {
+      link.ariaCurrent = index === Math.round(moment) ? 'true' : null
+    })
+  }
+
+  addEventListener('scroll', showPlace, { passive: true })
+  addEventListener('resize', showPlace)
+  showPlace()
+
+  if (!reduceMotion) {
+    const lenis = new Lenis({ autoRaf: true, anchors: true, lerp: 0.09 })
+    lenis.on('scroll', ({ velocity }) => {
+      thumb.style.setProperty('--stretch', String(1 + Math.min(Math.abs(velocity) / 80, 0.7)))
+    })
+  }
+
+  const showAmounts = () => {
+    const kcal = kcalOf(dayKcal(getGrams()))
+    gramsText.textContent = `${getGrams()} g`
+    kcalText.textContent = kcal
+    slider.setAttribute('aria-valuetext', `${getGrams()} gramas, ${kcal} no dia`)
+    showPlace()
+    refresh()
+  }
+
+  const onDrag = (grams: number) => {
+    slider.value = String(grams)
+    showAmounts()
+  }
+
+  const onFailed = (error: unknown) => {
+    document.documentElement.classList.add('still')
+    console.error(error)
+  }
+
+  slider.addEventListener('input', showAmounts)
+
+  import('../scene/stage.ts')
+    .then(({ startStage }) => {
+      const started = startStage({ canvas, sections, labels, getGrams, onDrag, reduceMotion, onFailed })
+      refresh = started.refresh
+      stage.dataset.state = 'ready'
+    })
+    .catch(onFailed)
+</script>

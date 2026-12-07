@@ -13,6 +13,7 @@ Read before working on a slice:
 |---|---|
 | `backend/` | Spring Boot 4.1, Java 25, Maven wrapper |
 | `frontend/` | React 19, Vite, Tailwind CSS v4, shadcn/ui, vite-plugin-pwa |
+| `landing/` | Astro landing page served at `/`; the app lives at `/app/` (ADR-015) |
 | `design/` | Design tokens shared by the app and the landing page |
 | `docs/rfc/`, `docs/adr/` | RFCs and ADRs (MADR format, in Brazilian Portuguese) |
 | `docs/api/openapi.json` | HTTP contract; `OpenApiContractTest` fails when the API drifts from it |
@@ -27,6 +28,7 @@ The machine's `JAVA_HOME` points to JDK 21; the backend needs 25.
 cd backend && JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-25.0.4.101-hotspot" ./mvnw verify
 cd frontend && npm run lint && npm test && npm run build
 cd tools/taco && python -X utf8 -m unittest
+cd landing && npm run check && npm test && npm run build
 ```
 
 Integration tests use Testcontainers and need Docker Desktop running. The application reads the database from `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD` and fails to start without them. It also needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (the Google sign-in client) and fails to start without them. For local runs use `TestLyraApplication`, which starts PostgreSQL in a container and fills the Google values with fake ones, so the sign-in only works when the real ones are exported. The session cookie is `Secure`, so a deployment needs HTTPS.

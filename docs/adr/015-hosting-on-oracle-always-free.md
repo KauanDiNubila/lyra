@@ -31,7 +31,7 @@ A restrição principal é custo: nada pode gerar cobrança. A conta da Oracle �
 
 - O `deploy/compose.yaml` sobe dois containers:
   - `app`: o backend, construído pelo `backend/Dockerfile` (JDK 25 para compilar, JRE 25 para rodar, usuário sem root). Ele não publica porta: só o Caddy fala com ele.
-  - `web`: o Caddy, construído pelo `deploy/web.Dockerfile`, com o build do frontend dentro da imagem. Ele serve os arquivos do PWA e repassa `/api`, `/oauth2` e `/login` para o `app`. Só a porta 443 é publicada.
+  - `web`: o Caddy, construído pelo `deploy/web.Dockerfile`, com o build da landing page e o do frontend dentro da imagem. Ele serve os arquivos dos dois e repassa `/api`, `/oauth2` e `/login` para o `app`. Só a porta 443 é publicada.
 - As imagens são construídas na própria VM, a partir de um clone do repositório (que é público), com `docker compose up -d --build`. Um registry de imagens e um deploy pelo CI ficam para quando o deploy manual incomodar.
 - Segredos ficam só na VM, no `deploy/.env`, que o git ignora. O `deploy/.env.example` lista as variáveis.
 
@@ -40,8 +40,16 @@ A restrição principal é custo: nada pode gerar cobrança. A conta da Oracle �
 - O endereço é `lyra.astra-app.dev`, um subdomínio do domínio que já existe. Não há domínio novo para comprar.
 - O registro DNS passa pelo proxy da Cloudflare (nuvem laranja), no plano gratuito.
 - O SSL da zona é **Full (strict)**. O Caddy usa um **Origin Certificate** da Cloudflare, válido por 15 anos, guardado só na VM em `deploy/certs/`. Assim o caminho do navegador até a VM é cifrado e conferido nas duas pontas, sem depender do Let's Encrypt.
-- Na security list da VM, a porta 443 aceita apenas as faixas de IP da Cloudflare. A porta 22 continua aberta para o SSH. A porta 80 é fechada, porque a Cloudflare já redireciona HTTP para HTTPS.
+- Na security list da VM, a porta 443 aceita apenas as faixas de IP da Cloudflare. A porta 22 continua aberta para o SSH. A porta 80 é fechada: o domínio `.dev` está na lista HSTS dos navegadores, que só o abrem por HTTPS.
 - A regra de rate limiting que já existe na zona (50 requisições a cada 10 segundos por IP) continua. O build de produção carrega poucos arquivos, então não esbarra nela.
+
+### Landing page e app no mesmo endereço
+
+- A landing page (Astro, pasta `landing/`) fica na raiz, `lyra.astra-app.dev`, com a página de privacidade em `/privacidade/`. O app fica em `/app/`.
+- O manifest e o service worker do app têm escopo `/app/`, então o app instalado abre direto no app, sem passar pela landing.
+- Depois do login o backend manda o navegador para `/app/`. As rotas `/api`, `/oauth2` e `/login` continuam na raiz, e o redirect cadastrado no Google não muda.
+- O app esteve na raiz por um dia. Por isso a landing publica um `/sw.js` que apenas remove o service worker antigo, para ele não continuar mostrando o app no lugar da landing. Ele pode sair quando nenhum aparelho tiver mais o antigo.
+- Um subdomínio separado para o app foi descartado: pediria certificado, registro DNS e redirect novos.
 
 ### Banco
 
