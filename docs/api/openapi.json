@@ -695,6 +695,74 @@
         }
       }
     },
+    "/api/plans/import" : {
+      "post" : {
+        "tags" : [ "plan-controller" ],
+        "operationId" : "importPlan",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlanFileJson"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/foods" : {
       "get" : {
         "tags" : [ "food-controller" ],
@@ -1332,6 +1400,73 @@
         }
       }
     },
+    "/api/plans/{id}/export" : {
+      "get" : {
+        "tags" : [ "plan-controller" ],
+        "operationId" : "exportPlan",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanFileJson"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me" : {
       "get" : {
         "tags" : [ "me-controller" ],
@@ -1927,6 +2062,117 @@
             "items" : {
               "$ref" : "#/components/schemas/PlanMealResponse"
             }
+          }
+        }
+      },
+      "PlanFileAlternativeJson" : {
+        "type" : "object",
+        "properties" : {
+          "food" : {
+            "$ref" : "#/components/schemas/PlanFileFoodJson"
+          },
+          "quantity" : {
+            "$ref" : "#/components/schemas/QuantityJson"
+          }
+        }
+      },
+      "PlanFileFoodJson" : {
+        "type" : "object",
+        "properties" : {
+          "taco" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "barcode" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "referenceAmount" : {
+            "$ref" : "#/components/schemas/QuantityJson"
+          },
+          "nutrients" : {
+            "$ref" : "#/components/schemas/PlanFileNutrientsJson"
+          }
+        }
+      },
+      "PlanFileItemJson" : {
+        "type" : "object",
+        "properties" : {
+          "food" : {
+            "$ref" : "#/components/schemas/PlanFileFoodJson"
+          },
+          "quantity" : {
+            "$ref" : "#/components/schemas/QuantityJson"
+          },
+          "alternatives" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanFileAlternativeJson"
+            }
+          }
+        }
+      },
+      "PlanFileJson" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "targets" : {
+            "$ref" : "#/components/schemas/TargetsJson"
+          },
+          "meals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanFileMealJson"
+            }
+          }
+        }
+      },
+      "PlanFileMealJson" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "time" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanFileItemJson"
+            }
+          }
+        }
+      },
+      "PlanFileNutrientsJson" : {
+        "type" : "object",
+        "properties" : {
+          "kcal" : {
+            "type" : "number"
+          },
+          "protein" : {
+            "type" : "number"
+          },
+          "carbohydrate" : {
+            "type" : "number"
+          },
+          "fat" : {
+            "type" : "number"
+          },
+          "fiber" : {
+            "type" : "number"
+          },
+          "sodium" : {
+            "type" : "number"
           }
         }
       },
