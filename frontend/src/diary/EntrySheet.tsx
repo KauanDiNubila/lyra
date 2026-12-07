@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ErrorAlert } from '@/components/ErrorAlert'
+import { PANEL_SHEET_CLASS } from '@/components/phoneSheet'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -37,10 +38,7 @@ export function EntrySheet({ entry, isOpen, onClose, onChanged }: Props) {
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent
-        side={side}
-        className="glass border-0 bg-(--glass-surface) [--glass-tint:var(--glass-sheet)] data-[side=bottom]:mx-auto data-[side=bottom]:max-w-lg data-[side=bottom]:rounded-t-3xl data-[side=bottom]:pb-[max(1rem,env(safe-area-inset-bottom))] data-[side=right]:w-full data-[side=right]:overflow-y-auto data-[side=right]:sm:max-w-md"
-      >
+      <SheetContent side={side} className={PANEL_SHEET_CLASS}>
         {entry && <EntryForm key={entry.id} entry={entry} onChanged={onChanged} />}
       </SheetContent>
     </Sheet>

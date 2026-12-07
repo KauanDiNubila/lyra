@@ -240,6 +240,19 @@ describe('exporting and importing a plan', () => {
     await waitFor(() => expect(within(form).getByLabelText('Ou cole o texto do plano')).toHaveValue('{"version": 1}'))
   })
 
+  it('shows why the chosen file could not be read', async () => {
+    serve()
+    render(<PlansPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Importar' }))
+    const form = await screen.findByRole('form', { name: 'Importar plano' })
+    const unreadable = new File([''], 'plano.json', { type: 'application/json' })
+    Object.defineProperty(unreadable, 'text', { value: () => Promise.reject(new Error('Arquivo ilegível')) })
+
+    fireEvent.change(within(form).getByLabelText('Arquivo do plano'), { target: { files: [unreadable] } })
+
+    expect(await within(form).findByText('Arquivo ilegível')).toBeInTheDocument()
+  })
+
   it('explains a text that is not JSON without calling the server', async () => {
     serve()
     render(<PlansPage />)

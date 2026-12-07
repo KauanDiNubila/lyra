@@ -1,11 +1,13 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { ErrorAlert } from '@/components/ErrorAlert'
+import { PANEL_SHEET_CLASS } from '@/components/phoneSheet'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
 import { usePanelSide } from '../useIsDesktop.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { importPlan, parsePlanFile } from './planApi.ts'
@@ -23,7 +25,7 @@ export function ImportPlanSheet({ isOpen, onClose, onImported }: Props) {
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side={side}
-        className="glass border-0 bg-(--glass-surface) [--glass-tint:var(--glass-sheet)] data-[side=bottom]:mx-auto data-[side=bottom]:max-h-[90dvh] data-[side=bottom]:max-w-lg data-[side=bottom]:overflow-y-auto data-[side=bottom]:rounded-t-3xl data-[side=bottom]:pb-[max(1rem,env(safe-area-inset-bottom))] data-[side=right]:w-full data-[side=right]:overflow-y-auto data-[side=right]:sm:max-w-md"
+        className={cn(PANEL_SHEET_CLASS, 'data-[side=bottom]:max-h-[90dvh] data-[side=bottom]:overflow-y-auto')}
       >
         {isOpen && <ImportForm onImported={onImported} />}
       </SheetContent>
@@ -35,9 +37,9 @@ function ImportForm({ onImported }: { onImported: () => void }) {
   const [text, setText] = useState('')
   const { run, isRunning, error } = useSubmit()
 
-  async function readFile(event: ChangeEvent<HTMLInputElement>) {
+  function readFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
-    if (file) setText(await file.text())
+    if (file) void run(async () => setText(await file.text()))
   }
 
   function submit(event: FormEvent) {
@@ -56,7 +58,7 @@ function ImportForm({ onImported }: { onImported: () => void }) {
       </SheetHeader>
       <Field>
         <FieldLabel htmlFor="plan-file">Arquivo do plano</FieldLabel>
-        <Input id="plan-file" type="file" accept="application/json,.json" onChange={(event) => void readFile(event)} />
+        <Input id="plan-file" type="file" accept="application/json,.json" onChange={readFile} />
       </Field>
       <Field>
         <FieldLabel htmlFor="plan-text">Ou cole o texto do plano</FieldLabel>
