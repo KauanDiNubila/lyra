@@ -130,10 +130,11 @@ export function createMockFetch(state: MockState): typeof fetch {
 
     const range = path.match(/^\/api\/diary\/days\?from=(\d{4}-\d{2}-\d{2})&to=(\d{4}-\d{2}-\d{2})$/)
     if (range && method === 'GET') return json(dayStatuses(state, range[1], range[2]))
-    const diaryDate = path.match(/^\/api\/diary\/(\d{4}-\d{2}-\d{2})(\/plan)?(\?eaten=true)?$/)
+    const diaryDate = path.match(/^\/api\/diary\/(\d{4}-\d{2}-\d{2})(\/plan)?(?:\?(.*))?$/)
     if (diaryDate && !diaryDate[2] && method === 'GET') return json(dayOf(state, diaryDate[1]))
     if (diaryDate && diaryDate[2] && method === 'POST') {
-      const day = fillFromPlan(state, diaryDate[1], diaryDate[3] !== undefined)
+      const query = new URLSearchParams(diaryDate[3])
+      const day = fillFromPlan(state, diaryDate[1], query.get('eaten') === 'true', query.get('inPeriodOnly') === 'true')
       return day ? json(day) : problem(404, 'Not found', 'There is no active plan')
     }
     const mealDate = path.match(/^\/api\/diary\/(\d{4}-\d{2}-\d{2})\/meals\/eaten$/)?.[1]

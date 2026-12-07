@@ -75,6 +75,7 @@ class DiaryControllerTest extends SignedInControllerTest {
     private static final DiaryEntry DINNER = entry(DINNER_ID, "Jantar", "50");
     private static final AtomicReference<ChangeEntryCommand> LAST_CHANGE = new AtomicReference<>();
     private static final AtomicReference<Boolean> LAST_FILL_EATEN = new AtomicReference<>();
+    private static final AtomicReference<Boolean> LAST_FILL_IN_PERIOD_ONLY = new AtomicReference<>();
     private static final AtomicReference<String> LAST_MARK = new AtomicReference<>();
 
     @Autowired
@@ -99,9 +100,10 @@ class DiaryControllerTest extends SignedInControllerTest {
 
         @Bean
         FillDayFromPlanUseCase fillDayFromPlan() {
-            return (userId, date, eaten) -> {
+            return (userId, date, eaten, inPeriodOnly) -> {
                 CALLERS.add(userId);
                 LAST_FILL_EATEN.set(eaten);
+                LAST_FILL_IN_PERIOD_ONLY.set(inPeriodOnly);
                 if (date.equals(NO_PLAN_DATE)) {
                     throw new NoActivePlanException();
                 }
@@ -478,6 +480,15 @@ class DiaryControllerTest extends SignedInControllerTest {
 
         mvc.perform(post("/api/diary/2026-11-25/plan?eaten=true")).andExpect(status().isOk());
         assertThat(LAST_FILL_EATEN.get()).isTrue();
+    }
+
+    @Test
+    void fillingTheDayIgnoresThePeriodOfThePlanUnlessAsked() throws Exception {
+        mvc.perform(post("/api/diary/2026-11-25/plan")).andExpect(status().isOk());
+        assertThat(LAST_FILL_IN_PERIOD_ONLY.get()).isFalse();
+
+        mvc.perform(post("/api/diary/2026-11-25/plan?inPeriodOnly=true")).andExpect(status().isOk());
+        assertThat(LAST_FILL_IN_PERIOD_ONLY.get()).isTrue();
     }
 
     @Test

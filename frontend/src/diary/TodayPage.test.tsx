@@ -11,7 +11,7 @@ const TODAY = '2026-11-19'
 
 type Server = {
   day?: (date: string) => DiaryDay
-  fill?: () => Response
+  fill?: (path: string) => Response
   statuses?: DayStatusOfDate[]
 }
 
@@ -20,7 +20,7 @@ function serve({ day = () => planDay, fill = () => jsonResponse(planDay), status
     const path = String(url)
     const method = init?.method ?? 'GET'
     if (path.startsWith('/api/diary/days?')) return jsonResponse(statuses)
-    if (path.includes('/plan') && method === 'POST') return fill()
+    if (path.includes('/plan') && method === 'POST') return fill(path)
     if (path.endsWith('/meals/eaten')) return jsonResponse(planDay)
     if (path.startsWith('/api/diary/entries/') && method === 'DELETE') return new Response(null, { status: 204 })
     if (path.startsWith('/api/diary/entries/')) return jsonResponse({})
@@ -116,18 +116,43 @@ describe('opening today', () => {
 })
 
 describe('another day', () => {
-  it('does not fill an empty past day until the user asks', async () => {
+  it('fills an empty past day inside the plan period as not eaten yet', async () => {
     serve({ day: (date) => (date === TODAY ? planDay : emptyDay(date)) })
     render(<TodayPage />)
     await screen.findByRole('heading', { name: 'Almoço' })
 
     fireEvent.click(screen.getByRole('button', { name: 'quarta-feira, 18 de novembro' }))
-    await screen.findByText('quarta-feira, 18 de novembro')
-    expect(calls('/api/diary/2026-11-18/plan', 'POST')).toHaveLength(0)
 
+    await waitFor(() => expect(calls('/api/diary/2026-11-18/plan?inPeriodOnly=true', 'POST')).toHaveLength(1))
+    expect(screen.queryByRole('button', { name: 'Preencher com o plano' })).not.toBeInTheDocument()
+  })
+
+  it('fills an empty past day outside the plan period only when the user asks, as eaten', async () => {
+    serve({
+      day: (date) => (date === TODAY ? planDay : emptyDay(date)),
+      fill: (path) => jsonResponse(path.includes('inPeriodOnly') ? emptyDay('2026-11-18') : planDay),
+    })
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'quarta-feira, 18 de novembro' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Preencher com o plano' }))
 
     await waitFor(() => expect(calls('/api/diary/2026-11-18/plan?eaten=true', 'POST')).toHaveLength(1))
+  })
+
+  it('tells there is no active plan when opening an empty past day without one', async () => {
+    serve({
+      day: (date) => (date === TODAY ? planDay : emptyDay(date)),
+      fill: () => jsonResponse({ status: 404, title: 'Not found', detail: 'No active plan' }, 404),
+    })
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'quarta-feira, 18 de novembro' }))
+
+    await waitFor(() => expect(calls('/api/diary/2026-11-18/plan?inPeriodOnly=true', 'POST')).toHaveLength(1))
+    expect(await screen.findByText('Nenhum plano ativo')).toBeInTheDocument()
   })
 
   it('fills an empty future day as not eaten yet', async () => {

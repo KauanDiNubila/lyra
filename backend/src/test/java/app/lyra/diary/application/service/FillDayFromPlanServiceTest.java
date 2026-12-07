@@ -13,6 +13,7 @@ import app.lyra.food.domain.Quantity;
 import app.lyra.plan.application.port.in.GetActivePlanUseCase;
 import app.lyra.plan.domain.DailyTargets;
 import app.lyra.plan.domain.DietPlan;
+import app.lyra.plan.domain.PlanPeriod;
 import app.lyra.plan.domain.PlannedItem;
 import app.lyra.plan.domain.PlannedMeal;
 import app.lyra.shared.domain.UserId;
@@ -48,7 +49,7 @@ class FillDayFromPlanServiceTest {
 
     @Test
     void fillsAnEmptyDayWithOneEntryForEachItemOfThePlan() {
-        DiaryDay day = service(Optional.of(PLAN)).fillDay(USER, DATE, false);
+        DiaryDay day = service(Optional.of(PLAN)).fillDay(USER, DATE, false, false);
 
         assertThat(day.date()).isEqualTo(DATE);
         assertThat(day.entries()).extracting(DiaryEntry::getMealName).containsExactly("Almoço", "Almoço", "Jantar");
@@ -62,8 +63,34 @@ class FillDayFromPlanServiceTest {
     }
 
     @Test
+    void fillsADayInsideThePeriodWhenAskedToFillOnlyInThePeriod() {
+        DietPlan week = PLAN.withPeriod(new PlanPeriod(DATE.minusDays(3), DATE));
+
+        DiaryDay day = service(Optional.of(week)).fillDay(USER, DATE, false, true);
+
+        assertThat(day.entries()).hasSize(3);
+    }
+
+    @Test
+    void leavesADayOutsideThePeriodEmptyWhenAskedToFillOnlyInThePeriod() {
+        DietPlan week = PLAN.withPeriod(new PlanPeriod(DATE.minusDays(3), DATE.minusDays(1)));
+
+        DiaryDay day = service(Optional.of(week)).fillDay(USER, DATE, false, true);
+
+        assertThat(day.entries()).isEmpty();
+        assertThat(repository.findByDate(USER, DATE)).isEmpty();
+    }
+
+    @Test
+    void aPlanWithoutAPeriodFillsNoDayWhenAskedToFillOnlyInThePeriod() {
+        DiaryDay day = service(Optional.of(PLAN)).fillDay(USER, DATE, false, true);
+
+        assertThat(day.entries()).isEmpty();
+    }
+
+    @Test
     void returnsTheDayWithTheTargetsOfThePlanAndNoDifferenceFromIt() {
-        DiaryDay day = service(Optional.of(PLAN)).fillDay(USER, DATE, false);
+        DiaryDay day = service(Optional.of(PLAN)).fillDay(USER, DATE, false, false);
 
         assertThat(day.targets().orElseThrow().kcal()).isEqualByComparingTo("2000");
         assertThat(day.differenceFromPlan().kcal()).isEqualByComparingTo("0");
@@ -72,7 +99,7 @@ class FillDayFromPlanServiceTest {
 
     @Test
     void copiesTheFoodAndTheMacrosThatWerePlanned() {
-        DiaryEntry rice = service(Optional.of(PLAN)).fillDay(USER, DATE, false).entries().get(0);
+        DiaryEntry rice = service(Optional.of(PLAN)).fillDay(USER, DATE, false, false).entries().get(0);
 
         assertThat(rice.getFoodId()).isEqualTo(RICE.getId());
         assertThat(rice.getNutrients()).isEqualTo(RICE.getNutrients());
@@ -86,7 +113,7 @@ class FillDayFromPlanServiceTest {
         DiaryEntry extra = DiaryEntry.log(CHICKEN, DATE, "Lanche", grams("50"));
         repository.save(USER, extra);
 
-        DiaryDay day = service(Optional.of(PLAN)).fillDay(USER, DATE, false);
+        DiaryDay day = service(Optional.of(PLAN)).fillDay(USER, DATE, false, false);
 
         assertThat(day.entries()).containsExactly(extra);
         assertThat(repository.findByDate(USER, DATE)).containsExactly(extra);
@@ -96,8 +123,8 @@ class FillDayFromPlanServiceTest {
     void fillingTwiceDoesNotDuplicateTheEntries() {
         FillDayFromPlanService service = service(Optional.of(PLAN));
 
-        DiaryDay first = service.fillDay(USER, DATE, false);
-        DiaryDay second = service.fillDay(USER, DATE, false);
+        DiaryDay first = service.fillDay(USER, DATE, false, false);
+        DiaryDay second = service.fillDay(USER, DATE, false, false);
 
         assertThat(second.entries()).isEqualTo(first.entries());
         assertThat(repository.findByDate(USER, DATE)).hasSize(3);
@@ -105,15 +132,15 @@ class FillDayFromPlanServiceTest {
 
     @Test
     void createsTheEntriesNotEatenUnlessTheFillSaysTheyWere() {
-        assertThat(service(Optional.of(PLAN)).fillDay(USER, DATE, false).entries())
+        assertThat(service(Optional.of(PLAN)).fillDay(USER, DATE, false, false).entries())
                 .extracting(DiaryEntry::isEaten).containsOnly(false);
-        assertThat(service(Optional.of(PLAN)).fillDay(USER, DATE.minusDays(1), true).entries())
+        assertThat(service(Optional.of(PLAN)).fillDay(USER, DATE.minusDays(1), true, false).entries())
                 .extracting(DiaryEntry::isEaten).containsOnly(true);
     }
 
     @Test
     void fillsOnlyTheDateThatWasAsked() {
-        service(Optional.of(PLAN)).fillDay(USER, DATE, false);
+        service(Optional.of(PLAN)).fillDay(USER, DATE, false, false);
 
         assertThat(repository.findByDate(USER, DATE.plusDays(1))).isEmpty();
         assertThat(repository.findByDate(USER, DATE.minusDays(1))).isEmpty();
@@ -123,7 +150,7 @@ class FillDayFromPlanServiceTest {
     void failsWhenThereIsNoActivePlanAndSavesNothing() {
         FillDayFromPlanService service = service(Optional.empty());
 
-        assertThatThrownBy(() -> service.fillDay(USER, DATE, false))
+        assertThatThrownBy(() -> service.fillDay(USER, DATE, false, false))
                 .isInstanceOf(NoActivePlanException.class)
                 .hasMessage("There is no active plan to fill the day");
         assertThat(repository.findByDate(USER, DATE)).isEmpty();
@@ -134,7 +161,7 @@ class FillDayFromPlanServiceTest {
         repository.save(USER, DiaryEntry.log(CHICKEN, DATE, "Lanche", grams("50")));
         FillDayFromPlanService service = service(Optional.empty());
 
-        assertThatThrownBy(() -> service.fillDay(USER, DATE, false)).isInstanceOf(NoActivePlanException.class);
+        assertThatThrownBy(() -> service.fillDay(USER, DATE, false, false)).isInstanceOf(NoActivePlanException.class);
     }
 
     @Test
@@ -146,7 +173,7 @@ class FillDayFromPlanServiceTest {
         FillDayFromPlanService service = new FillDayFromPlanService(activePlan, missingFood,
                 new GetDiaryDayService(activePlan, missingFood, repository), repository);
 
-        assertThatThrownBy(() -> service.fillDay(USER, DATE, false)).isInstanceOf(FoodNotFoundException.class);
+        assertThatThrownBy(() -> service.fillDay(USER, DATE, false, false)).isInstanceOf(FoodNotFoundException.class);
         assertThat(repository.findByDate(USER, DATE)).isEmpty();
     }
 

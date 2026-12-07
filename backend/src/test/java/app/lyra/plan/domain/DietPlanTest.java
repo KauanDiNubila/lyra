@@ -7,6 +7,7 @@ import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -74,10 +75,10 @@ class DietPlanTest {
         UUID id = UUID.randomUUID();
         List<PlannedMeal> meals = List.of(meal("Almoço"));
         List<ThrowingCallable> missing = List.of(
-                () -> new DietPlan(null, "Cutting", targets(), meals, false),
-                () -> new DietPlan(id, null, targets(), meals, false),
-                () -> new DietPlan(id, "Cutting", null, meals, false),
-                () -> new DietPlan(id, "Cutting", targets(), null, false));
+                () -> new DietPlan(null, "Cutting", targets(), meals, false, null),
+                () -> new DietPlan(id, null, targets(), meals, false, null),
+                () -> new DietPlan(id, "Cutting", null, meals, false, null),
+                () -> new DietPlan(id, "Cutting", targets(), null, false, null));
 
         for (ThrowingCallable create : missing) {
             assertThatThrownBy(create).isInstanceOf(InvalidInputException.class);
@@ -158,5 +159,25 @@ class DietPlanTest {
         assertThat(plan.activated()).isEqualTo(plan);
         assertThat(plan.activated().hashCode()).isEqualTo(plan.hashCode());
         assertThat(DietPlan.create("Cutting", targets(), List.of(meal("Almoço")))).isNotEqualTo(plan);
+    }
+
+    @Test
+    void aPlanWithoutAPeriodCoversNoDay() {
+        DietPlan plan = DietPlan.create("Cutting", targets(), List.of(meal("Almoço")));
+
+        assertThat(plan.getPeriod()).isNull();
+        assertThat(plan.covers(LocalDate.of(2026, 12, 7))).isFalse();
+    }
+
+    @Test
+    void keepsThePeriodWhenTheContentOrTheActivationChanges() {
+        PlanPeriod week = new PlanPeriod(LocalDate.of(2026, 12, 7), LocalDate.of(2026, 12, 13));
+        DietPlan plan = DietPlan.create("Cutting", targets(), List.of(meal("Almoço"))).withPeriod(week);
+
+        DietPlan changed = plan.withContent("Bulking", targets(), List.of(meal("Jantar"))).activated().deactivated();
+
+        assertThat(changed.getPeriod()).isEqualTo(week);
+        assertThat(changed.covers(LocalDate.of(2026, 12, 10))).isTrue();
+        assertThat(changed.covers(LocalDate.of(2026, 12, 14))).isFalse();
     }
 }

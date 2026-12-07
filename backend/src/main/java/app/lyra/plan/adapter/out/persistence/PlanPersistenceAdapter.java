@@ -4,6 +4,7 @@ import app.lyra.food.domain.Quantity;
 import app.lyra.plan.application.port.out.PlanRepository;
 import app.lyra.plan.domain.DailyTargets;
 import app.lyra.plan.domain.DietPlan;
+import app.lyra.plan.domain.PlanPeriod;
 import app.lyra.plan.domain.PlannedAlternative;
 import app.lyra.plan.domain.PlannedItem;
 import app.lyra.plan.domain.PlannedMeal;
@@ -102,6 +103,10 @@ class PlanPersistenceAdapter implements PlanRepository {
         entity.setTargetProtein(plan.getTargets().protein());
         entity.setTargetCarbohydrate(plan.getTargets().carbohydrate());
         entity.setTargetFat(plan.getTargets().fat());
+        if (plan.getPeriod() != null) {
+            entity.setStartsOn(plan.getPeriod().startsOn());
+            entity.setEndsOn(plan.getPeriod().endsOn());
+        }
         List<PlannedMeal> meals = plan.getMeals();
         entity.setMeals(IntStream.range(0, meals.size())
                 .mapToObj(index -> toEntity(plan.getId(), meals.get(index), index)).toList());
@@ -154,7 +159,8 @@ class PlanPersistenceAdapter implements PlanRepository {
                 new DailyTargets(entity.getTargetKcal(), entity.getTargetProtein(), entity.getTargetCarbohydrate(),
                         entity.getTargetFat()),
                 entity.getMeals().stream().map(PlanPersistenceAdapter::toDomain).toList(),
-                entity.isActive());
+                entity.isActive(),
+                entity.getStartsOn() == null ? null : new PlanPeriod(entity.getStartsOn(), entity.getEndsOn()));
     }
 
     private static PlannedMeal toDomain(PlannedMealJpaEntity entity) {
