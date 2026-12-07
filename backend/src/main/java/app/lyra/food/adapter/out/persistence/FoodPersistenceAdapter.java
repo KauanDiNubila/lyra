@@ -30,6 +30,7 @@ class FoodPersistenceAdapter implements FoodRepository {
 
     private static final char LIKE_ESCAPE = '\\';
     private static final String PRODUCT_REFERENCE_PREFIX = "off:";
+    private static final String TACO_REFERENCE_PREFIX = "taco:";
     private static final int PRODUCT_LOCK_NAMESPACE = 7_403;
 
     private final EntityManager entityManager;
@@ -114,6 +115,19 @@ class FoodPersistenceAdapter implements FoodRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Optional<Food> findTaco(int number) {
+        return entityManager
+                .createQuery("select f from FoodJpaEntity f where f.source = :source and f.sourceReference = :reference",
+                        FoodJpaEntity.class)
+                .setParameter("source", FoodSource.TACO)
+                .setParameter("reference", TACO_REFERENCE_PREFIX + number)
+                .getResultStream()
+                .findFirst()
+                .map(FoodPersistenceAdapter::toDomain);
+    }
+
+    @Override
     @Transactional
     public Food saveProduct(Barcode barcode, Food product) {
         if (product.getSource() != FoodSource.OPEN_FOOD_FACTS) {
@@ -165,6 +179,22 @@ class FoodPersistenceAdapter implements FoodRepository {
                 entity.getSource(),
                 new Quantity(entity.getReferenceAmount(), entity.getReferenceUnit()),
                 new Nutrients(entity.getKcal(), entity.getProtein(), entity.getCarbohydrate(), entity.getFat(),
-                        entity.getFiber(), entity.getSodium()));
+                        entity.getFiber(), entity.getSodium()),
+                referenceOf(entity));
+    }
+
+    private static String referenceOf(FoodJpaEntity entity) {
+        return switch (entity.getSource()) {
+            case TACO -> withoutPrefix(entity.getSourceReference(), TACO_REFERENCE_PREFIX);
+            case OPEN_FOOD_FACTS -> withoutPrefix(entity.getSourceReference(), PRODUCT_REFERENCE_PREFIX);
+            case CUSTOM -> null;
+        };
+    }
+
+    private static String withoutPrefix(String sourceReference, String prefix) {
+        if (sourceReference == null || !sourceReference.startsWith(prefix)) {
+            throw new IllegalStateException("Expected a source reference starting with " + prefix + " but got " + sourceReference);
+        }
+        return sourceReference.substring(prefix.length());
     }
 }

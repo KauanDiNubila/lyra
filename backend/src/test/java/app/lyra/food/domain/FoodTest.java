@@ -27,6 +27,14 @@ class FoodTest {
     }
 
     @Test
+    void keepsTheReferenceOfItsSourceAndACustomFoodHasNone() {
+        Food taco = new Food(UUID.randomUUID(), "Arroz", FoodSource.TACO, HUNDRED_GRAMS, RICE, "3");
+
+        assertThat(taco.getReference()).isEqualTo("3");
+        assertThat(Food.custom("Arroz", HUNDRED_GRAMS, RICE).getReference()).isNull();
+    }
+
+    @Test
     void foodsWithTheSameIdAreEqual() {
         UUID id = UUID.randomUUID();
 

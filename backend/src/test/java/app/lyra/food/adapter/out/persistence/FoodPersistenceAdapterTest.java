@@ -64,7 +64,7 @@ class FoodPersistenceAdapterTest implements FoodRepositoryContract {
                 .param("id", food.getId())
                 .param("name", food.getName())
                 .param("searchName", SearchText.normalize(food.getName()))
-                .param("reference", "TEST-" + food.getId())
+                .param("reference", "taco:" + food.getReference())
                 .update();
     }
 
