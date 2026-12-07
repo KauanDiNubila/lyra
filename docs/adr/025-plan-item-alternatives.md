@@ -34,6 +34,7 @@ Opção 1.
 - Regras: quantidade maior que zero e na unidade de referência do alimento, como o item; nenhuma alternativa repete o alimento do item nem outra alternativa; no máximo 10 por item.
 - Tabela nova `planned_item_alternative` (id, item, ordem, alimento, quantidade e unidade), com `on delete cascade` a partir de `planned_item`. O id segue a regra da ADR-011: derivado do id do pai e da ordem.
 - O contrato do plano ganha `alternatives` em cada item, no pedido e na resposta. Na resposta, cada alternativa traz também `foodName`. Um pedido sem `alternatives` vale como lista vazia, então clientes antigos continuam funcionando.
+- A exportação da conta ganha `alternatives` em cada item do plano, com `foodId`, `quantityAmount` e `quantityUnit`, e lista vazia quando não há opções. É um campo novo no JSON, sem mudar os que existem, então a versão da exportação continua `1` (a regra da [ADR-016](016-weight-log.md)).
 
 ### Dia
 

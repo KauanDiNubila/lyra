@@ -242,6 +242,27 @@ class DataOwnershipApiTest {
     }
 
     @Test
+    void theExportKeepsTheAlternativesOfEachPlanItem() throws Exception {
+        String rice = tacoFood(bruno);
+        String potato = createFood(bruno, "Batata do Bruno");
+        perform(bruno, post("/api/plans").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"name": "Plano do Bruno", "targets": {"kcal": 2000, "protein": 140, "carbohydrate": 200, "fat": 60},
+                         "meals": [{"name": "Almoço", "time": "12:30",
+                                    "items": [{"foodId": "%s", "quantity": {"amount": 320, "unit": "GRAM"},
+                                               "alternatives": [{"foodId": "%s", "quantity": {"amount": 400, "unit": "GRAM"}}]}]}]}
+                        """.formatted(rice, potato)))
+                .andExpect(status().isCreated());
+
+        perform(bruno, get("/api/me/export"))
+                .andExpect(jsonPath("$.plans[0].meals[0].items[0].alternatives", hasSize(1)))
+                .andExpect(jsonPath("$.plans[0].meals[0].items[0].alternatives[0].foodId").value(potato))
+                .andExpect(jsonPath("$.plans[0].meals[0].items[0].alternatives[0].quantityAmount").value(400))
+                .andExpect(jsonPath("$.plans[0].meals[0].items[0].alternatives[0].quantityUnit").value("GRAM"));
+        perform(ana, get("/api/me/export"))
+                .andExpect(jsonPath("$.plans[0].meals[0].items[0].alternatives", hasSize(0)));
+    }
+
+    @Test
     void eachUserSeesOnlyWhoTheyAre() throws Exception {
         perform(ana, get("/api/me")).andExpect(jsonPath("$.id").value(ana.toString()));
         perform(bruno, get("/api/me")).andExpect(jsonPath("$.id").value(bruno.toString()));

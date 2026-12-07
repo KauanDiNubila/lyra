@@ -2555,6 +2555,21 @@
           }
         }
       },
+      "ExportAlternativeJson" : {
+        "type" : "object",
+        "properties" : {
+          "foodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quantityAmount" : {
+            "type" : "number"
+          },
+          "quantityUnit" : {
+            "type" : "string"
+          }
+        }
+      },
       "ExportDiaryEntryJson" : {
         "type" : "object",
         "properties" : {
@@ -2632,6 +2647,12 @@
           },
           "quantityUnit" : {
             "type" : "string"
+          },
+          "alternatives" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExportAlternativeJson"
+            }
           }
         }
       },
