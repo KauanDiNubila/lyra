@@ -89,7 +89,12 @@ export async function fetchDay(date: string, signal: AbortSignal): Promise<Diary
   return readJson<DiaryDay>(response)
 }
 
-export async function fillDay(date: string, eaten: boolean, inPeriodOnly = false): Promise<DiaryDay | null> {
+export type FillOptions = {
+  eaten?: boolean
+  inPeriodOnly?: boolean
+}
+
+export async function fillDay(date: string, { eaten = false, inPeriodOnly = false }: FillOptions): Promise<DiaryDay | null> {
   const query = [eaten && 'eaten=true', inPeriodOnly && 'inPeriodOnly=true'].filter(Boolean).join('&')
   const response = await send(`/api/diary/${date}/plan${query && `?${query}`}`, { method: 'POST' })
   try {

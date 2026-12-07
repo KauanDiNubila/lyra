@@ -18,7 +18,7 @@ async function loadDay(date: string, isFillAsked: boolean, signal: AbortSignal):
   const shouldFill = day.meals.length === 0 && (isFillAsked || date <= today)
   if (!shouldFill) return { day, hasNoPlan: false, fillFailure: null }
   try {
-    const filled = isFillAsked ? await fillDay(date, isPast) : await fillDay(date, false, isPast)
+    const filled = await fillDay(date, isFillAsked ? { eaten: isPast } : { inPeriodOnly: isPast })
     return { day: filled ?? day, hasNoPlan: filled === null, fillFailure: null }
   } catch (cause) {
     if (signal.aborted) throw cause
