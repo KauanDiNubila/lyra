@@ -44,7 +44,7 @@ Um TSV por marca em `backend/src/main/resources/db/catalog/`, por exemplo `burge
 
 | Coluna | Conteúdo |
 |---|---|
-| `slug` | identificador estável, minúsculo, com o prefixo da marca: `bk-whopper`, `mcd-big-mac` |
+| `slug` | identificador estável, minúsculo, com o prefixo da marca e no máximo 42 caracteres (o que cabe em `source_reference` depois de `catalog:`): `bk-whopper`, `mcd-big-mac` |
 | `name` | nome como aparece no cardápio, seguido da marca: `Whopper (Burger King)` |
 | `reference_amount`, `reference_unit` | a porção da tabela: `1 PORTION` para um item de restaurante, o volume em `MILLILITER` para uma bebida servida em mais de um tamanho com a mesma tabela, a porção do rótulo (`GRAM` ou `MILLILITER`) para um produto embalado |
 | `kcal`, `protein`, `carbohydrate`, `fat` | obrigatórios |
@@ -56,7 +56,7 @@ Um TSV por marca em `backend/src/main/resources/db/catalog/`, por exemplo `burge
 - A marca vai no nome para a busca achar "whopper", "whopper burger king" e para o diário mostrar de onde veio, sem coluna nova no banco.
 - Quando a tabela informa o peso de um item de restaurante, ele entra no nome: `Whopper (Burger King, 325 g)`. A porção continua sendo 1 unidade. O site do McDonald's não publica o peso de forma confiável, então os nomes de lá não o trazem.
 - `source_url` e `checked_on` ficam só no TSV: servem para quem revisa o dado, não para o app.
-- Os valores são copiados da tabela como estão, sem arredondar nem recalcular. Um item cuja tabela está incompleta (sem calorias ou sem macros) ou claramente errada (falha na conferência abaixo) fica de fora até a marca corrigir; combos e caixas que somam outros itens também ficam de fora.
+- Os valores são copiados da tabela como estão, sem arredondar nem recalcular. Um item cuja tabela está incompleta (sem calorias ou sem macros) ou claramente errada (falha na conferência abaixo) fica de fora até a marca corrigir; combos e caixas que somam outros itens também ficam de fora. Exceção: em refrigerante, suco e outra bebida sem leite, proteína e gordura vazias ou marcadas com `*` contam como 0, porque a tabela só deixa de preencher o que a bebida não tem.
 
 Tamanho: as duas redes somam algumas centenas de linhas de texto, dezenas de KB. A TACO já tem 592 linhas. Não há impacto de espaço nem de busca.
 
@@ -71,6 +71,7 @@ Tamanho: as duas redes somam algumas centenas de linhas de texto, dezenas de KB.
 
 - Uma migração Java **repetível** do Flyway, `R__Sync_catalog_foods`, lê todos os TSV do diretório e faz upsert por `source_reference`. O checksum dela é calculado a partir do conteúdo dos arquivos, então ela roda de novo sempre que um TSV muda.
 - Nada é apagado: as linhas de `food` são referenciadas por planos e pelo diário. Um item que some do cardápio continua no TSV com `discontinued = true`.
+- Depois do upsert, a migração marca como descontinuado todo alimento do catálogo cujo `slug` não está mais em nenhum TSV. Um `slug` renomeado ou removido por engano sai da busca em vez de aparecer em dobro, e os planos que o usam continuam funcionando.
 - Mudar o valor de um item não altera o diário antigo, que guarda a cópia dos nutrientes ([ADR-003](003-nutrient-snapshot-on-log.md)). Os planos apontam para o alimento pelo id, então passam a usar o valor novo.
 
 ### Conferência dos dados

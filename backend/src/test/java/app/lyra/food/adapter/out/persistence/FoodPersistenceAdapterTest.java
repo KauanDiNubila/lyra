@@ -14,6 +14,8 @@ import app.lyra.food.domain.Quantity;
 import app.lyra.food.domain.SearchText;
 import app.lyra.shared.domain.UserId;
 import db.migration.R__Sync_catalog_foods;
+import org.flywaydb.core.api.configuration.Configuration;
+import org.flywaydb.core.api.migration.Context;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,10 +24,13 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.DataSourceUtils;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.sql.DataSource;
 import java.math.BigDecimal;
+import java.sql.Connection;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CyclicBarrier;
@@ -45,6 +50,9 @@ class FoodPersistenceAdapterTest implements FoodRepositoryContract {
 
     @Autowired
     private JdbcClient jdbc;
+
+    @Autowired
+    private DataSource dataSource;
 
     private UserId owner;
     private UserId otherOwner;
@@ -159,6 +167,32 @@ class FoodPersistenceAdapterTest implements FoodRepositoryContract {
             assertThat(stored.getNutrients().sameValuesAs(row.food().getNutrients())).isTrue();
             assertThat(stored.getReferenceAmount().sameAs(row.food().getReferenceAmount())).isTrue();
         }
+    }
+
+    @Test
+    void catalogSyncDiscontinuesARowThatLeftTheCatalogFiles() throws Exception {
+        Food removed = new Food(UUID.randomUUID(), "Quimera removida do arquivo", FoodSource.CATALOG,
+                new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION),
+                new Nutrients(BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, null, null), "test-removida");
+        insertCatalog(removed, false);
+        Connection connection = DataSourceUtils.getConnection(dataSource);
+
+        new R__Sync_catalog_foods().migrate(new Context() {
+            @Override
+            public Configuration getConfiguration() {
+                return null;
+            }
+
+            @Override
+            public Connection getConnection() {
+                return connection;
+            }
+        });
+
+        assertThat(adapter.search(owner, FoodSearchQuery.of("quimera removida do arquivo"), 20)).isEmpty();
+        assertThat(adapter.findCatalog("test-removida")).contains(removed);
+        assertThat(adapter.search(owner, FoodSearchQuery.of("whopper duplo"), 20))
+                .extracting(Food::getReference).contains("bk-whopper-duplo");
     }
 
     @Test

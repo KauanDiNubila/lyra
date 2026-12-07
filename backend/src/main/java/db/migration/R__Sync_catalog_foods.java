@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -37,7 +38,9 @@ public class R__Sync_catalog_foods extends BaseJavaMigration {
 
     private static final String DIRECTORY = "/db/catalog/";
     private static final int COLUMNS = 13;
-    private static final int MAX_SLUG_LENGTH = 42;
+    private static final String REFERENCE_PREFIX = "catalog:";
+    private static final int SOURCE_REFERENCE_LENGTH = 50;
+    private static final int MAX_SLUG_LENGTH = SOURCE_REFERENCE_LENGTH - REFERENCE_PREFIX.length();
     private static final String UPSERT = """
             insert into food (id, name, search_name, source, source_reference, reference_amount, reference_unit,
                               kcal, protein, carbohydrate, fat, fiber, sodium, discontinued)
@@ -55,6 +58,10 @@ public class R__Sync_catalog_foods extends BaseJavaMigration {
                 sodium = excluded.sodium,
                 discontinued = excluded.discontinued
             """;
+    private static final String DISCONTINUE_MISSING = """
+            update food set discontinued = true
+            where source = 'CATALOG' and not (source_reference = any (?))
+            """;
 
     @Override
     public Integer getChecksum() {
@@ -67,12 +74,19 @@ public class R__Sync_catalog_foods extends BaseJavaMigration {
 
     @Override
     public void migrate(Context context) throws Exception {
-        try (PreparedStatement upsert = context.getConnection().prepareStatement(UPSERT)) {
-            for (CatalogRow row : rows()) {
+        Connection connection = context.getConnection();
+        List<CatalogRow> rows = rows();
+        try (PreparedStatement upsert = connection.prepareStatement(UPSERT)) {
+            for (CatalogRow row : rows) {
                 bind(upsert, row);
                 upsert.addBatch();
             }
             upsert.executeBatch();
+        }
+        try (PreparedStatement discontinue = connection.prepareStatement(DISCONTINUE_MISSING)) {
+            Object[] references = rows.stream().map(row -> referenceOf(row.slug())).toArray();
+            discontinue.setArray(1, connection.createArrayOf("varchar", references));
+            discontinue.executeUpdate();
         }
     }
 
@@ -93,7 +107,11 @@ public class R__Sync_catalog_foods extends BaseJavaMigration {
     }
 
     static UUID idOf(String slug) {
-        return UUID.nameUUIDFromBytes(("catalog:" + slug).getBytes(StandardCharsets.UTF_8));
+        return UUID.nameUUIDFromBytes(referenceOf(slug).getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String referenceOf(String slug) {
+        return REFERENCE_PREFIX + slug;
     }
 
     static CatalogRow parse(CatalogFile file, String line) {
@@ -152,7 +170,7 @@ public class R__Sync_catalog_foods extends BaseJavaMigration {
         upsert.setObject(1, food.getId());
         upsert.setString(2, food.getName());
         upsert.setString(3, SearchText.normalize(food.getName()));
-        upsert.setString(4, "catalog:" + row.slug());
+        upsert.setString(4, referenceOf(row.slug()));
         upsert.setBigDecimal(5, food.getReferenceAmount().amount());
         upsert.setString(6, food.getReferenceAmount().unit().name());
         upsert.setBigDecimal(7, food.getNutrients().kcal());
