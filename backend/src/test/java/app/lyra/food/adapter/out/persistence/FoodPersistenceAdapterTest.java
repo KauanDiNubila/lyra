@@ -13,6 +13,7 @@ import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.Quantity;
 import app.lyra.food.domain.SearchText;
 import app.lyra.shared.domain.UserId;
+import db.migration.R__Sync_catalog_foods;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -69,6 +70,11 @@ class FoodPersistenceAdapterTest implements FoodRepositoryContract {
     }
 
     @Override
+    public void seedCatalog(Food food) {
+        insertCatalog(food, false);
+    }
+
+    @Override
     public UserId owner() {
         return owner;
     }
@@ -81,6 +87,22 @@ class FoodPersistenceAdapterTest implements FoodRepositoryContract {
     @Override
     public FoodRepository repository() {
         return adapter;
+    }
+
+    private void insertCatalog(Food food, boolean discontinued) {
+        jdbc.sql("""
+                        insert into food (id, name, search_name, source, source_reference, reference_amount, reference_unit,
+                            kcal, protein, carbohydrate, fat, discontinued)
+                        values (:id, :name, :searchName, 'CATALOG', :reference, :amount, :unit, 1, 1, 1, 1, :discontinued)
+                        """)
+                .param("id", food.getId())
+                .param("name", food.getName())
+                .param("searchName", SearchText.normalize(food.getName()))
+                .param("reference", "catalog:" + food.getReference())
+                .param("amount", food.getReferenceAmount().amount())
+                .param("unit", food.getReferenceAmount().unit().name())
+                .param("discontinued", discontinued)
+                .update();
     }
 
     @AfterEach
@@ -112,6 +134,31 @@ class FoodPersistenceAdapterTest implements FoodRepositoryContract {
 
         assertThat(jdbc.sql("select count(*) from food where source_reference like 'off:%'").query(Integer.class).single())
                 .isEqualTo(rounds);
+    }
+
+    @Test
+    void searchHidesADiscontinuedCatalogFoodThatPlansStillFindById() {
+        Food discontinued = new Food(UUID.randomUUID(), "Quimera fora do cardapio", FoodSource.CATALOG,
+                new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION),
+                new Nutrients(BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, null, null), "test-fora");
+        insertCatalog(discontinued, true);
+
+        assertThat(adapter.search(owner, FoodSearchQuery.of("quimera fora do cardapio"), 20)).isEmpty();
+        assertThat(adapter.findById(owner, discontinued.getId())).contains(discontinued);
+        assertThat(adapter.findCatalog("test-fora")).contains(discontinued);
+    }
+
+    @Test
+    void catalogMigrationLoadsEveryRowOfTheCatalogFiles() {
+        Integer count = jdbc.sql("select count(*) from food where source = 'CATALOG'").query(Integer.class).single();
+
+        assertThat(count).isEqualTo(R__Sync_catalog_foods.rows().size());
+        for (R__Sync_catalog_foods.CatalogRow row : R__Sync_catalog_foods.rows()) {
+            Food stored = adapter.findCatalog(row.slug()).orElseThrow();
+            assertThat(stored.getName()).isEqualTo(row.food().getName());
+            assertThat(stored.getNutrients().sameValuesAs(row.food().getNutrients())).isTrue();
+            assertThat(stored.getReferenceAmount().sameAs(row.food().getReferenceAmount())).isTrue();
+        }
     }
 
     @Test

@@ -70,27 +70,31 @@ record PlanFileJson(Integer version, String name, TargetsJson targets, List<Plan
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record PlanFileFoodJson(Integer taco, String barcode, String name, QuantityJson referenceAmount, PlanFileNutrientsJson nutrients) {
+    record PlanFileFoodJson(Integer taco, String barcode, String catalog, String name, QuantityJson referenceAmount, PlanFileNutrientsJson nutrients) {
 
         static PlanFileFoodJson from(PlanFileFood food) {
             return switch (food) {
-                case PlanFileFood.Taco taco -> new PlanFileFoodJson(taco.number(), null, taco.name(), null, null);
-                case PlanFileFood.Product product -> new PlanFileFoodJson(null, product.barcode(), product.name(), null, null);
-                case PlanFileFood.Custom custom -> new PlanFileFoodJson(null, null, custom.name(),
+                case PlanFileFood.Taco taco -> new PlanFileFoodJson(taco.number(), null, null, taco.name(), null, null);
+                case PlanFileFood.Product product -> new PlanFileFoodJson(null, product.barcode(), null, product.name(), null, null);
+                case PlanFileFood.Catalog item -> new PlanFileFoodJson(null, null, item.slug(), item.name(), null, null);
+                case PlanFileFood.Custom custom -> new PlanFileFoodJson(null, null, null, custom.name(),
                         QuantityJson.from(custom.referenceAmount()), PlanFileNutrientsJson.from(custom.nutrients()));
             };
         }
 
         PlanFileFood toDomain() {
-            int kinds = (taco != null ? 1 : 0) + (barcode != null ? 1 : 0) + (nutrients != null ? 1 : 0);
+            int kinds = (taco != null ? 1 : 0) + (barcode != null ? 1 : 0) + (catalog != null ? 1 : 0) + (nutrients != null ? 1 : 0);
             if (kinds != 1) {
-                throw new InvalidInputException("A food of the plan file needs exactly one of taco, barcode or nutrients");
+                throw new InvalidInputException("A food of the plan file needs exactly one of taco, barcode, catalog or nutrients");
             }
             if (taco != null) {
                 return new PlanFileFood.Taco(taco, name);
             }
             if (barcode != null) {
                 return new PlanFileFood.Product(barcode, name);
+            }
+            if (catalog != null) {
+                return new PlanFileFood.Catalog(catalog, name);
             }
             return new PlanFileFood.Custom(name, referenceAmount == null ? null : referenceAmount.toDomain(), nutrients.toDomain());
         }

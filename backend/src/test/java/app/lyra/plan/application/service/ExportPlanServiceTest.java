@@ -37,20 +37,24 @@ class ExportPlanServiceTest {
     private static final Food RICE = new Food(UUID.randomUUID(), "Arroz, tipo 1, cozido", FoodSource.TACO, HUNDRED_GRAMS, NUTRIENTS, "3");
     private static final Food BISCUIT = new Food(UUID.randomUUID(), "Biscoito", FoodSource.OPEN_FOOD_FACTS, HUNDRED_GRAMS, NUTRIENTS,
             "7891000100103");
+    private static final Food WHOPPER = new Food(UUID.randomUUID(), "Whopper (Burger King)", FoodSource.CATALOG,
+            new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION), NUTRIENTS, "bk-whopper");
     private static final Food WHEY = Food.custom("Whey", new Quantity(new BigDecimal("30"), MeasurementUnit.GRAM), NUTRIENTS);
 
     private final InMemoryPlanRepository repository = new InMemoryPlanRepository();
     private final ExportPlanService service = new ExportPlanService(repository,
-            (userId, ids) -> Map.of(RICE.getId(), RICE, BISCUIT.getId(), BISCUIT, WHEY.getId(), WHEY));
+            (userId, ids) -> Map.of(RICE.getId(), RICE, BISCUIT.getId(), BISCUIT, WHOPPER.getId(), WHOPPER, WHEY.getId(), WHEY));
 
     @Test
     void writesEachFoodAsItsSourceKnowsIt() {
         Quantity rice = new Quantity(new BigDecimal("320"), MeasurementUnit.GRAM);
         Quantity biscuit = new Quantity(new BigDecimal("40"), MeasurementUnit.GRAM);
         Quantity whey = new Quantity(new BigDecimal("30"), MeasurementUnit.GRAM);
+        Quantity oneWhopper = new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION);
         DietPlan plan = DietPlan.create("Cutting", targets(), List.of(
                 new PlannedMeal("Almoço", LocalTime.of(12, 30), List.of(
-                        new PlannedItem(RICE.getId(), rice, List.of(new PlannedAlternative(BISCUIT.getId(), biscuit))))),
+                        new PlannedItem(RICE.getId(), rice, List.of(new PlannedAlternative(BISCUIT.getId(), biscuit),
+                                new PlannedAlternative(WHOPPER.getId(), oneWhopper))))),
                 new PlannedMeal("Lanche", null, List.of(new PlannedItem(WHEY.getId(), whey)))));
         repository.save(USER, plan);
 
@@ -61,7 +65,8 @@ class ExportPlanServiceTest {
         assertThat(file.meals()).containsExactly(
                 new PlanFileMeal("Almoço", LocalTime.of(12, 30), List.of(new PlanFileItem(
                         new PlanFileFood.Taco(3, "Arroz, tipo 1, cozido"), rice,
-                        List.of(new PlanFileAlternative(new PlanFileFood.Product("7891000100103", "Biscoito"), biscuit))))),
+                        List.of(new PlanFileAlternative(new PlanFileFood.Product("7891000100103", "Biscoito"), biscuit),
+                                new PlanFileAlternative(new PlanFileFood.Catalog("bk-whopper", "Whopper (Burger King)"), oneWhopper))))),
                 new PlanFileMeal("Lanche", null, List.of(new PlanFileItem(
                         new PlanFileFood.Custom("Whey", WHEY.getReferenceAmount(), NUTRIENTS), whey, List.of()))));
     }

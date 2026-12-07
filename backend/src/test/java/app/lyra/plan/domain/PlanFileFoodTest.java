@@ -21,10 +21,12 @@ class PlanFileFoodTest {
         PlanFileFood rice = new PlanFileFood.Taco(3, "Arroz, tipo 1, cozido");
         PlanFileFood biscuit = new PlanFileFood.Product("7891000100103", "Biscoito");
         PlanFileFood whey = new PlanFileFood.Custom("Whey", HUNDRED_GRAMS, NUTRIENTS);
+        PlanFileFood whopper = new PlanFileFood.Catalog("bk-whopper", "Whopper (Burger King)");
 
         assertThat(rice.name()).isEqualTo("Arroz, tipo 1, cozido");
         assertThat(biscuit.name()).isEqualTo("Biscoito");
         assertThat(whey.name()).isEqualTo("Whey");
+        assertThat(whopper.name()).isEqualTo("Whopper (Burger King)");
     }
 
     @Test

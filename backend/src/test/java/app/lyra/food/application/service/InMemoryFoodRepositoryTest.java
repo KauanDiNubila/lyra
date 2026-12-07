@@ -22,6 +22,11 @@ class InMemoryFoodRepositoryTest implements FoodRepositoryContract {
     }
 
     @Override
+    public void seedCatalog(Food food) {
+        repository.seedCatalog(food);
+    }
+
+    @Override
     public UserId owner() {
         return owner;
     }

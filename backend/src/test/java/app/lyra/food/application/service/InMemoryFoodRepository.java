@@ -39,6 +39,10 @@ class InMemoryFoodRepository implements FoodRepository {
         foods.add(new Stored(null, food, null));
     }
 
+    void seedCatalog(Food food) {
+        foods.add(new Stored(null, food, null));
+    }
+
     @Override
     public Optional<Food> findByBarcode(Barcode barcode) {
         return foods.stream().filter(stored -> barcode.equals(stored.barcode())).map(Stored::food).findFirst();
@@ -49,6 +53,14 @@ class InMemoryFoodRepository implements FoodRepository {
         return foods.stream()
                 .map(Stored::food)
                 .filter(food -> food.getSource() == FoodSource.TACO && String.valueOf(number).equals(food.getReference()))
+                .findFirst();
+    }
+
+    @Override
+    public Optional<Food> findCatalog(String slug) {
+        return foods.stream()
+                .map(Stored::food)
+                .filter(food -> food.getSource() == FoodSource.CATALOG && slug.equals(food.getReference()))
                 .findFirst();
     }
 

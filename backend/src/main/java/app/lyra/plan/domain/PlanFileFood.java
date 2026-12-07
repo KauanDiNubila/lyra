@@ -14,6 +14,9 @@ public sealed interface PlanFileFood {
     record Product(String barcode, String name) implements PlanFileFood {
     }
 
+    record Catalog(String slug, String name) implements PlanFileFood {
+    }
+
     record Custom(String name, Quantity referenceAmount, Nutrients nutrients) implements PlanFileFood {
 
         public Custom {
