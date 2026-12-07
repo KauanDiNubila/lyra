@@ -29,8 +29,8 @@ class SecurityConfiguration {
                         .anyRequest().permitAll())
                 .oauth2Login(login -> login
                         .userInfoEndpoint(userInfo -> userInfo.oidcUserService(googleOidcUserService))
-                        .defaultSuccessUrl("/", true)
-                        .failureUrl("/?login=failed"))
+                        .defaultSuccessUrl("/app/", true)
+                        .failureUrl("/app/?login=failed"))
                 .logout(logout -> logout
                         .logoutUrl("/api/logout")
                         .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))

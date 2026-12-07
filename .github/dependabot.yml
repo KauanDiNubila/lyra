@@ -27,6 +27,18 @@ updates:
       astryx:
         patterns: ['@astryxdesign/*']
 
+  - package-ecosystem: npm
+    directory: /landing
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
   - package-ecosystem: github-actions
     directory: /
     target-branch: develop

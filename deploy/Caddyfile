@@ -12,10 +12,10 @@
 		file_server
 	}
 
-	@hashed path /assets/*
+	@hashed path /_astro/* /app/assets/*
 	header @hashed Cache-Control "public, max-age=31536000, immutable"
 
-	@entry path / /index.html /sw.js /registerSW.js /manifest.webmanifest
+	@entry path / /privacidade/ /sw.js /app/ /app/index.html /app/sw.js /app/registerSW.js /app/manifest.webmanifest
 	header @entry Cache-Control "no-cache"
 
 	handle_errors {
