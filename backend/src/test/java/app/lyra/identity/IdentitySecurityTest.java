@@ -7,21 +7,29 @@ import app.lyra.shared.domain.UserId;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import java.util.stream.Stream;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -37,6 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
+@ExtendWith(OutputCaptureExtension.class)
 class IdentitySecurityTest {
 
     @Autowired
@@ -87,10 +96,28 @@ class IdentitySecurityTest {
     }
 
     @Test
-    void sendsAFailedSignInBackToTheApp() throws Exception {
+    void sendsAFailedSignInBackToTheAppAndLogsTheReason(CapturedOutput output) throws Exception {
         mvc.perform(get("/login/oauth2/code/google").param("code", "any").param("state", "unknown"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/app/?login=failed"));
+
+        assertThat(output).contains("Sign-in failed: [authorization_request_not_found]");
+    }
+
+    @Test
+    void keepsAnErrorSentInTheAddressOnOneLogLine(CapturedOutput output) throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String googleAddress = mvc.perform(get("/oauth2/authorization/google").session(session))
+                .andReturn().getResponse().getRedirectedUrl();
+        String state = UriComponentsBuilder.fromUriString(googleAddress).build().getQueryParams().getFirst("state");
+
+        mvc.perform(get("/login/oauth2/code/google").session(session)
+                        .param("state", URLDecoder.decode(state, StandardCharsets.UTF_8))
+                        .param("error", "access_denied")
+                        .param("error_description", "denied\nforged line"))
+                .andExpect(redirectedUrl("/app/?login=failed"));
+
+        assertThat(output).contains("Sign-in failed: [access_denied] denied forged line");
     }
 
     @Test
