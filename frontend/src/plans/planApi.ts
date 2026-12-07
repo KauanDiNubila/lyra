@@ -1,4 +1,4 @@
-import { ensureOk, readJson, send } from '../http.ts'
+import { downloadFile, ensureOk, readJson, send } from '../http.ts'
 import type { Quantity } from '../foods/foodApi.ts'
 
 export type Targets = {
@@ -81,4 +81,30 @@ export async function activatePlan(id: string): Promise<Plan> {
 export async function deletePlan(id: string): Promise<void> {
   const response = await send(`/api/plans/${id}`, { method: 'DELETE' })
   await ensureOk(response)
+}
+
+export function planFileName(name: string): string {
+  const safeName = name.replace(/[\\/:*?"<>|]+/g, '-').replace(/^[\s-]+|[\s-]+$/g, '')
+  return `${safeName || 'plano'}.json`
+}
+
+export async function downloadPlanFile(plan: PlanSummary): Promise<void> {
+  await downloadFile(`/api/plans/${plan.id}/export`, planFileName(plan.name))
+}
+
+export function parsePlanFile(text: string): unknown {
+  try {
+    return JSON.parse(text)
+  } catch {
+    throw new Error('O texto não é um arquivo de plano válido. Cole o JSON completo, do primeiro { ao último }.')
+  }
+}
+
+export async function importPlan(file: unknown): Promise<Plan> {
+  const response = await send('/api/plans/import', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(file),
+  })
+  return readJson<Plan>(response)
 }

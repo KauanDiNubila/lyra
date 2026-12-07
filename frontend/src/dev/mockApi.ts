@@ -18,7 +18,7 @@ import {
   seedEntries,
   type DiaryState,
 } from './mockDiary.ts'
-import { activate, listPlans, MOCK_PLAN, planOf, removePlan, savePlan } from './mockPlans.ts'
+import { activate, importPlanFile, listPlans, MOCK_PLAN, planFileOf, planOf, removePlan, savePlan } from './mockPlans.ts'
 
 const DEMO_PICTURE =
   "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23e5e5e5'/><circle cx='32' cy='26' r='12' fill='%23121212'/><path d='M8 64c2-16 14-22 24-22s22 6 24 22z' fill='%23121212'/></svg>"
@@ -96,6 +96,12 @@ export function createMockFetch(state: MockState): typeof fetch {
 
     if (path === '/api/plans' && method === 'GET') return json(listPlans(state))
     if (path === '/api/plans' && method === 'POST') return json(savePlan(state, null, JSON.parse(String(init?.body)) as PlanRequest), 201)
+    if (path === '/api/plans/import' && method === 'POST') {
+      const imported = importPlanFile(state, JSON.parse(String(init?.body)))
+      return typeof imported === 'string' ? problem(400, 'Invalid input', imported) : json(imported, 201)
+    }
+    const exportPath = path.match(/^\/api\/plans\/([^/]+)\/export$/)
+    if (exportPath && method === 'GET') return found(planFileOf(state, exportPath[1]))
     const planPath = path.match(/^\/api\/plans\/([^/]+)(\/activation)?$/)
     if (planPath) {
       const [, planId, activation] = planPath

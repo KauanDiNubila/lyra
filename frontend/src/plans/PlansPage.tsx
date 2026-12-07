@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Download, Plus, Upload } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import {
   AlertDialog,
@@ -19,7 +19,8 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '
 import { Spinner } from '@/components/ui/spinner'
 import { useAsyncResource } from '../useAsyncResource.ts'
 import { useSubmit } from '../useSubmit.ts'
-import { activatePlan, deletePlan, fetchPlans, type PlanSummary } from './planApi.ts'
+import { ImportPlanSheet } from './ImportPlanSheet.tsx'
+import { activatePlan, deletePlan, downloadPlanFile, fetchPlans, type PlanSummary } from './planApi.ts'
 import type { PlanTarget } from './planDraft.ts'
 import { PlanEditor } from './PlanEditor.tsx'
 
@@ -27,7 +28,9 @@ export function PlansPage() {
   const { resource: plans, reload } = useAsyncResource('plans', fetchPlans)
   const [editing, setEditing] = useState<PlanTarget>({ kind: 'new' })
   const [isEditorOpen, setIsEditorOpen] = useState(false)
+  const [isImportOpen, setIsImportOpen] = useState(false)
   const action = useSubmit()
+  const download = useSubmit()
 
   function run(change: () => Promise<unknown>) {
     void action.run(async () => {
@@ -46,19 +49,31 @@ export function PlansPage() {
     reload()
   }
 
+  function showImported() {
+    setIsImportOpen(false)
+    reload()
+  }
+
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5">
-      <div className="flex items-end justify-between gap-3">
-        <div>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex-1 basis-60">
           <h1 className="text-2xl font-semibold tracking-tight">Plano</h1>
           <p className="text-sm text-muted-foreground">O plano ativo preenche o seu diário todo dia.</p>
         </div>
-        <Button onClick={() => edit({ kind: 'new' })}>
-          <Plus aria-hidden />
-          Novo plano
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setIsImportOpen(true)}>
+            <Upload aria-hidden />
+            Importar
+          </Button>
+          <Button onClick={() => edit({ kind: 'new' })}>
+            <Plus aria-hidden />
+            Novo plano
+          </Button>
+        </div>
       </div>
       {action.error && <ErrorAlert title="Não foi possível mudar o plano">{action.error}</ErrorAlert>}
+      {download.error && <ErrorAlert title="Não foi possível exportar o plano">{download.error}</ErrorAlert>}
       {plans.status === 'loading' && <Spinner className="mx-auto my-10 size-6 text-muted-foreground" aria-label="Carregando os planos" />}
       {plans.status === 'error' && (
         <div className="flex flex-col gap-3">
@@ -88,11 +103,14 @@ export function PlansPage() {
               plan={plan}
               isBusy={action.isRunning}
               onEdit={() => edit({ kind: 'existing', planId: plan.id })}
+              isDownloading={download.isRunning}
+              onExport={() => void download.run(() => downloadPlanFile(plan))}
               onActivate={() => run(() => activatePlan(plan.id))}
               onDelete={() => run(() => deletePlan(plan.id))}
             />
           ))}
       <PlanEditor target={editing} isOpen={isEditorOpen} onClose={() => setIsEditorOpen(false)} onSaved={showSaved} />
+      <ImportPlanSheet isOpen={isImportOpen} onClose={() => setIsImportOpen(false)} onImported={showImported} />
     </div>
   )
 }
@@ -101,11 +119,13 @@ type PlanCardProps = {
   plan: PlanSummary
   isBusy: boolean
   onEdit: () => void
+  isDownloading: boolean
+  onExport: () => void
   onActivate: () => void
   onDelete: () => void
 }
 
-function PlanCard({ plan, isBusy, onEdit, onActivate, onDelete }: PlanCardProps) {
+function PlanCard({ plan, isBusy, onEdit, isDownloading, onExport, onActivate, onDelete }: PlanCardProps) {
   return (
     <Card className="gap-4 px-4">
       <div className="flex items-center justify-between gap-3">
@@ -115,6 +135,10 @@ function PlanCard({ plan, isBusy, onEdit, onActivate, onDelete }: PlanCardProps)
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={onEdit}>
           Editar
+        </Button>
+        <Button variant="outline" aria-label={`Exportar ${plan.name}`} disabled={isDownloading} onClick={onExport}>
+          <Download aria-hidden />
+          Exportar
         </Button>
         {!plan.active && (
           <Button disabled={isBusy} onClick={onActivate}>

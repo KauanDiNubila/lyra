@@ -105,4 +105,23 @@ describe('the mock plans', () => {
     expect((await mockFetch(`/api/plans/${created.id}`, { method: 'DELETE' })).status).toBe(204)
     expect(await (await mockFetch('/api/plans')).json()).toEqual([])
   })
+
+  it('exports a plan to a file that imports back as a new inactive plan', async () => {
+    const mockFetch = createMockFetch({ ...emptyState, foods: [...MOCK_FOODS], plans: [MOCK_PLAN], entries: [] })
+
+    const file = await (await mockFetch(`/api/plans/${MOCK_PLAN.id}/export`)).json()
+    expect(file.version).toBe(1)
+    expect(file.meals[1].items[0].alternatives).toHaveLength(2)
+
+    const imported = await mockFetch('/api/plans/import', { method: 'POST', body: JSON.stringify(file) })
+    expect(imported.status).toBe(201)
+    const plan = await imported.json()
+    expect(plan.active).toBe(false)
+    expect(plan.meals[1].items[0].foodId).toBe('rice')
+    expect(plan.meals[1].items[0].alternatives.map((alternative: { foodId: string }) => alternative.foodId)).toEqual(['potato', 'pasta'])
+
+    const unknown = { ...file, meals: [{ name: 'Lanche', time: null, items: [{ food: { name: 'Whey' }, quantity: { amount: 30, unit: 'GRAM' } }] }] }
+    expect((await mockFetch('/api/plans/import', { method: 'POST', body: JSON.stringify(unknown) })).status).toBe(400)
+    expect((await mockFetch('/api/plans/nope/export')).status).toBe(404)
+  })
 })

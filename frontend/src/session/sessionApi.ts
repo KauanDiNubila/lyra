@@ -1,4 +1,4 @@
-import { ApiError, ensureOk, readJson, send } from '../http.ts'
+import { ApiError, downloadFile, ensureOk, readJson, send } from '../http.ts'
 
 export type User = {
   id: string
@@ -23,17 +23,8 @@ export async function logout(): Promise<void> {
   await ensureOk(response)
 }
 
-const REVOKE_DELAY_MS = 1000
-
 export async function downloadExport(): Promise<void> {
-  const response = await send('/api/me/export')
-  await ensureOk(response)
-  const url = URL.createObjectURL(await response.blob())
-  const link = document.createElement('a')
-  link.href = url
-  link.download = 'lyra-export.json'
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS)
+  await downloadFile('/api/me/export', 'lyra-export.json')
 }
 
 export async function uploadPicture(picture: Blob): Promise<void> {

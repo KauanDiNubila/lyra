@@ -59,6 +59,19 @@ export async function readJson<T>(response: Response): Promise<T> {
   return response.json() as Promise<T>
 }
 
+const REVOKE_DELAY_MS = 1000
+
+export async function downloadFile(url: string, fileName: string): Promise<void> {
+  const response = await send(url)
+  await ensureOk(response)
+  const objectUrl = URL.createObjectURL(await response.blob())
+  const link = document.createElement('a')
+  link.href = objectUrl
+  link.download = fileName
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(objectUrl), REVOKE_DELAY_MS)
+}
+
 export function errorMessage(cause: unknown): string {
   return cause instanceof Error ? cause.message : String(cause)
 }
