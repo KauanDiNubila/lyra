@@ -4,6 +4,7 @@ import app.lyra.shared.domain.InvalidInputException;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
+import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -23,8 +24,9 @@ public class DietPlan {
     private final DailyTargets targets;
     private final List<PlannedMeal> meals;
     private final boolean active;
+    private final PlanPeriod period;
 
-    public DietPlan(UUID id, String name, DailyTargets targets, List<PlannedMeal> meals, boolean active) {
+    public DietPlan(UUID id, String name, DailyTargets targets, List<PlannedMeal> meals, boolean active, PlanPeriod period) {
         if (id == null || name == null || targets == null || meals == null) {
             throw new InvalidInputException("id, name, targets and meals are required");
         }
@@ -43,14 +45,23 @@ public class DietPlan {
         this.targets = targets;
         this.meals = List.copyOf(meals);
         this.active = active;
+        this.period = period;
     }
 
     public static DietPlan create(String name, DailyTargets targets, List<PlannedMeal> meals) {
-        return new DietPlan(UUID.randomUUID(), name, targets, meals, false);
+        return new DietPlan(UUID.randomUUID(), name, targets, meals, false, null);
     }
 
     public DietPlan withContent(String newName, DailyTargets newTargets, List<PlannedMeal> newMeals) {
-        return new DietPlan(id, newName, newTargets, newMeals, active);
+        return new DietPlan(id, newName, newTargets, newMeals, active, period);
+    }
+
+    public DietPlan withPeriod(PlanPeriod newPeriod) {
+        return new DietPlan(id, name, targets, meals, active, newPeriod);
+    }
+
+    public boolean covers(LocalDate date) {
+        return period != null && period.covers(date);
     }
 
     public Set<UUID> foodIds() {
@@ -61,10 +72,10 @@ public class DietPlan {
     }
 
     public DietPlan activated() {
-        return new DietPlan(id, name, targets, meals, true);
+        return new DietPlan(id, name, targets, meals, true, period);
     }
 
     public DietPlan deactivated() {
-        return new DietPlan(id, name, targets, meals, false);
+        return new DietPlan(id, name, targets, meals, false, period);
     }
 }

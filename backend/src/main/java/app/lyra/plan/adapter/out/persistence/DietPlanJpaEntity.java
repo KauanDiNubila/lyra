@@ -15,6 +15,7 @@ import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -37,6 +38,8 @@ class DietPlanJpaEntity {
     private BigDecimal targetProtein;
     private BigDecimal targetCarbohydrate;
     private BigDecimal targetFat;
+    private LocalDate startsOn;
+    private LocalDate endsOn;
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 50)
     @JoinColumn(name = "plan_id", nullable = false)

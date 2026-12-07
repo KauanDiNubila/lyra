@@ -74,7 +74,7 @@ class PlanControllerTest extends SignedInControllerTest {
                     new PlannedItem(RICE_ID, new Quantity(new BigDecimal("150"), MeasurementUnit.GRAM)),
                     new PlannedItem(RICE_ID, new Quantity(new BigDecimal("50"), MeasurementUnit.GRAM)))),
             new PlannedMeal("Jantar", null, List.of(
-                    new PlannedItem(RICE_ID, new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM))))), false);
+                    new PlannedItem(RICE_ID, new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM))))), false, null);
 
     private static final List<PlanFile> IMPORTED = new ArrayList<>();
     private static final PlanFile FILE = new PlanFile("Cutting", TARGETS, List.of(
@@ -154,9 +154,9 @@ class PlanControllerTest extends SignedInControllerTest {
 
         @Bean
         CreatePlanUseCase createPlan(FindFoodsByIdsUseCase findFoods) {
-            return (userId, name, targets, meals) -> {
+            return (userId, name, targets, meals, period) -> {
                 CALLERS.add(userId);
-                DietPlan plan = DietPlan.create(name, targets, meals);
+                DietPlan plan = DietPlan.create(name, targets, meals).withPeriod(period);
                 findFoods.findByIds(userId, plan.foodIds());
                 return plan;
             };
@@ -164,12 +164,12 @@ class PlanControllerTest extends SignedInControllerTest {
 
         @Bean
         ReplacePlanUseCase replacePlan() {
-            return (userId, id, name, targets, meals) -> {
+            return (userId, id, name, targets, meals, period) -> {
                 CALLERS.add(userId);
                 if (!id.equals(PLAN_ID)) {
                     throw new PlanNotFoundException(id);
                 }
-                return PLAN.withContent(name, targets, meals);
+                return PLAN.withContent(name, targets, meals).withPeriod(period);
             };
         }
 
@@ -282,6 +282,20 @@ class PlanControllerTest extends SignedInControllerTest {
     }
 
     @Test
+    void createKeepsThePeriodOfThePlanAndLeavesItEmptyWhenNotSent() throws Exception {
+        String week = VALID_PLAN.replace("{\"name\": \"Bulking\",", "{\"name\": \"Bulking\", \"startsOn\": \"2026-12-07\", \"endsOn\": \"2026-12-13\",");
+
+        mvc.perform(post("/api/plans").contentType(MediaType.APPLICATION_JSON).content(week))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.startsOn").value("2026-12-07"))
+                .andExpect(jsonPath("$.endsOn").value("2026-12-13"));
+        mvc.perform(post("/api/plans").contentType(MediaType.APPLICATION_JSON).content(VALID_PLAN))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.startsOn").doesNotExist())
+                .andExpect(jsonPath("$.endsOn").doesNotExist());
+    }
+
+    @Test
     void createWithAnUnknownFoodIsNotFound() throws Exception {
         String unknownFood = VALID_PLAN.replace("00000000-0000-0000-0000-000000000001", "00000000-0000-0000-0000-000000000002");
 
@@ -303,7 +317,9 @@ class PlanControllerTest extends SignedInControllerTest {
                 Arguments.of("{\"name\": \"Cutting\", " + targets + ", \"meals\": [{\"name\": \"Almoço\", \"items\": [null]}]}", "every item needs its data"),
                 Arguments.of("{\"name\": \"Cutting\", " + targets + ", \"meals\": [{\"name\": \"Almoço\", \"items\": [{\"quantity\": {\"amount\": 100, \"unit\": \"GRAM\"}}]}]}", "A planned item needs a food and a quantity"),
                 Arguments.of("{\"name\": \"Cutting\", " + targets + ", \"meals\": [{\"name\": \"Almoço\", \"items\": [{\"foodId\": \"00000000-0000-0000-0000-000000000001\"}]}]}", "A planned item needs a food and a quantity"),
-                Arguments.of("{\"name\": \"Cutting\", \"targets\": {\"kcal\": -1, \"protein\": 1, \"carbohydrate\": 1, \"fat\": 1}, " + meals + "}", "The kcal target must be zero or positive"));
+                Arguments.of("{\"name\": \"Cutting\", \"targets\": {\"kcal\": -1, \"protein\": 1, \"carbohydrate\": 1, \"fat\": 1}, " + meals + "}", "The kcal target must be zero or positive"),
+                Arguments.of("{\"name\": \"Cutting\", \"endsOn\": \"2026-12-13\", " + targets + ", " + meals + "}", "A plan period needs a start date"),
+                Arguments.of("{\"name\": \"Cutting\", \"startsOn\": \"2026-12-13\", \"endsOn\": \"2026-12-07\", " + targets + ", " + meals + "}", "A plan period cannot end before it starts"));
     }
 
     @ParameterizedTest

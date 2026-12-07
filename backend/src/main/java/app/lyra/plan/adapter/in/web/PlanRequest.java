@@ -1,16 +1,25 @@
 package app.lyra.plan.adapter.in.web;
 
 import app.lyra.plan.domain.DailyTargets;
+import app.lyra.plan.domain.PlanPeriod;
 import app.lyra.plan.domain.PlannedAlternative;
 import app.lyra.plan.domain.PlannedItem;
 import app.lyra.plan.domain.PlannedMeal;
 import app.lyra.shared.domain.InvalidInputException;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
-record PlanRequest(String name, TargetsJson targets, List<PlanMealRequest> meals) {
+record PlanRequest(String name, TargetsJson targets, List<PlanMealRequest> meals, LocalDate startsOn, LocalDate endsOn) {
+
+    PlanPeriod toPeriod() {
+        if (startsOn == null && endsOn == null) {
+            return null;
+        }
+        return new PlanPeriod(startsOn, endsOn);
+    }
 
     DailyTargets toTargets() {
         return required(targets, "targets are required").toDomain();

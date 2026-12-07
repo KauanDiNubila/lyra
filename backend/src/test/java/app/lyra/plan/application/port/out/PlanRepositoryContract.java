@@ -4,6 +4,7 @@ import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Quantity;
 import app.lyra.plan.domain.DailyTargets;
 import app.lyra.plan.domain.DietPlan;
+import app.lyra.plan.domain.PlanPeriod;
 import app.lyra.plan.domain.PlannedAlternative;
 import app.lyra.plan.domain.PlannedItem;
 import app.lyra.plan.domain.PlannedMeal;
@@ -11,6 +12,7 @@ import app.lyra.shared.domain.UserId;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
@@ -53,6 +55,21 @@ public interface PlanRepositoryContract {
         assertThat(lunch.get(1).quantity().amount()).isEqualByComparingTo("1.5");
         assertThat(lunch.get(1).quantity().unit()).isEqualTo(MeasurementUnit.PORTION);
         assertThat(found.getMeals().get(1).items()).hasSize(1);
+    }
+
+    @Test
+    default void savesThePeriodOfAPlanAndClearsIt() {
+        PlanPeriod week = new PlanPeriod(LocalDate.of(2026, 12, 7), LocalDate.of(2026, 12, 13));
+        DietPlan plan = plan("Semana 3").withPeriod(week);
+
+        repository().save(owner(), plan);
+        assertThat(repository().findById(owner(), plan.getId()).orElseThrow().getPeriod()).isEqualTo(week);
+
+        repository().save(owner(), plan.withPeriod(new PlanPeriod(LocalDate.of(2026, 12, 7), null)));
+        assertThat(repository().findById(owner(), plan.getId()).orElseThrow().getPeriod().endsOn()).isNull();
+
+        repository().save(owner(), plan.withPeriod(null));
+        assertThat(repository().findById(owner(), plan.getId()).orElseThrow().getPeriod()).isNull();
     }
 
     @Test

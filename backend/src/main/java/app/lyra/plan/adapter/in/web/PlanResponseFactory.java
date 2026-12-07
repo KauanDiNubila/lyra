@@ -25,6 +25,8 @@ class PlanResponseFactory {
                 plan.getId(),
                 plan.getName(),
                 plan.isActive(),
+                plan.getPeriod() == null ? null : plan.getPeriod().startsOn(),
+                plan.getPeriod() == null ? null : plan.getPeriod().endsOn(),
                 TargetsJson.from(plan.getTargets()),
                 plan.getMeals().stream().map(meal -> mealOf(meal, foods)).toList());
     }
