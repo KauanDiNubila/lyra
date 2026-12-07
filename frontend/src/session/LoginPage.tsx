@@ -22,7 +22,7 @@ export function LoginPage() {
       {failed && (
         <Alert variant="destructive">
           <AlertTitle>Não foi possível entrar</AlertTitle>
-          <AlertDescription>Use uma conta Google com o e-mail verificado e tente de novo.</AlertDescription>
+          <AlertDescription>Algo deu errado no login com o Google. Tente de novo.</AlertDescription>
         </Alert>
       )}
       <Button asChild size="lg">

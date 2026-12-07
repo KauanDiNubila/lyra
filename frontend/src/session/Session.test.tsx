@@ -107,7 +107,7 @@ describe('the sign in page', () => {
     render(<App />)
 
     expect(await screen.findByText('Não foi possível entrar')).toBeInTheDocument()
-    expect(screen.getByText('Use uma conta Google com o e-mail verificado e tente de novo.')).toBeInTheDocument()
+    expect(screen.getByText('Algo deu errado no login com o Google. Tente de novo.')).toBeInTheDocument()
     await waitFor(() => expect(window.location.search).toBe(''))
   })
 })
