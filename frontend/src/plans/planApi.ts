@@ -14,10 +14,14 @@ export type PlanSummary = {
   active: boolean
 }
 
-export type PlanItem = {
+export type PlanAlternative = {
   foodId: string
   foodName: string
   quantity: Quantity
+}
+
+export type PlanItem = PlanAlternative & {
+  alternatives: PlanAlternative[]
 }
 
 export type PlanMeal = {
@@ -37,7 +41,7 @@ export type PlanRequest = {
   meals: {
     name: string
     time: string | null
-    items: { foodId: string; quantity: Quantity }[]
+    items: { foodId: string; quantity: Quantity; alternatives: { foodId: string; quantity: Quantity }[] }[]
   }[]
 }
 

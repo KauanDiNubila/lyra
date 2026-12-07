@@ -1758,6 +1758,18 @@
           }
         }
       },
+      "PlanAlternativeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "foodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quantity" : {
+            "$ref" : "#/components/schemas/QuantityJson"
+          }
+        }
+      },
       "PlanItemRequest" : {
         "type" : "object",
         "properties" : {
@@ -1767,6 +1779,12 @@
           },
           "quantity" : {
             "$ref" : "#/components/schemas/QuantityJson"
+          },
+          "alternatives" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanAlternativeRequest"
+            }
           }
         }
       },
@@ -1834,6 +1852,21 @@
           }
         }
       },
+      "PlanAlternativeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "foodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "foodName" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "$ref" : "#/components/schemas/QuantityJson"
+          }
+        }
+      },
       "PlanItemResponse" : {
         "type" : "object",
         "properties" : {
@@ -1846,6 +1879,12 @@
           },
           "quantity" : {
             "$ref" : "#/components/schemas/QuantityJson"
+          },
+          "alternatives" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanAlternativeResponse"
+            }
           }
         }
       },

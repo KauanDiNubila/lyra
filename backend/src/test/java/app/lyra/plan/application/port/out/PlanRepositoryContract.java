@@ -4,6 +4,7 @@ import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Quantity;
 import app.lyra.plan.domain.DailyTargets;
 import app.lyra.plan.domain.DietPlan;
+import app.lyra.plan.domain.PlannedAlternative;
 import app.lyra.plan.domain.PlannedItem;
 import app.lyra.plan.domain.PlannedMeal;
 import app.lyra.shared.domain.UserId;
@@ -88,6 +89,30 @@ public interface PlanRepositoryContract {
 
         repository().save(owner(), plan.deactivated());
         assertThat(repository().findActive(owner())).isEmpty();
+    }
+
+    @Test
+    default void savesTheAlternativesOfAnItemInOrderAndReplacesThem() {
+        UUID riceId = savedFoodId();
+        PlannedAlternative potato = new PlannedAlternative(savedFoodId(), new Quantity(new BigDecimal("400"), MeasurementUnit.GRAM));
+        PlannedAlternative pasta = new PlannedAlternative(savedFoodId(), new Quantity(new BigDecimal("1.5"), MeasurementUnit.PORTION));
+        Quantity rice = new Quantity(new BigDecimal("320"), MeasurementUnit.GRAM);
+        PlannedMeal lunch = new PlannedMeal("Almoço", null, List.of(new PlannedItem(riceId, rice, List.of(potato, pasta))));
+        DietPlan plan = DietPlan.create("Cutting", targets("2000"), List.of(lunch));
+        repository().save(owner(), plan);
+
+        List<PlannedAlternative> found = repository().findById(owner(), plan.getId()).orElseThrow()
+                .getMeals().get(0).items().get(0).alternatives();
+        assertThat(found).extracting(PlannedAlternative::foodId).containsExactly(potato.foodId(), pasta.foodId());
+        assertThat(found.get(0).quantity().amount()).isEqualByComparingTo("400");
+        assertThat(found.get(1).quantity().amount()).isEqualByComparingTo("1.5");
+        assertThat(found.get(1).quantity().unit()).isEqualTo(MeasurementUnit.PORTION);
+
+        PlannedMeal withoutPasta = new PlannedMeal("Almoço", null, List.of(new PlannedItem(riceId, rice, List.of(potato))));
+        repository().save(owner(), plan.withContent("Cutting", targets("2000"), List.of(withoutPasta)));
+
+        assertThat(repository().findById(owner(), plan.getId()).orElseThrow().getMeals().get(0).items().get(0).alternatives())
+                .extracting(PlannedAlternative::foodId).containsExactly(potato.foodId());
     }
 
     @Test

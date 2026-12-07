@@ -6,12 +6,14 @@ import type { PlanSummary } from './planApi.ts'
 import { PlansPage } from './PlansPage.tsx'
 import { bulking, cutting, summary } from './testSupport.ts'
 
+const potato = { ...rice, id: 'potato', name: 'Batata, inglesa, cozida' }
+
 function serve(plans: PlanSummary[] = [summary(bulking), summary(cutting)]) {
   fetchMock.mockImplementation(async (url, init) => {
     const path = String(url)
     const method = init?.method ?? 'GET'
     if (path === '/api/plans' && method === 'GET') return jsonResponse(plans)
-    if (path.startsWith('/api/foods?query=')) return jsonResponse([rice])
+    if (path.startsWith('/api/foods?query=')) return jsonResponse(path.includes('batata') ? [potato] : [rice])
     if (method === 'DELETE') return new Response(null, { status: 204 })
     if (path === '/api/plans/plan-1') return jsonResponse(cutting)
     return jsonResponse(cutting, method === 'POST' ? 201 : 200)
@@ -102,13 +104,18 @@ describe('the plan editor', () => {
     fireEvent.change(within(form).getByRole('searchbox', { name: 'Buscar alimento' }), { target: { value: 'arroz' } })
     fireEvent.click(await within(form).findByRole('button', { name: /^Arroz, tipo 1, cozido/ }))
     type(form, 'Quantidade de Arroz, tipo 1, cozido (g)', '180')
+    fireEvent.click(within(form).getByRole('button', { name: 'Adicionar substituição de Arroz, tipo 1, cozido' }))
+    fireEvent.change(within(form).getByRole('searchbox', { name: 'Buscar alimento' }), { target: { value: 'batata' } })
+    fireEvent.click(await within(form).findByRole('button', { name: /^Batata, inglesa, cozida/ }))
+    type(form, 'Quantidade de Batata, inglesa, cozida (g)', '400')
+    expect(within(form).getByRole('list', { name: 'Substituições de Arroz, tipo 1, cozido' })).toHaveTextContent('Batata')
     fireEvent.click(save)
 
     await waitFor(() => expect(calls('/api/plans', 'POST')).toHaveLength(1))
     expect(body('/api/plans', 'POST')).toEqual({
       name: 'Manutenção',
       targets: { kcal: 2200, protein: 150, carbohydrate: 250, fat: 70 },
-      meals: [{ name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 180, unit: 'GRAM' } }] }],
+      meals: [{ name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 180, unit: 'GRAM' }, alternatives: [{ foodId: 'potato', quantity: { amount: 400, unit: 'GRAM' } }] }] }],
     })
     await waitFor(() => expect(screen.queryByRole('form', { name: 'Plano' })).not.toBeInTheDocument())
   })
@@ -125,6 +132,21 @@ describe('the plan editor', () => {
 
     await waitFor(() => expect(calls('/api/plans/plan-1', 'PUT')).toHaveLength(1))
     expect(body('/api/plans/plan-1', 'PUT').meals.map((meal: { name: string }) => meal.name)).toEqual(['Almoço'])
+  })
+
+  it('keeps the substitutions of a loaded plan and removes one', async () => {
+    serve()
+    render(<PlansPage />)
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Editar' }))[0])
+    const form = await screen.findByRole('form', { name: 'Plano' })
+    const substitutions = within(form).getByRole('list', { name: 'Substituições de Arroz, tipo 1, cozido' })
+    expect(within(substitutions).getByLabelText('Quantidade de Batata, inglesa, cozida (g)')).toHaveValue(400)
+
+    fireEvent.click(within(substitutions).getByRole('button', { name: 'Remover Batata, inglesa, cozida' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar plano' }))
+
+    await waitFor(() => expect(calls('/api/plans/plan-1', 'PUT')).toHaveLength(1))
+    expect(body('/api/plans/plan-1', 'PUT').meals[0].items[0].alternatives).toEqual([])
   })
 
   it('builds the time options only once a time select opens', async () => {

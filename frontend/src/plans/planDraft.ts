@@ -2,12 +2,16 @@ export type ISOTimeString = `${number}:${number}`
 import type { MeasurementUnit } from '../foods/foodApi.ts'
 import type { Plan, PlanRequest } from './planApi.ts'
 
-export type ItemDraft = {
+export type AlternativeDraft = {
   key: number
   foodId: string
   foodName: string
   unit: MeasurementUnit
   amount: number | null
+}
+
+export type ItemDraft = AlternativeDraft & {
+  alternatives: AlternativeDraft[]
 }
 
 export type MealDraft = {
@@ -57,6 +61,13 @@ export function formFromPlan(plan: Plan): PlanFormState {
         foodName: item.foodName,
         unit: item.quantity.unit,
         amount: item.quantity.amount,
+        alternatives: item.alternatives.map((alternative) => ({
+          key: newKey(),
+          foodId: alternative.foodId,
+          foodName: alternative.foodName,
+          unit: alternative.quantity.unit,
+          amount: alternative.quantity.amount,
+        })),
       })),
     })),
   }
@@ -77,7 +88,14 @@ export function toRequest(form: PlanFormState): PlanRequest | null {
     const items: PlanRequest['meals'][number]['items'] = []
     for (const item of meal.items) {
       if (item.amount === null || item.amount <= 0) return null
-      items.push({ foodId: item.foodId, quantity: { amount: item.amount, unit: item.unit } })
+      const alternatives: PlanRequest['meals'][number]['items'][number]['alternatives'] = []
+      const usedFoods = new Set([item.foodId])
+      for (const alternative of item.alternatives) {
+        if (alternative.amount === null || alternative.amount <= 0 || usedFoods.has(alternative.foodId)) return null
+        usedFoods.add(alternative.foodId)
+        alternatives.push({ foodId: alternative.foodId, quantity: { amount: alternative.amount, unit: alternative.unit } })
+      }
+      items.push({ foodId: item.foodId, quantity: { amount: item.amount, unit: item.unit }, alternatives })
     }
     meals.push({ name: mealName, time: meal.time, items })
   }

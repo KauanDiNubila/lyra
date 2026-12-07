@@ -1,13 +1,19 @@
 package app.lyra.plan.application.service;
 
 import app.lyra.food.application.port.in.FindFoodsByIdsUseCase;
+import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodNotFoundException;
+import app.lyra.food.domain.MeasurementUnit;
+import app.lyra.food.domain.Quantity;
 import app.lyra.plan.domain.DietPlan;
+import app.lyra.plan.domain.PlannedAlternative;
+import app.lyra.plan.domain.PlannedItem;
 import app.lyra.plan.domain.PlannedMeal;
 import app.lyra.shared.domain.InvalidInputException;
 import app.lyra.shared.domain.UserId;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -63,6 +69,33 @@ class CreatePlanServiceTest {
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Quantity of Arroz must be in GRAM");
         assertThat(repository.findAll(USER)).isEmpty();
+    }
+
+    @Test
+    void savesNothingWhenTheUnitOfAnAlternativeIsNotTheFoodUnit() {
+        Food potato = Food.custom("Batata", new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM), RICE.getNutrients());
+        PlannedAlternative inPortions = new PlannedAlternative(potato.getId(), new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION));
+        PlannedItem rice = new PlannedItem(RICE.getId(), riceInGrams("150").quantity(), List.of(inPortions));
+        CreatePlanService service = serviceFinding((userId, ids) -> Map.of(RICE.getId(), RICE, potato.getId(), potato));
+        List<PlannedMeal> meals = List.of(meal("Almoço", rice));
+
+        assertThatThrownBy(() -> service.create(USER, "Cutting", targets(), meals))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("Quantity of Batata must be in GRAM");
+        assertThat(repository.findAll(USER)).isEmpty();
+    }
+
+    @Test
+    void savesTheAlternativesOfAnItem() {
+        Food potato = Food.custom("Batata", new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM), RICE.getNutrients());
+        PlannedAlternative alternative = new PlannedAlternative(potato.getId(), new Quantity(new BigDecimal("400"), MeasurementUnit.GRAM));
+        PlannedItem rice = new PlannedItem(RICE.getId(), riceInGrams("150").quantity(), List.of(alternative));
+        CreatePlanService service = serviceFinding((userId, ids) -> Map.of(RICE.getId(), RICE, potato.getId(), potato));
+
+        DietPlan plan = service.create(USER, "Cutting", targets(), List.of(meal("Almoço", rice)));
+
+        assertThat(repository.findById(USER, plan.getId()).orElseThrow().getMeals().getFirst().items().getFirst().alternatives())
+                .containsExactly(alternative);
     }
 
     @Test

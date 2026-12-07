@@ -4,6 +4,7 @@ import app.lyra.food.domain.Quantity;
 import app.lyra.plan.application.port.out.PlanRepository;
 import app.lyra.plan.domain.DailyTargets;
 import app.lyra.plan.domain.DietPlan;
+import app.lyra.plan.domain.PlannedAlternative;
 import app.lyra.plan.domain.PlannedItem;
 import app.lyra.plan.domain.PlannedMeal;
 import app.lyra.shared.domain.UserId;
@@ -126,6 +127,19 @@ class PlanPersistenceAdapter implements PlanRepository {
         entity.setFoodId(item.foodId());
         entity.setQuantityAmount(item.quantity().amount());
         entity.setQuantityUnit(item.quantity().unit());
+        List<PlannedAlternative> alternatives = item.alternatives();
+        entity.setAlternatives(IntStream.range(0, alternatives.size())
+                .mapToObj(index -> toEntity(entity.getId(), alternatives.get(index), index)).toList());
+        return entity;
+    }
+
+    private static PlannedAlternativeJpaEntity toEntity(UUID itemId, PlannedAlternative alternative, int order) {
+        PlannedAlternativeJpaEntity entity = new PlannedAlternativeJpaEntity();
+        entity.setId(childId(itemId, order));
+        entity.setAlternativeOrder(order);
+        entity.setFoodId(alternative.foodId());
+        entity.setQuantityAmount(alternative.quantity().amount());
+        entity.setQuantityUnit(alternative.quantity().unit());
         return entity;
     }
 
@@ -151,6 +165,13 @@ class PlanPersistenceAdapter implements PlanRepository {
     }
 
     private static PlannedItem toDomain(PlannedItemJpaEntity entity) {
-        return new PlannedItem(entity.getFoodId(), new Quantity(entity.getQuantityAmount(), entity.getQuantityUnit()));
+        return new PlannedItem(
+                entity.getFoodId(),
+                new Quantity(entity.getQuantityAmount(), entity.getQuantityUnit()),
+                entity.getAlternatives().stream().map(PlanPersistenceAdapter::toDomain).toList());
+    }
+
+    private static PlannedAlternative toDomain(PlannedAlternativeJpaEntity entity) {
+        return new PlannedAlternative(entity.getFoodId(), new Quantity(entity.getQuantityAmount(), entity.getQuantityUnit()));
     }
 }

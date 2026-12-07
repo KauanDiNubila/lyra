@@ -196,6 +196,28 @@ class PlanApiTest {
     }
 
     @Test
+    void anItemKeepsItsSubstitutionsAndReplacingThePlanLeavesNoneBehind() throws Exception {
+        List<String> foods = tacoFoodIds();
+        String rice = "{\"foodId\": \"%s\", \"quantity\": {\"amount\": 320, \"unit\": \"GRAM\"}, \"alternatives\": [%s]}"
+                .formatted(foods.get(0), item(foods.get(1), "400"));
+        String id = createPlan(plan("Cutting", meal("Almoço", null, rice)));
+
+        perform(get("/api/plans/" + id))
+                .andExpect(jsonPath("$.meals[0].items[0].alternatives.length()").value(1))
+                .andExpect(jsonPath("$.meals[0].items[0].alternatives[0].foodId").value(foods.get(1)))
+                .andExpect(jsonPath("$.meals[0].items[0].alternatives[0].foodName").isString())
+                .andExpect(jsonPath("$.meals[0].items[0].alternatives[0].quantity.amount").value(400));
+        assertThat(count("planned_item_alternative")).isEqualTo(1);
+
+        assertThat(replace(id, plan("Cutting", meal("Almoço", null, item(foods.get(0), "320"))))).isEqualTo(200);
+        assertThat(count("planned_item_alternative")).isZero();
+
+        String inPortions = "{\"foodId\": \"%s\", \"quantity\": {\"amount\": 320, \"unit\": \"GRAM\"}, \"alternatives\": [%s]}"
+                .formatted(foods.get(0), "{\"foodId\": \"%s\", \"quantity\": {\"amount\": 1, \"unit\": \"PORTION\"}}".formatted(foods.get(1)));
+        assertThat(replace(id, plan("Cutting", meal("Almoço", null, inPortions)))).isEqualTo(400);
+    }
+
+    @Test
     void deletingAPlanRemovesItsMealsAndItemsAndKeepsTheOtherPlans() throws Exception {
         List<String> foods = tacoFoodIds();
         String doomed = createPlan(plan("Cutting",

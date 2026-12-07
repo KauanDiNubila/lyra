@@ -135,7 +135,7 @@ class PlanPersistenceAdapterTest implements PlanRepositoryContract {
 
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    void listingPlansLoadsTheirMealsAndItemsInBatches() {
+    void listingPlansLoadsTheirMealsItemsAndAlternativesInBatches() {
         for (int index = 0; index < 5; index++) {
             adapter.save(owner, plan("Plano " + index));
         }
@@ -144,7 +144,7 @@ class PlanPersistenceAdapterTest implements PlanRepositoryContract {
 
         assertThat(adapter.findAll(owner)).hasSize(5);
 
-        assertThat(statistics.getPrepareStatementCount()).isLessThanOrEqualTo(3);
+        assertThat(statistics.getPrepareStatementCount()).isLessThanOrEqualTo(4);
     }
 
     private List<UUID> childIds() {
