@@ -49,6 +49,7 @@ A restrição principal é custo: nada pode gerar cobrança. A conta da Oracle �
 - O Flyway cria o schema na primeira subida, como nos testes.
 - A conexão usa `sslmode=require`.
 - O Neon desliga o banco depois de alguns minutos parado. A primeira requisição depois disso demora cerca de um segundo a mais, o que é aceitável para um diário pessoal.
+- O plano gratuito dá 100 CU-horas por mês, o que só é suficiente se o banco puder dormir. Por padrão o HikariCP mantém 10 conexões abertas e as testa a cada 2 minutos, e o banco ficaria acordado o mês inteiro. Por isso o pool não mantém conexão ociosa (`minimum-idle=0`), fecha as que passam 1 minuto paradas (`idle-timeout`) e não as testa em segundo plano (`keepalive-time=0`). O preço é abrir uma conexão nova na primeira requisição depois de uma pausa.
 
 ### Configuração do backend
 
