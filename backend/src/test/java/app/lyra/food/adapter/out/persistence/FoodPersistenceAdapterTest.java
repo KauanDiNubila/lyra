@@ -8,6 +8,8 @@ import app.lyra.food.domain.Barcode;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodSearchQuery;
 import app.lyra.food.domain.FoodSource;
+import app.lyra.food.domain.HouseholdMeasure;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.Quantity;
@@ -30,7 +32,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.sql.DataSource;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CyclicBarrier;
@@ -39,6 +43,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -80,6 +85,30 @@ class FoodPersistenceAdapterTest implements FoodRepositoryContract {
     @Override
     public void seedCatalog(Food food) {
         insertCatalog(food, false);
+    }
+
+    @Override
+    public void seedMeasure(HouseholdMeasure measure) {
+        jdbc.sql("""
+                        insert into household_measure (id, food_id, name, plural_name, amount, source_url, checked_on)
+                        values (:id, :food, :name, :pluralName, :amount, 'https://example.com', current_date)
+                        """)
+                .param("id", measure.id())
+                .param("food", measure.foodId())
+                .param("name", measure.measure().name())
+                .param("pluralName", measure.measure().pluralName())
+                .param("amount", measure.measure().amount())
+                .update();
+    }
+
+    @Test
+    void theSeededMeasuresOfTheMeasuresFileAreInTheDatabase() {
+        UUID silverBanana = UUID.nameUUIDFromBytes("taco:182".getBytes(StandardCharsets.UTF_8));
+
+        assertThat(adapter.findMeasures(owner, List.of(silverBanana)))
+                .extracting(HouseholdMeasure::measure, HouseholdMeasure::own)
+                .containsExactly(tuple(
+                        new Measure("unidade", "unidades", new BigDecimal("75")), false));
     }
 
     @Override

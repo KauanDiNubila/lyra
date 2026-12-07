@@ -50,6 +50,10 @@ public class Food {
         return Integer.parseInt(reference);
     }
 
+    public boolean acceptsMeasures() {
+        return referenceAmount.unit() != MeasurementUnit.PORTION;
+    }
+
     public boolean hasSameDataAs(Food other) {
         return name.equalsIgnoreCase(other.name)
                 && referenceAmount.sameAs(other.referenceAmount)

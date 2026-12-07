@@ -1,0 +1,19 @@
+food_reference	name	plural_name	amount	source_url	checked_on
+taco:3	colher de sopa	colheres de sopa	25	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=35	2026-12-07
+taco:3	colher de servir	colheres de servir	45	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=35	2026-12-07
+taco:3	escumadeira	escumadeiras	85	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=35	2026-12-07
+taco:52	fatia	fatias	25	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=394	2026-12-07
+taco:88	fatia	fatias	70	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=51	2026-12-07
+taco:88	unidade	unidades	355	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=51	2026-12-07
+taco:91	colher de sopa	colheres de sopa	30	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=61	2026-12-07
+taco:91	unidade	unidades	140	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=61	2026-12-07
+taco:129	colher de sopa	colheres de sopa	30	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=54	2026-12-07
+taco:129	pedaço	pedaços	100	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=54	2026-12-07
+taco:164	fatia	fatias	75	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=158	2026-12-07
+taco:182	unidade	unidades	75	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=153	2026-12-07
+taco:222	unidade	unidades	150	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=160	2026-12-07
+taco:225	fatia	fatias	170	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=160	2026-12-07
+taco:260	colher de chá	colheres de chá	2	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=473	2026-12-07
+taco:260	colher de sopa	colheres de sopa	8	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=473	2026-12-07
+taco:488	unidade	unidades	45	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=362	2026-12-07
+taco:533	pedaço	pedaços	135	https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf#page=192	2026-12-07

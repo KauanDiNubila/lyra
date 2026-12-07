@@ -16,6 +16,16 @@ class FoodTest {
             new BigDecimal("128.3"), new BigDecimal("2.5"), new BigDecimal("28.1"), new BigDecimal("0.2"), null, null);
 
     @Test
+    void onlyAFoodMeasuredInGramsOrMillilitersAcceptsHouseholdMeasures() {
+        Quantity onePortion = new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION);
+        Quantity hundredMilliliters = new Quantity(new BigDecimal("100"), MeasurementUnit.MILLILITER);
+
+        assertThat(Food.custom("Arroz", HUNDRED_GRAMS, RICE).acceptsMeasures()).isTrue();
+        assertThat(Food.custom("Leite", hundredMilliliters, RICE).acceptsMeasures()).isTrue();
+        assertThat(Food.custom("Rap10", onePortion, RICE).acceptsMeasures()).isFalse();
+    }
+
+    @Test
     void customFoodGetsAnIdAndTheCustomSource() {
         Food food = Food.custom("  Arroz da casa  ", HUNDRED_GRAMS, RICE);
 

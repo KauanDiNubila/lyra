@@ -4,6 +4,8 @@ import app.lyra.food.domain.Barcode;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodSearchQuery;
 import app.lyra.food.domain.FoodSource;
+import app.lyra.food.domain.HouseholdMeasure;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.Quantity;
@@ -32,6 +34,8 @@ public interface FoodRepositoryContract {
     void seedTaco(Food food);
 
     void seedCatalog(Food food);
+
+    void seedMeasure(HouseholdMeasure measure);
 
     @Test
     default void findsFoodsMatchingEveryTermIgnoringAccentsAndCase() {
@@ -286,6 +290,47 @@ public interface FoodRepositoryContract {
         assertThat(repository().findAllById(otherOwner(), List.of(taco.getId()))).containsExactly(taco);
         assertThat(names(repository().search(otherOwner(), FoodSearchQuery.of("quimera publico"), 20)))
                 .containsExactly("Quimera publico");
+    }
+
+    @Test
+    default void findsTheSeededMeasuresAndTheOwnOnesOfEachUserBySize() {
+        Food bread = food("Quimera pão", FoodSource.TACO);
+        seedTaco(bread);
+        HouseholdMeasure slice = new HouseholdMeasure(UUID.randomUUID(), bread.getId(), measure("fatia", "25"), false);
+        seedMeasure(slice);
+        HouseholdMeasure loaf = HouseholdMeasure.create(bread.getId(), measure("pão", "500"));
+        HouseholdMeasure crumb = HouseholdMeasure.create(bread.getId(), measure("migalha", "1"));
+        repository().saveMeasure(owner(), loaf);
+        repository().saveMeasure(otherOwner(), crumb);
+
+        assertThat(repository().findMeasures(owner(), List.of(bread.getId()))).containsExactly(slice, loaf);
+        assertThat(repository().findMeasures(otherOwner(), List.of(bread.getId())))
+                .containsExactly(crumb, slice);
+    }
+
+    @Test
+    default void findsNoMeasureWithoutFoods() {
+        assertThat(repository().findMeasures(owner(), List.of())).isEmpty();
+    }
+
+    @Test
+    default void deletesOnlyAMeasureOfTheUserOnTheGivenFood() {
+        Food bread = food("Quimera pão", FoodSource.TACO);
+        seedTaco(bread);
+        HouseholdMeasure seeded = new HouseholdMeasure(UUID.randomUUID(), bread.getId(), measure("fatia", "25"), false);
+        seedMeasure(seeded);
+        HouseholdMeasure own = HouseholdMeasure.create(bread.getId(), measure("pão", "500"));
+        repository().saveMeasure(owner(), own);
+
+        assertThat(repository().deleteMeasure(otherOwner(), bread.getId(), own.id())).isFalse();
+        assertThat(repository().deleteMeasure(owner(), bread.getId(), seeded.id())).isFalse();
+        assertThat(repository().deleteMeasure(owner(), UUID.randomUUID(), own.id())).isFalse();
+        assertThat(repository().deleteMeasure(owner(), bread.getId(), own.id())).isTrue();
+        assertThat(repository().findMeasures(owner(), List.of(bread.getId()))).containsExactly(seeded);
+    }
+
+    private static Measure measure(String name, String amount) {
+        return new Measure(name, name + "s", new BigDecimal(amount));
     }
 
     private List<Food> search(String query) {

@@ -5,6 +5,8 @@ import app.lyra.food.domain.Barcode;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodSearchQuery;
 import app.lyra.food.domain.FoodSource;
+import app.lyra.food.domain.HouseholdMeasure;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.Quantity;
 import app.lyra.food.domain.SearchText;
@@ -157,6 +159,49 @@ class FoodPersistenceAdapter implements FoodRepository {
         });
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<HouseholdMeasure> findMeasures(UserId user, Collection<UUID> foodIds) {
+        if (foodIds.isEmpty()) {
+            return List.of();
+        }
+        return entityManager
+                .createQuery("""
+                        select m from HouseholdMeasureJpaEntity m
+                        where m.foodId in :foods and (m.userId is null or m.userId = :user)
+                        order by m.amount, m.name
+                        """, HouseholdMeasureJpaEntity.class)
+                .setParameter("foods", foodIds)
+                .setParameter("user", user.value())
+                .getResultList().stream()
+                .map(entity -> toDomain(entity, user))
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public void saveMeasure(UserId owner, HouseholdMeasure measure) {
+        HouseholdMeasureJpaEntity entity = new HouseholdMeasureJpaEntity();
+        entity.setId(measure.id());
+        entity.setFoodId(measure.foodId());
+        entity.setUserId(owner.value());
+        entity.setName(measure.measure().name());
+        entity.setPluralName(measure.measure().pluralName());
+        entity.setAmount(measure.measure().amount());
+        entityManager.persist(entity);
+    }
+
+    @Override
+    @Transactional
+    public boolean deleteMeasure(UserId owner, UUID foodId, UUID measureId) {
+        return entityManager
+                .createQuery("delete from HouseholdMeasureJpaEntity m where m.id = :id and m.foodId = :food and m.userId = :owner")
+                .setParameter("id", measureId)
+                .setParameter("food", foodId)
+                .setParameter("owner", owner.value())
+                .executeUpdate() == 1;
+    }
+
     private void lockProduct(Barcode barcode) {
         entityManager.createNativeQuery("select count(*) from (select pg_advisory_xact_lock(:barcode, :namespace)) as locked")
                 .setParameter("barcode", barcode.value().hashCode())
@@ -196,6 +241,12 @@ class FoodPersistenceAdapter implements FoodRepository {
                 new Nutrients(entity.getKcal(), entity.getProtein(), entity.getCarbohydrate(), entity.getFat(),
                         entity.getFiber(), entity.getSodium()),
                 referenceOf(entity));
+    }
+
+    private static HouseholdMeasure toDomain(HouseholdMeasureJpaEntity entity, UserId user) {
+        return new HouseholdMeasure(entity.getId(), entity.getFoodId(),
+                new Measure(entity.getName(), entity.getPluralName(), entity.getAmount()),
+                user.value().equals(entity.getUserId()));
     }
 
     private static String referenceOf(FoodJpaEntity entity) {
