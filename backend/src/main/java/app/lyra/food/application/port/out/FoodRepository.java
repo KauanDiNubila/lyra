@@ -24,5 +24,9 @@ public interface FoodRepository {
 
     Optional<Food> findByBarcode(Barcode barcode);
 
+    Optional<Food> findTaco(int number);
+
+    Optional<Food> findCatalog(String slug);
+
     Food saveProduct(Barcode barcode, Food product);
 }

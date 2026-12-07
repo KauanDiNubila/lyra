@@ -39,9 +39,29 @@ class InMemoryFoodRepository implements FoodRepository {
         foods.add(new Stored(null, food, null));
     }
 
+    void seedCatalog(Food food) {
+        foods.add(new Stored(null, food, null));
+    }
+
     @Override
     public Optional<Food> findByBarcode(Barcode barcode) {
         return foods.stream().filter(stored -> barcode.equals(stored.barcode())).map(Stored::food).findFirst();
+    }
+
+    @Override
+    public Optional<Food> findTaco(int number) {
+        return foods.stream()
+                .map(Stored::food)
+                .filter(food -> food.getSource() == FoodSource.TACO && String.valueOf(number).equals(food.getReference()))
+                .findFirst();
+    }
+
+    @Override
+    public Optional<Food> findCatalog(String slug) {
+        return foods.stream()
+                .map(Stored::food)
+                .filter(food -> food.getSource() == FoodSource.CATALOG && slug.equals(food.getReference()))
+                .findFirst();
     }
 
     @Override
@@ -50,8 +70,10 @@ class InMemoryFoodRepository implements FoodRepository {
             throw new IllegalArgumentException("Only products of the Open Food Facts are saved by barcode");
         }
         return findByBarcode(barcode).orElseGet(() -> {
-            foods.add(new Stored(null, product, barcode));
-            return product;
+            Food stored = new Food(product.getId(), product.getName(), product.getSource(), product.getReferenceAmount(),
+                    product.getNutrients(), barcode.value());
+            foods.add(new Stored(null, stored, barcode));
+            return stored;
         });
     }
 

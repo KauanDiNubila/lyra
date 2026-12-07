@@ -3,7 +3,7 @@ import type { Quantity } from '../foods/foodApi.ts'
 import type { Plan, PlanRequest, PlanSummary } from '../plans/planApi.ts'
 import type { DiaryState } from './mockDiary.ts'
 
-export type PlanItem = { foodId: string; quantity: Quantity }
+export type PlanItem = { foodId: string; quantity: Quantity; alternatives: { foodId: string; quantity: Quantity }[] }
 
 export type MockPlan = {
   id: string
@@ -19,10 +19,10 @@ export const MOCK_PLAN: MockPlan = {
   active: true,
   targets: { kcal: 2000, protein: 140, carbohydrate: 220, fat: 60 },
   meals: [
-    { name: 'Café da manhã', time: '07:30', items: [{ foodId: 'oats', quantity: { amount: 40, unit: 'GRAM' } }, { foodId: 'banana', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'egg', quantity: { amount: 100, unit: 'GRAM' } }] },
-    { name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'beans', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'chicken', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' } }] },
-    { name: 'Lanche', time: '16:00', items: [{ foodId: 'yogurt', quantity: { amount: 170, unit: 'GRAM' } }] },
-    { name: 'Jantar', time: '20:00', items: [{ foodId: 'rice', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'fish', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' } }] },
+    { name: 'Café da manhã', time: '07:30', items: [{ foodId: 'oats', quantity: { amount: 40, unit: 'GRAM' }, alternatives: [] }, { foodId: 'banana', quantity: { amount: 100, unit: 'GRAM' }, alternatives: [] }, { foodId: 'egg', quantity: { amount: 100, unit: 'GRAM' }, alternatives: [] }] },
+    { name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 150, unit: 'GRAM' }, alternatives: [{ foodId: 'potato', quantity: { amount: 370, unit: 'GRAM' } }, { foodId: 'pasta', quantity: { amount: 120, unit: 'GRAM' } }] }, { foodId: 'beans', quantity: { amount: 100, unit: 'GRAM' }, alternatives: [] }, { foodId: 'chicken', quantity: { amount: 150, unit: 'GRAM' }, alternatives: [] }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' }, alternatives: [] }] },
+    { name: 'Lanche', time: '16:00', items: [{ foodId: 'yogurt', quantity: { amount: 170, unit: 'GRAM' }, alternatives: [] }] },
+    { name: 'Jantar', time: '20:00', items: [{ foodId: 'rice', quantity: { amount: 100, unit: 'GRAM' }, alternatives: [] }, { foodId: 'fish', quantity: { amount: 150, unit: 'GRAM' }, alternatives: [{ foodId: 'chicken', quantity: { amount: 120, unit: 'GRAM' } }] }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' }, alternatives: [] }] },
   ],
 }
 
@@ -44,7 +44,11 @@ export function planOf(state: DiaryState, id: string): Plan | null {
     ...plan,
     meals: plan.meals.map((meal) => ({
       ...meal,
-      items: meal.items.map((item) => ({ ...item, foodName: foodName(item.foodId) })),
+      items: meal.items.map((item) => ({
+        ...item,
+        foodName: foodName(item.foodId),
+        alternatives: item.alternatives.map((alternative) => ({ ...alternative, foodName: foodName(alternative.foodId) })),
+      })),
     })),
   }
 }
@@ -67,4 +71,55 @@ export function removePlan(state: DiaryState, id: string): boolean {
   const before = state.plans.length
   state.plans = state.plans.filter((item) => item.id !== id)
   return state.plans.length < before
+}
+
+type MockFileFood = { taco?: number; name?: string }
+type MockFileQuantity = { food: MockFileFood; quantity: Quantity }
+type MockFile = {
+  version: number
+  name: string
+  targets: Macros
+  meals: { name: string; time: string | null; items: (MockFileQuantity & { alternatives?: MockFileQuantity[] })[] }[]
+}
+
+export function planFileOf(state: DiaryState, id: string): MockFile | null {
+  const plan = planOf(state, id)
+  if (!plan) return null
+  const fileFood = (foodId: string, name: string) => ({ taco: state.foods.findIndex((food) => food.id === foodId) + 1, name })
+  return {
+    version: 1,
+    name: plan.name,
+    targets: plan.targets,
+    meals: plan.meals.map((meal) => ({
+      name: meal.name,
+      time: meal.time,
+      items: meal.items.map((item) => ({
+        food: fileFood(item.foodId, item.foodName),
+        quantity: item.quantity,
+        alternatives: item.alternatives.map((alternative) => ({ food: fileFood(alternative.foodId, alternative.foodName), quantity: alternative.quantity })),
+      })),
+    })),
+  }
+}
+
+export function importPlanFile(state: DiaryState, file: MockFile): Plan | string {
+  if (file.version !== 1) return 'Only version 1 of the plan file is supported'
+  const missing = file.meals.flatMap((meal) => meal.items.flatMap((item) => [item, ...(item.alternatives ?? [])]))
+    .find(({ food }) => !food.taco || !state.foods[food.taco - 1])
+  if (missing) return `The mock only imports the foods it knows by number: ${missing.food.name ?? JSON.stringify(missing.food)}`
+  const foodId = (food: MockFileFood) => state.foods[food.taco! - 1].id
+  const request: PlanRequest = {
+    name: file.name,
+    targets: file.targets,
+    meals: file.meals.map((meal) => ({
+      name: meal.name,
+      time: meal.time,
+      items: meal.items.map((item) => ({
+        foodId: foodId(item.food),
+        quantity: item.quantity,
+        alternatives: (item.alternatives ?? []).map((alternative) => ({ foodId: foodId(alternative.food), quantity: alternative.quantity })),
+      })),
+    })),
+  }
+  return savePlan(state, null, request)!
 }

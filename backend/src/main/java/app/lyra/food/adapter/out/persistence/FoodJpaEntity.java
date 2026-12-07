@@ -39,4 +39,5 @@ class FoodJpaEntity {
     private BigDecimal fat;
     private BigDecimal fiber;
     private BigDecimal sodium;
+    private boolean discontinued;
 }

@@ -1,0 +1,152 @@
+package app.lyra.plan.application.service;
+
+import app.lyra.food.domain.Barcode;
+import app.lyra.food.domain.Food;
+import app.lyra.food.domain.FoodNotFoundException;
+import app.lyra.food.domain.FoodSource;
+import app.lyra.food.domain.MeasurementUnit;
+import app.lyra.food.domain.Nutrients;
+import app.lyra.food.domain.ProductNotFoundException;
+import app.lyra.food.domain.Quantity;
+import app.lyra.plan.domain.DietPlan;
+import app.lyra.plan.domain.PlanFile;
+import app.lyra.plan.domain.PlanFileAlternative;
+import app.lyra.plan.domain.PlanFileFood;
+import app.lyra.plan.domain.PlanFileItem;
+import app.lyra.plan.domain.PlanFileMeal;
+import app.lyra.plan.domain.PlannedItem;
+import app.lyra.shared.domain.InvalidInputException;
+import app.lyra.shared.domain.UserId;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import static app.lyra.plan.application.service.PlanTestData.targets;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class ImportPlanServiceTest {
+
+    private static final UserId USER = UserId.random();
+    private static final Quantity HUNDRED_GRAMS = new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM);
+    private static final Quantity THIRTY_GRAMS = new Quantity(new BigDecimal("30"), MeasurementUnit.GRAM);
+    private static final Nutrients NUTRIENTS = new Nutrients(new BigDecimal("120"), new BigDecimal("24"), new BigDecimal("3"),
+            new BigDecimal("1.5"), null, new BigDecimal("50"));
+    private static final Food RICE = new Food(UUID.randomUUID(), "Arroz, tipo 1, cozido", FoodSource.TACO, HUNDRED_GRAMS, NUTRIENTS, "3");
+    private static final Food BISCUIT = new Food(UUID.randomUUID(), "Biscoito", FoodSource.OPEN_FOOD_FACTS, HUNDRED_GRAMS, NUTRIENTS,
+            "7891000100103");
+    private static final Food WHEY = Food.custom("Whey", THIRTY_GRAMS, NUTRIENTS);
+    private static final Food WHOPPER = new Food(UUID.randomUUID(), "Whopper (Burger King)", FoodSource.CATALOG,
+            new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION), NUTRIENTS, "bk-whopper");
+    private static final PlanFileFood RICE_IN_FILE = new PlanFileFood.Taco(3, "Arroz, tipo 1, cozido");
+    private static final PlanFileFood BISCUIT_IN_FILE = new PlanFileFood.Product("7891000100103", "Biscoito");
+    private static final PlanFileFood WHEY_IN_FILE = new PlanFileFood.Custom("Whey", THIRTY_GRAMS, NUTRIENTS);
+    private static final PlanFileFood WHOPPER_IN_FILE = new PlanFileFood.Catalog("bk-whopper", "Whopper (Burger King)");
+
+    private final InMemoryPlanRepository repository = new InMemoryPlanRepository();
+    private final Map<UUID, Food> knownFoods = new HashMap<>(Map.of(RICE.getId(), RICE, BISCUIT.getId(), BISCUIT, WHEY.getId(), WHEY,
+            WHOPPER.getId(), WHOPPER));
+    private final List<String> customFoodsAskedFor = new ArrayList<>();
+
+    private final ImportPlanService service = new ImportPlanService(
+            number -> number == 3 ? Optional.of(RICE) : Optional.empty(),
+            slug -> slug.equals("bk-whopper") ? Optional.of(WHOPPER) : Optional.empty(),
+            (userId, code) -> {
+                if (!code.equals("7891000100103")) {
+                    throw ProductNotFoundException.missing(new Barcode(code));
+                }
+                return BISCUIT;
+            },
+            (userId, name, referenceAmount, nutrients) -> {
+                customFoodsAskedFor.add(name);
+                return WHEY;
+            },
+            new CreatePlanService(repository, new PlanFoodChecker((userId, ids) -> {
+                Map<UUID, Food> found = new HashMap<>();
+                for (UUID id : ids) {
+                    found.put(id, Optional.ofNullable(knownFoods.get(id)).orElseThrow(() -> new FoodNotFoundException(id)));
+                }
+                return found;
+            })));
+
+    @Test
+    void createsAnInactivePlanFindingEveryKindOfFoodOnce() {
+        Quantity rice = new Quantity(new BigDecimal("320"), MeasurementUnit.GRAM);
+        PlanFile file = file(
+                new PlanFileMeal("Almoço", LocalTime.of(12, 30), List.of(new PlanFileItem(RICE_IN_FILE, rice,
+                        List.of(new PlanFileAlternative(BISCUIT_IN_FILE, THIRTY_GRAMS),
+                                new PlanFileAlternative(WHOPPER_IN_FILE, new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION)))))),
+                meal("Lanche", WHEY_IN_FILE),
+                meal("Ceia", WHEY_IN_FILE));
+
+        DietPlan plan = service.importPlan(USER, file);
+
+        assertThat(plan.isActive()).isFalse();
+        assertThat(repository.findById(USER, plan.getId())).contains(plan);
+        assertThat(customFoodsAskedFor).containsExactly("Whey");
+        PlannedItem lunch = plan.getMeals().getFirst().items().getFirst();
+        assertThat(lunch.foodId()).isEqualTo(RICE.getId());
+        assertThat(lunch.quantity()).isEqualTo(rice);
+        assertThat(lunch.alternatives().getFirst().foodId()).isEqualTo(BISCUIT.getId());
+        assertThat(lunch.alternatives().get(1).foodId()).isEqualTo(WHOPPER.getId());
+        assertThat(plan.getMeals().get(1).items().getFirst().foodId()).isEqualTo(WHEY.getId());
+        assertThat(plan.getMeals().get(2).items().getFirst().foodId()).isEqualTo(WHEY.getId());
+        assertThat(plan.getMeals().getFirst().time()).isEqualTo(LocalTime.of(12, 30));
+    }
+
+    @Test
+    void refusesATacoNumberThatDoesNotExistAndSavesNoPlan() {
+        PlanFile file = file(meal("Lanche", new PlanFileFood.Taco(9999, "Inventado")));
+
+        assertThatThrownBy(() -> service.importPlan(USER, file))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("There is no TACO food with the number 9999");
+        assertThat(repository.findAll(USER)).isEmpty();
+    }
+
+    @Test
+    void refusesACatalogSlugThatDoesNotExist() {
+        PlanFile file = file(meal("Lanche", new PlanFileFood.Catalog("bk-inventado", "Inventado")));
+
+        assertThatThrownBy(() -> service.importPlan(USER, file))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("There is no catalog food with the slug bk-inventado");
+        assertThat(repository.findAll(USER)).isEmpty();
+    }
+
+    @Test
+    void refusesABarcodeWithoutAProduct() {
+        PlanFile file = file(meal("Lanche", new PlanFileFood.Product("7891000100110", "Sumiu")));
+
+        assertThatThrownBy(() -> service.importPlan(USER, file))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("Product not found: 7891000100110");
+        assertThat(repository.findAll(USER)).isEmpty();
+    }
+
+    @Test
+    void keepsTheRulesOfANewPlan() {
+        Quantity portions = new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION);
+        PlanFile file = file(new PlanFileMeal("Almoço", null, List.of(new PlanFileItem(RICE_IN_FILE, portions, null))));
+
+        assertThatThrownBy(() -> service.importPlan(USER, file))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("Quantity of Arroz, tipo 1, cozido must be in GRAM");
+        assertThat(repository.findAll(USER)).isEmpty();
+    }
+
+    private static PlanFileMeal meal(String name, PlanFileFood food) {
+        return new PlanFileMeal(name, null, List.of(new PlanFileItem(food, THIRTY_GRAMS, null)));
+    }
+
+    private static PlanFile file(PlanFileMeal... meals) {
+        return new PlanFile("Cutting", targets(), List.of(meals));
+    }
+}

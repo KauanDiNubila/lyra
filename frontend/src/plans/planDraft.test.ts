@@ -18,8 +18,18 @@ describe('turning the form into a request', () => {
       name: 'Cutting',
       targets: cutting.targets,
       meals: [
-        { name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 150, unit: 'GRAM' } }] },
-        { name: 'Jantar', time: null, items: [{ foodId: 'milkshake', quantity: { amount: 1, unit: 'PORTION' } }] },
+        {
+          name: 'Almoço',
+          time: '12:30',
+          items: [
+            {
+              foodId: 'rice',
+              quantity: { amount: 150, unit: 'GRAM' },
+              alternatives: [{ foodId: 'potato', quantity: { amount: 400, unit: 'GRAM' } }],
+            },
+          ],
+        },
+        { name: 'Jantar', time: null, items: [{ foodId: 'milkshake', quantity: { amount: 1, unit: 'PORTION' }, alternatives: [] }] },
       ],
     })
   })
@@ -37,6 +47,13 @@ describe('turning the form into a request', () => {
     ['a meal without items', (form: PlanFormState) => { form.meals[1].items = [] }],
     ['a missing quantity', (form: PlanFormState) => { form.meals[0].items[0].amount = null }],
     ['a quantity of zero', (form: PlanFormState) => { form.meals[0].items[0].amount = 0 }],
+    ['an alternative without quantity', (form: PlanFormState) => { form.meals[0].items[0].alternatives[0].amount = null }],
+    ['an alternative of zero', (form: PlanFormState) => { form.meals[0].items[0].alternatives[0].amount = 0 }],
+    ['an alternative with the food of the item', (form: PlanFormState) => { form.meals[0].items[0].alternatives[0].foodId = 'rice' }],
+    ['the same alternative twice', (form: PlanFormState) => {
+      const [potato] = form.meals[0].items[0].alternatives
+      form.meals[0].items[0].alternatives.push({ ...potato, key: potato.key + 1000 })
+    }],
   ])('has nothing to send with %s', (_case, spoil) => {
     const form = validForm()
     spoil(form)

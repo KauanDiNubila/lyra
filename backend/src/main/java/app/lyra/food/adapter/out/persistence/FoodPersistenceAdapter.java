@@ -30,6 +30,8 @@ class FoodPersistenceAdapter implements FoodRepository {
 
     private static final char LIKE_ESCAPE = '\\';
     private static final String PRODUCT_REFERENCE_PREFIX = "off:";
+    private static final String TACO_REFERENCE_PREFIX = "taco:";
+    private static final String CATALOG_REFERENCE_PREFIX = "catalog:";
     private static final int PRODUCT_LOCK_NAMESPACE = 7_403;
 
     private final EntityManager entityManager;
@@ -75,8 +77,9 @@ class FoodPersistenceAdapter implements FoodRepository {
         Root<FoodJpaEntity> food = criteria.from(FoodJpaEntity.class);
 
         Predicate visibleToTheUser = cb.or(cb.isNull(food.get("userId")), cb.equal(food.get("userId"), user.value()));
+        Predicate stillAvailable = cb.isFalse(food.get("discontinued"));
         Predicate[] visibleAndMatching = Stream.concat(
-                        Stream.of(visibleToTheUser),
+                        Stream.of(visibleToTheUser, stillAvailable),
                         query.terms().stream().map(term -> cb.like(food.get("searchName"), containsPattern(term), LIKE_ESCAPE)))
                 .toArray(Predicate[]::new);
 
@@ -114,6 +117,32 @@ class FoodPersistenceAdapter implements FoodRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Optional<Food> findTaco(int number) {
+        return entityManager
+                .createQuery("select f from FoodJpaEntity f where f.source = :source and f.sourceReference = :reference",
+                        FoodJpaEntity.class)
+                .setParameter("source", FoodSource.TACO)
+                .setParameter("reference", TACO_REFERENCE_PREFIX + number)
+                .getResultStream()
+                .findFirst()
+                .map(FoodPersistenceAdapter::toDomain);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Food> findCatalog(String slug) {
+        return entityManager
+                .createQuery("select f from FoodJpaEntity f where f.source = :source and f.sourceReference = :reference",
+                        FoodJpaEntity.class)
+                .setParameter("source", FoodSource.CATALOG)
+                .setParameter("reference", CATALOG_REFERENCE_PREFIX + slug)
+                .getResultStream()
+                .findFirst()
+                .map(FoodPersistenceAdapter::toDomain);
+    }
+
+    @Override
     @Transactional
     public Food saveProduct(Barcode barcode, Food product) {
         if (product.getSource() != FoodSource.OPEN_FOOD_FACTS) {
@@ -124,7 +153,7 @@ class FoodPersistenceAdapter implements FoodRepository {
             FoodJpaEntity entity = toEntity(product);
             entity.setSourceReference(PRODUCT_REFERENCE_PREFIX + barcode.value());
             entityManager.persist(entity);
-            return product;
+            return toDomain(entity);
         });
     }
 
@@ -165,6 +194,23 @@ class FoodPersistenceAdapter implements FoodRepository {
                 entity.getSource(),
                 new Quantity(entity.getReferenceAmount(), entity.getReferenceUnit()),
                 new Nutrients(entity.getKcal(), entity.getProtein(), entity.getCarbohydrate(), entity.getFat(),
-                        entity.getFiber(), entity.getSodium()));
+                        entity.getFiber(), entity.getSodium()),
+                referenceOf(entity));
+    }
+
+    private static String referenceOf(FoodJpaEntity entity) {
+        return switch (entity.getSource()) {
+            case TACO -> withoutPrefix(entity.getSourceReference(), TACO_REFERENCE_PREFIX);
+            case OPEN_FOOD_FACTS -> withoutPrefix(entity.getSourceReference(), PRODUCT_REFERENCE_PREFIX);
+            case CATALOG -> withoutPrefix(entity.getSourceReference(), CATALOG_REFERENCE_PREFIX);
+            case CUSTOM -> null;
+        };
+    }
+
+    private static String withoutPrefix(String sourceReference, String prefix) {
+        if (sourceReference == null || !sourceReference.startsWith(prefix)) {
+            throw new IllegalStateException("Expected a source reference starting with " + prefix + " but got " + sourceReference);
+        }
+        return sourceReference.substring(prefix.length());
     }
 }

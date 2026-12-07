@@ -40,7 +40,9 @@ A restrição principal é custo: nada pode gerar cobrança. A conta da Oracle �
 - O endereço é `lyra.astra-app.dev`, um subdomínio do domínio que já existe. Não há domínio novo para comprar.
 - O registro DNS passa pelo proxy da Cloudflare (nuvem laranja), no plano gratuito.
 - O SSL da zona é **Full (strict)**. O Caddy usa um **Origin Certificate** da Cloudflare, válido por 15 anos, guardado só na VM em `deploy/certs/`. Assim o caminho do navegador até a VM é cifrado e conferido nas duas pontas, sem depender do Let's Encrypt.
-- Na security list da VM, a porta 443 aceita apenas as faixas de IP da Cloudflare. A porta 22 continua aberta para o SSH. A porta 80 é fechada: o domínio `.dev` está na lista HSTS dos navegadores, que só o abrem por HTTPS.
+- Na security list, as portas 80 e 443 aceitam apenas as faixas de IP da Cloudflare, e a porta 22 continua aberta para o SSH. A lista é da rede (VCN), então vale também para a VM do Astra.
+- A porta 80 fica liberada por causa do Astra, que renova o certificado do Let's Encrypt por ela, através da Cloudflare. O Lyra não a usa: o Caddy não a publica, e o domínio `.dev` está na lista HSTS dos navegadores, que só o abrem por HTTPS.
+- As faixas são copiadas de [cloudflare.com/ips](https://www.cloudflare.com/ips/) e não se atualizam sozinhas. Se a Cloudflare criar uma faixa nova, ela precisa entrar na security list.
 - A regra de rate limiting que já existe na zona (50 requisições a cada 10 segundos por IP) continua. O build de produção carrega poucos arquivos, então não esbarra nela.
 
 ### Landing page e app no mesmo endereço

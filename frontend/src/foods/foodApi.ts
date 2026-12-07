@@ -21,7 +21,7 @@ export type Nutrients = {
 export type Food = {
   id: string
   name: string
-  source: 'TACO' | 'CUSTOM' | 'OPEN_FOOD_FACTS'
+  source: 'TACO' | 'CUSTOM' | 'OPEN_FOOD_FACTS' | 'CATALOG'
   referenceAmount: Quantity
   nutrients: Nutrients
 }

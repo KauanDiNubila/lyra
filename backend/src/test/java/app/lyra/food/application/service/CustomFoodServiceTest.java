@@ -39,4 +39,32 @@ class CustomFoodServiceTest {
 
         assertThat(repository.all()).isEmpty();
     }
+
+    @Test
+    void findsTheCustomFoodOfTheUserWithTheSameData() {
+        Food existing = service.create(USER, "Milkshake McDonald's", ONE_PORTION, MILKSHAKE);
+
+        Food found = service.findOrCreate(USER, "milkshake mcdonald's", new Quantity(new BigDecimal("1.0"), MeasurementUnit.PORTION), MILKSHAKE);
+
+        assertThat(found).isEqualTo(existing);
+        assertThat(repository.all()).containsExactly(existing);
+    }
+
+    @Test
+    void createsTheCustomFoodWhenOnlyAnotherUserHasItOrTheDataDiffers() {
+        service.create(UserId.random(), "Milkshake McDonald's", ONE_PORTION, MILKSHAKE);
+        service.create(USER, "Milkshake McDonald's", new Quantity(new BigDecimal("2"), MeasurementUnit.PORTION), MILKSHAKE);
+
+        Food created = service.findOrCreate(USER, "Milkshake McDonald's", ONE_PORTION, MILKSHAKE);
+
+        assertThat(repository.all()).hasSize(3).contains(created);
+        assertThat(service.findOrCreate(USER, "Milkshake McDonald's", ONE_PORTION, MILKSHAKE)).isEqualTo(created);
+    }
+
+    @Test
+    void findOrCreateRefusesAnInvalidFood() {
+        assertThatThrownBy(() -> service.findOrCreate(USER, "", ONE_PORTION, MILKSHAKE)).isInstanceOf(InvalidInputException.class);
+
+        assertThat(repository.all()).isEmpty();
+    }
 }

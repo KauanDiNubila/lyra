@@ -18,6 +18,7 @@ export const lunchRice: DiaryEntry = {
   origin: 'EXTRA',
   planned: null,
   eaten: true,
+  alternatives: [],
 }
 
 export const dinnerMilkshake: DiaryEntry = {
@@ -31,6 +32,7 @@ export const dinnerMilkshake: DiaryEntry = {
   origin: 'EXTRA',
   planned: null,
   eaten: true,
+  alternatives: [],
 }
 
 export const day: DiaryDay = {
@@ -83,6 +85,7 @@ export const adjustedRice: DiaryEntry = {
     macros: macros(192),
   },
   eaten: false,
+  alternatives: [],
 }
 
 export const skippedBeans: DiaryEntry = {
@@ -96,6 +99,7 @@ export const skippedBeans: DiaryEntry = {
   origin: 'SKIPPED',
   planned: { foodId: 'beans', foodName: 'Feijão', quantity: { amount: 100, unit: 'GRAM' }, macros: macros(76) },
   eaten: false,
+  alternatives: [],
 }
 
 export const swappedChicken: DiaryEntry = {
@@ -109,6 +113,7 @@ export const swappedChicken: DiaryEntry = {
   origin: 'SWAPPED',
   planned: { foodId: 'fish', foodName: 'Peixe', quantity: { amount: 100, unit: 'GRAM' }, macros: macros(120) },
   eaten: true,
+  alternatives: [],
 }
 
 export const snackApple: DiaryEntry = {
@@ -122,6 +127,7 @@ export const snackApple: DiaryEntry = {
   origin: 'EXTRA',
   planned: null,
   eaten: true,
+  alternatives: [],
 }
 
 export const planDay: DiaryDay = {
@@ -161,6 +167,14 @@ export const nutella: Food = {
   source: 'OPEN_FOOD_FACTS',
   referenceAmount: { amount: 100, unit: 'GRAM' },
   nutrients: { kcal: 539, protein: 6.3, carbohydrate: 57.5, fat: 30.9, fiber: null, sodium: 41 },
+}
+
+export const whopper: Food = {
+  id: 'whopper',
+  name: 'Whopper (Burger King)',
+  source: 'CATALOG',
+  referenceAmount: { amount: 1, unit: 'PORTION' },
+  nutrients: { kcal: 600, protein: 30, carbohydrate: 50, fat: 30, fiber: null, sodium: null },
 }
 
 export const milkshake: Food = {

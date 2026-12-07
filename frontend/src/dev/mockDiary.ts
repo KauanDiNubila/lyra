@@ -36,6 +36,8 @@ export const MOCK_FOODS: Food[] = [
   food('salad', 'Alface, crespa, crua', 'GRAM', 11, 1.3, 1.7, 0.2),
   food('yogurt', 'Iogurte natural', 'GRAM', 51, 4.1, 1.9, 3),
   food('chocolate', 'Chocolate ao leite', 'GRAM', 540, 7.2, 59.6, 30.3),
+  food('potato', 'Batata, inglesa, cozida', 'GRAM', 52, 1.2, 11.9, 0),
+  food('pasta', 'Macarrão, cozido', 'GRAM', 158, 5.8, 30.9, 0.9),
 ]
 
 let nextId = 1
@@ -104,6 +106,10 @@ function toEntry(state: DiaryState, entry: StoredEntry): DiaryEntry {
       entry.planned && plannedFood
         ? { foodId: plannedFood.id, foodName: plannedFood.name, quantity: entry.planned.quantity, macros: macrosOf(plannedFood, entry.planned.quantity) }
         : null,
+    alternatives: (entry.planned?.alternatives ?? []).map((alternative) => {
+      const option = findFood(alternative.foodId)
+      return { foodId: option.id, foodName: option.name, quantity: alternative.quantity, macros: macrosOf(option, alternative.quantity) }
+    }),
   }
 }
 

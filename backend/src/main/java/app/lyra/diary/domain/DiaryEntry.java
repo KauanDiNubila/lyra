@@ -135,7 +135,7 @@ public class DiaryEntry {
                 .reduce(Macros.ZERO, Macros::plus);
     }
 
-    private static Macros macrosOf(Nutrients nutrients, Quantity reference, Quantity quantity) {
+    static Macros macrosOf(Nutrients nutrients, Quantity reference, Quantity quantity) {
         return new Macros(
                 scaled(nutrients.kcal(), reference, quantity),
                 scaled(nutrients.protein(), reference, quantity),

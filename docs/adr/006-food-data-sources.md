@@ -1,7 +1,7 @@
 # ADR-006: Fontes de dados de alimentos
 
 - **Data**: 2026-11-18
-- **Status**: Proposta
+- **Status**: Proposta, alterada pela [ADR-027](027-brand-food-catalog.md) (itens de restaurante e de marca vêm de um catálogo versionado)
 - **Decisores**: Kauan Di Nubila
 - **Tags**: domínio, integrações
 

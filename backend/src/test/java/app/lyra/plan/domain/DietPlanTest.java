@@ -128,6 +128,16 @@ class DietPlanTest {
     }
 
     @Test
+    void listsTheFoodsOfTheAlternativesToo() {
+        UUID potato = UUID.randomUUID();
+        Quantity grams = new Quantity(new BigDecimal("400"), MeasurementUnit.GRAM);
+        PlannedItem rice = new PlannedItem(PlanFixtures.RICE_ID, grams, List.of(new PlannedAlternative(potato, grams)));
+        DietPlan plan = DietPlan.create("Cutting", targets(), List.of(new PlannedMeal("Almoço", null, List.of(rice))));
+
+        assertThat(plan.foodIds()).containsExactly(PlanFixtures.RICE_ID, potato);
+    }
+
+    @Test
     void activatesAndDeactivatesWithoutChangingTheContent() {
         DietPlan plan = DietPlan.create("Cutting", targets(), List.of(meal("Almoço")));
 

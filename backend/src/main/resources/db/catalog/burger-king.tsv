@@ -1,0 +1,119 @@
+slug	name	reference_amount	reference_unit	kcal	protein	carbohydrate	fat	fiber	sodium	discontinued	source_url	checked_on
+bk-whopper	Whopper (Burger King, 325 g)	1	PORTION	717	32	47	44	5	1369	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-whopper-duplo	Whopper Duplo (Burger King, 405 g)	1	PORTION	962	50	47	62	5	1400	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-whopper-furioso	Whopper Furioso (Burger King, 366 g)	1	PORTION	941	38	69	56	6	1550	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-whopper-jr	Whopper Jr. (Burger King, 179 g)	1	PORTION	388	17	29	23	3	767	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-whopper-barbecue-bacon	Whopper Barbecue Bacon (Burger King, 335 g)	1	PORTION	767	35	49	47	5	1583	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-whopper-rodeio	Whopper Rodeio (Burger King, 352 g)	1	PORTION	901	34	70	53	6	1222	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-pao-carne-e-queijo	Pão, Carne e Queijo (Burger King, 103 g)	1	PORTION	288	16	26	14	3	434	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-cheeseburger	Cheeseburger (Burger King, 130 g)	1	PORTION	308	16	30	14	3	775	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-stacker-duplo-bacon	Stacker Duplo Bacon (Burger King, 249 g)	1	PORTION	864	49	46	53	1	1685	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-big-king	Big King (Burger King, 266 g)	1	PORTION	739	35	44	46	2	1038	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-mega-stacker-2-0	Mega Stacker 2.0 (Burger King, 342 g)	1	PORTION	1054	56	49	68	4	1927	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-mega-stacker-3-0	Mega Stacker 3.0 (Burger King, 453 g)	1	PORTION	1414	80	51	96	4	2452	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-mega-stacker-cheddar-2-0	Mega Stacker Cheddar 2.0 (Burger King, 325 g)	1	PORTION	933	51	49	57	4	1510	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-mega-stacker-cheddar-3-0	Mega Stacker Cheddar 3.0 (Burger King, 427 g)	1	PORTION	1232	72	50	79	4	1823	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-mega-stacker-rodeio-2-0	Mega Stacker Rodeio 2.0 (Burger King, 417 g)	1	PORTION	1259	59	76	78	6	2232	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-mega-stacker-rodeio-3-0	Mega Stacker Rodeio 3.0 (Burger King, 528 g)	1	PORTION	1619	83	78	106	6	2758	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-rodeio	Rodeio (Burger King, 144 g)	1	PORTION	444	17	36	26	3	640	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-rodeio-duplo	Rodeio Duplo (Burger King, 200 g)	1	PORTION	606	27	43	37	4	702	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-cheeseburger-duplo	Cheeseburger Duplo (Burger King, 178 g)	1	PORTION	455	26	31	25	3	953	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-cheddar-duplo-crispy	Cheddar Duplo Crispy (Burger King, 100 g)	1	PORTION	283	14	18	17	1		false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-chicken-jr	Chicken Jr. (Burger King, 137 g)	1	PORTION	385	14	36	21	3	502	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-chicken-crispy	BK Chicken Crispy (Burger King, 200 g)	1	PORTION	501	29	41	25	2	1163	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-chicken-duplo	Chicken Duplo (Burger King, 206 g)	1	PORTION	591	23	48	35	4	842	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-chicken-duplo-barbecue-bacon	Chicken Duplo Barbecue Bacon (Burger King, 230 g)	1	PORTION	689	25	52	43	4	1120	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-chicken-duplo-furioso	Chicken Duplo Furioso (Burger King, 241 g)	1	PORTION	675	23	55	42	4	1288	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-chicken-duplo-bacon	Chicken Duplo Bacon (Burger King, 222 g)	1	PORTION	675	25	49	43	4	1046	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-whopper-vegetariano	Whopper Vegetariano (Burger King, 339 g)	1	PORTION	675	28	50	40	10	2118	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-chicken-4-unidades	BK Chicken 4 unidades (Burger King, 40 g)	1	PORTION	122	1	14	6	1	280	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-chicken-6-unidades	BK Chicken 6 unidades (Burger King, 111 g)	1	PORTION	223	14	20	10	1	444	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-chicken-10-unidades	BK Chicken 10 unidades (Burger King, 186 g)	1	PORTION	373	23	33	17	2	744	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-batata-frita-pequena	Batata Frita pequena (Burger King, 78 g)	1	PORTION	179	3	26	7	3	468	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-batata-frita-media	Batata Frita média (Burger King, 112 g)	1	PORTION	258	4	37	10	4	672	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-batata-frita-grande	Batata Frita grande (Burger King, 142 g)	1	PORTION	327	5	47	12	5	852	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-balde-de-batatas	BK Balde de Batatas (Burger King, 284 g)	1	PORTION	653	10	93	24	11	1704	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-onion-rings-media	Onion Rings média (Burger King, 91 g)	1	PORTION	319	5	36	17	4	570	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-onion-rings-grande	Onion Rings grande (Burger King, 130 g)	1	PORTION	313	6	55	7	5	567	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-batata-suprema-individual	Batata Suprema individual (Burger King, 205 g)	1	PORTION	530	11	62	25	6	1258	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-batata-suprema-grande	Batata Suprema grande (Burger King, 410 g)	1	PORTION	1059	23	124	50	11	2515	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-batata-furiosa-individual	Batata Furiosa individual (Burger King, 204 g)	1	PORTION	521	11	66	23	6	1275	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-batata-furiosa-grande	Batata Furiosa grande (Burger King, 408 g)	1	PORTION	1042	21	133	45	11	2550	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-trio-supremo	Trio Supremo (Burger King, 500 g)	1	PORTION	1298	42	132	66	13	2840	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-trio-furioso	Trio Furioso (Burger King, 470 g)	1	PORTION	1191	35	134	56	13	2466	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-molho-barbecue	Molho Barbecue (Burger King, 28 g)	1	PORTION	48	0	12	0	0	258	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-molho-furioso	Molho Furioso (Burger King, 28 g)	1	PORTION	47	0	11	0	0	288	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-ketchup	Ketchup (Burger King, 7 g)	1	PORTION	8	0	2	0	0	70	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-mostarda	Mostarda (Burger King, 5 g)	1	PORTION	3	0	0	0	0	68	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-maionese-bk	Maionese BK (Burger King, 20 g)	1	PORTION	126	0	0	14	0	118	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-molho-baconese	Molho Baconese (Burger King, 20 g)	1	PORTION	114	0	0	12	0	127	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-maionese-verde	Maionese Verde (Burger King, 20 g)	1	PORTION	120	0	0	13	0	124	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-molhao-sabor-cheddar	Molhão Sabor Cheddar (Burger King, 250 g)	1	PORTION	505	14.5	27.5	37.5	0	2137.5	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-molhao-barbecue	Molhão Barbecue (Burger King, 286 g)	1	PORTION	495	2	123	0	3	2637	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-molhao-furioso	Molhão Furioso (Burger King, 286 g)	1	PORTION	476	2	114	1	2	2937	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-molhao-baconese	Molhão Baconese (Burger King, 224 g)	1	PORTION	1279	4	4	138	1	1427	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-molhao-sweet-spicy	Molhão Sweet Spicy (Burger King, 164 g)	1	PORTION	318	1	79	0	0	1629	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-molhao-maionese-citrica	Molhão Maionese Cítrica (Burger King, 133 g)	1	PORTION	424	1	7	44	0	1049	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-molhao-sabor-paprica	Molhão Sabor Páprica (Burger King, 134 g)	1	PORTION	658	1	8	70	0	844	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-molhao-sabor-alho	Molhão Sabor Alho (Burger King, 137 g)	1	PORTION	767	1	4	84	1	693	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-molhao-maionese-temperada	Molhão Maionese Temperada (Burger King, 139 g)	1	PORTION	560	1	7	58	0	819	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-shake-de-morango	Shake de Morango (Burger King, 318 g)	1	PORTION	493	4	91	13	2	195	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-shake-de-doce-de-leite	Shake de Doce de Leite (Burger King, 329 g)	1	PORTION	593	8	102	17	1	324	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-shake-especial-crocante	Shake Especial Crocante (Burger King, 295 g)	1	PORTION	514	5	90	15	2	259	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-shake-de-chocolate	Shake de Chocolate (Burger King, 325 g)	1	PORTION	616	21	90	19	2	325	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-shake-com-nutella	Shake com Nutella (Burger King, 296 g)	1	PORTION	550	7	88	19	1	214	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-shake-galak-negresco	Shake Galak & Negresco (Burger King, 322 g)	1	PORTION	698	8	103	28	1	269	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-shake-biscoff	BK Shake Biscoff (Burger King, 342 g)	1	PORTION	699	8	116	22	2	412	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-baldao-crocante	Baldão Crocante (Burger King, 525 g)	1	PORTION	1276	11	186	54	5	470	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-baldao-de-brownie	Baldão de Brownie (Burger King, 534 g)	1	PORTION	1083	14	171	38	4	515	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-baldao-galak-negresco	Baldão Galak & Negresco (Burger King, 518 g)	1	PORTION	1248	15	175	54	1	471	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-baldao-biscoff	BK Baldão Biscoff (Burger King, 534 g)	1	PORTION	1123	14	184	36	3	672	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-casquinha-de-doce-de-leite	Casquinha de Doce de Leite (Burger King, 127 g)	1	PORTION	226	3	41	5	0	114	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-casquinha-de-baunilha	Casquinha de Baunilha (Burger King, 127 g)	1	PORTION	223	3	38	7	1	97	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-casquinha-mista	Casquinha Mista (Burger King, 127 g)	1	PORTION	224	3	39	6	1	105	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-casquinha-recheada-de-doce-de-leite	Casquinha Recheada de Doce de Leite (Burger King, 173 g)	1	PORTION	364	6	66	8	0	204	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-casquinha-com-nutella	Casquinha com Nutella (Burger King, 41 g)	1	PORTION	156	2	23	6	1	22	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-casquinha-recheada-galak	Casquinha Recheada Galak (Burger King, 163 g)	1	PORTION	418	5	59	18	0	126	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-sundae-de-chocolate	Sundae de Chocolate (Burger King, 163 g)	1	PORTION	336	4	49	14	2	167	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-sundae-de-morango	Sundae de Morango (Burger King, 173 g)	1	PORTION	312	4	51	10	2	106	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-sundae-de-doce-de-leite	Sundae de Doce de Leite (Burger King, 180 g)	1	PORTION	378	7	58	13	1	192	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-mix-crocante	BK Mix Crocante (Burger King, 189 g)	1	PORTION	433	4	68	16	2	174	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-mix-de-brownie	BK Mix de Brownie (Burger King, 193 g)	1	PORTION	393	5	60	15	2	172	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-mix-com-nutella	BK Mix com Nutella (Burger King, 196 g)	1	PORTION	484	6	68	21	2	160	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-mix-brownie-com-nutella	BK Mix Brownie com Nutella (Burger King, 206 g)	1	PORTION	498	7	71	22	2	148	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-mix-leite-em-po-com-nutella	BK Mix Leite em Pó com Nutella (Burger King, 198 g)	1	PORTION	499	9	64	23	2	196	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-mix-galak-negresco	BK Mix Galak & Negresco (Burger King, 208 g)	1	PORTION	551	7	74	25	1	193	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-mix-biscoff	BK Mix Biscoff (Burger King, 216 g)	1	PORTION	482	6	79	15	1	295	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-mix-biscoff-banoffee	BK Mix Biscoff Banoffee (Burger King, 249 g)	1	PORTION	563	6	98	16	2	297	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-mix-cookies-banoffee	BK Mix Cookies Banoffee (Burger King, 223 g)	1	PORTION	416	5	80	8	0	190	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-brownie-de-brigadeiro	BK Brownie de Brigadeiro (Burger King, 50 g)	1	PORTION	181	3	22	9	1.5	26	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-king-cheese	King Cheese (Burger King, 339 g)	1	PORTION	944	39	53	62	2	1440	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-king-chicken-cheese	King Chicken Cheese (Burger King, 380 g)	1	PORTION	977	45	68	57	4	2173	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-king-duplo-bacon	King Duplo Bacon (Burger King, 353 g)	1	PORTION	1314	52	31	107	1	1755	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-king-fraldinha	King Fraldinha (Burger King, 307 g)	1	PORTION	961	45	39	69	2	1318	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-king-classico	King Clássico (Burger King, 291 g)	1	PORTION	668	29	31	46	2	1179	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-king-duplo-classico	King Duplo Clássico (Burger King, 407 g)	1	PORTION	1045	52	34	76	2	1725	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-7-bolinhas-de-pepperoni	7 Bolinhas de Pepperoni (Burger King, 140 g)	1	PORTION	524	28	32	31	3	799	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-4-bolinhas-de-pepperoni	4 Bolinhas de Pepperoni (Burger King, 80 g)	1	PORTION	299	16	18	18	2	457	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-coca-cola-original	Coca-Cola Original (Burger King)	200	MILLILITER	85	0	20	0		10	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-coca-cola-sem-acucar	Coca-Cola Sem Açúcar (Burger King)	200	MILLILITER	0	0	0	0		28	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-sprite	Sprite (Burger King)	200	MILLILITER	81	0	20	0		15	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-fanta-laranja	Fanta Laranja (Burger King)	200	MILLILITER	80	0	20	0		24	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-fanta-guarana	Fanta Guaraná (Burger King)	200	MILLILITER	80	0	21	0		16	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-guarana-kuat	Guaraná Kuat (Burger King)	350	MILLILITER	91	0	23	0		35	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-guarana-kuat-sem-acucar	Guaraná Kuat Sem Açúcar (Burger King)	350	MILLILITER	0	0	0	0		60	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-schweppes	Schweppes (Burger King)	310	MILLILITER	140	0	33	0		27	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-tuchaua	Tuchaua (Burger King)	350	MILLILITER	105	0	26	0		37	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-suco-de-laranja-natural-one	Suco de Laranja Natural One (Burger King)	300	MILLILITER	128	2	30	0	0	0	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-suco-de-uva-natural-one	Suco de Uva Natural One (Burger King)	300	MILLILITER	153	0	38	0	0	8	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-suco-de-maracuja-natural-one	Suco de Maracujá Natural One (Burger King)	300	MILLILITER	100	0.14	25	0	0	6	false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-pepsi	Pepsi (Burger King)	200	MILLILITER	87	0	22	0			false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-pepsi-black	Pepsi Black (Burger King)	100	MILLILITER	0	0	0	0			false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-pepsi-twist	Pepsi Twist (Burger King)	200	MILLILITER	88	0	22	0			false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-guarana-antarctica	Guaraná Antarctica (Burger King)	200	MILLILITER	80	0	20	0			false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-guarana-antarctica-zero	Guaraná Antarctica Zero (Burger King)	200	MILLILITER	0	0	0	0			false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-sukita	Sukita (Burger King)	200	MILLILITER	95	0	24	0			false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-soda-antarctica	Soda Antarctica (Burger King)	200	MILLILITER	92	0	23	0			false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-h2oh-limao	H2OH! Limão (Burger King)	200	MILLILITER	0	0	0	0			false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-lipton-pessego	Lipton Pêssego (Burger King)	200	MILLILITER	64	0	16	0			false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07
+bk-lipton-limao	Lipton Limão (Burger King)	200	MILLILITER	74	0	19	0			false	https://bk-media.burgerking.com.br/Tabela-nutricional-BK-22_07_2026.pdf	2026-12-07

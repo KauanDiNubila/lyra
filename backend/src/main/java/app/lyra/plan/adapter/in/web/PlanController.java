@@ -3,7 +3,9 @@ package app.lyra.plan.adapter.in.web;
 import app.lyra.plan.application.port.in.ActivatePlanUseCase;
 import app.lyra.plan.application.port.in.CreatePlanUseCase;
 import app.lyra.plan.application.port.in.DeletePlanUseCase;
+import app.lyra.plan.application.port.in.ExportPlanUseCase;
 import app.lyra.plan.application.port.in.GetPlanUseCase;
+import app.lyra.plan.application.port.in.ImportPlanUseCase;
 import app.lyra.plan.application.port.in.ListPlansUseCase;
 import app.lyra.plan.application.port.in.ReplacePlanUseCase;
 import app.lyra.shared.domain.UserId;
@@ -33,6 +35,8 @@ class PlanController {
     private final ReplacePlanUseCase replacePlanUseCase;
     private final ActivatePlanUseCase activatePlanUseCase;
     private final DeletePlanUseCase deletePlanUseCase;
+    private final ExportPlanUseCase exportPlanUseCase;
+    private final ImportPlanUseCase importPlanUseCase;
     private final PlanResponseFactory responses;
 
     @GetMapping
@@ -60,6 +64,17 @@ class PlanController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void deletePlan(UserId userId, @PathVariable UUID id) {
         deletePlanUseCase.delete(userId, id);
+    }
+
+    @GetMapping("/{id}/export")
+    PlanFileJson exportPlan(UserId userId, @PathVariable UUID id) {
+        return PlanFileJson.from(exportPlanUseCase.export(userId, id));
+    }
+
+    @PostMapping("/import")
+    @ResponseStatus(HttpStatus.CREATED)
+    PlanResponse importPlan(UserId userId, @RequestBody PlanFileJson file) {
+        return responses.of(userId, importPlanUseCase.importPlan(userId, file.toDomain()));
     }
 
     @PostMapping("/{id}/activation")

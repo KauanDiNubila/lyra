@@ -3,6 +3,7 @@ package app.lyra.plan.adapter.in.web;
 import app.lyra.food.application.port.in.FindFoodsByIdsUseCase;
 import app.lyra.food.domain.Food;
 import app.lyra.plan.domain.DietPlan;
+import app.lyra.plan.domain.PlannedAlternative;
 import app.lyra.plan.domain.PlannedItem;
 import app.lyra.plan.domain.PlannedMeal;
 import app.lyra.shared.domain.UserId;
@@ -37,6 +38,14 @@ class PlanResponseFactory {
 
     private PlanResponse.PlanItemResponse itemOf(PlannedItem item, Map<UUID, Food> foods) {
         return new PlanResponse.PlanItemResponse(
-                item.foodId(), foods.get(item.foodId()).getName(), QuantityJson.from(item.quantity()));
+                item.foodId(),
+                foods.get(item.foodId()).getName(),
+                QuantityJson.from(item.quantity()),
+                item.alternatives().stream().map(alternative -> alternativeOf(alternative, foods)).toList());
+    }
+
+    private PlanResponse.PlanAlternativeResponse alternativeOf(PlannedAlternative alternative, Map<UUID, Food> foods) {
+        return new PlanResponse.PlanAlternativeResponse(
+                alternative.foodId(), foods.get(alternative.foodId()).getName(), QuantityJson.from(alternative.quantity()));
     }
 }

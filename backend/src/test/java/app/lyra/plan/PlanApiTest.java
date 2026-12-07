@@ -196,6 +196,28 @@ class PlanApiTest {
     }
 
     @Test
+    void anItemKeepsItsSubstitutionsAndReplacingThePlanLeavesNoneBehind() throws Exception {
+        List<String> foods = tacoFoodIds();
+        String rice = "{\"foodId\": \"%s\", \"quantity\": {\"amount\": 320, \"unit\": \"GRAM\"}, \"alternatives\": [%s]}"
+                .formatted(foods.get(0), item(foods.get(1), "400"));
+        String id = createPlan(plan("Cutting", meal("Almoço", null, rice)));
+
+        perform(get("/api/plans/" + id))
+                .andExpect(jsonPath("$.meals[0].items[0].alternatives.length()").value(1))
+                .andExpect(jsonPath("$.meals[0].items[0].alternatives[0].foodId").value(foods.get(1)))
+                .andExpect(jsonPath("$.meals[0].items[0].alternatives[0].foodName").isString())
+                .andExpect(jsonPath("$.meals[0].items[0].alternatives[0].quantity.amount").value(400));
+        assertThat(count("planned_item_alternative")).isEqualTo(1);
+
+        assertThat(replace(id, plan("Cutting", meal("Almoço", null, item(foods.get(0), "320"))))).isEqualTo(200);
+        assertThat(count("planned_item_alternative")).isZero();
+
+        String inPortions = "{\"foodId\": \"%s\", \"quantity\": {\"amount\": 320, \"unit\": \"GRAM\"}, \"alternatives\": [%s]}"
+                .formatted(foods.get(0), "{\"foodId\": \"%s\", \"quantity\": {\"amount\": 1, \"unit\": \"PORTION\"}}".formatted(foods.get(1)));
+        assertThat(replace(id, plan("Cutting", meal("Almoço", null, inPortions)))).isEqualTo(400);
+    }
+
+    @Test
     void deletingAPlanRemovesItsMealsAndItemsAndKeepsTheOtherPlans() throws Exception {
         List<String> foods = tacoFoodIds();
         String doomed = createPlan(plan("Cutting",
@@ -340,6 +362,87 @@ class PlanApiTest {
 
         perform(get("/api/plans/" + id)).andExpect(jsonPath("$.name").value("Cutting"));
         perform(get("/api/plans")).andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void aPlanFileImportsAsAnInactivePlanAndItsExportImportsAgainWithoutRepeatingCustomFoods() throws Exception {
+        String id = importPlan(planFile(
+                "{\"food\": {\"taco\": 3}, \"quantity\": {\"amount\": 320, \"unit\": \"GRAM\"},"
+                        + " \"alternatives\": [{\"food\": {\"taco\": 91}, \"quantity\": {\"amount\": 400, \"unit\": \"GRAM\"}}]}",
+                "{\"food\": " + WHEY + ", \"quantity\": {\"amount\": 30, \"unit\": \"GRAM\"}}"));
+
+        perform(get("/api/plans/" + id))
+                .andExpect(jsonPath("$.name").value("Importado"))
+                .andExpect(jsonPath("$.active").value(false))
+                .andExpect(jsonPath("$.meals[0].time").value("12:30:00"))
+                .andExpect(jsonPath("$.meals[0].items[0].foodName").value("Arroz, tipo 1, cozido"))
+                .andExpect(jsonPath("$.meals[0].items[0].alternatives[0].foodName").value("Batata, inglesa, cozida"))
+                .andExpect(jsonPath("$.meals[0].items[1].foodName").value("Whey"));
+        assertThat(customFoodsOfTheUser()).isEqualTo(1);
+
+        String exported = perform(get("/api/plans/" + id + "/export"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value(1))
+                .andExpect(jsonPath("$.meals[0].items[0].food.taco").value(3))
+                .andExpect(jsonPath("$.meals[0].items[0].food.name").value("Arroz, tipo 1, cozido"))
+                .andExpect(jsonPath("$.meals[0].items[0].alternatives[0].food.taco").value(91))
+                .andExpect(jsonPath("$.meals[0].items[1].food.nutrients.fat").value(1.5))
+                .andExpect(jsonPath("$.meals[0].items[1].food.referenceAmount.amount").value(30))
+                .andReturn().getResponse().getContentAsString();
+
+        String again = importPlan(exported);
+
+        assertThat(again).isNotEqualTo(id);
+        assertThat(planIds()).containsExactly(id, again);
+        assertThat(customFoodsOfTheUser()).isEqualTo(1);
+    }
+
+    @Test
+    void anImportThatFailsLeavesNoPlanAndNoCustomFoodBehind() throws Exception {
+        String inPortions = planFile(
+                "{\"food\": " + WHEY + ", \"quantity\": {\"amount\": 30, \"unit\": \"GRAM\"}}",
+                "{\"food\": {\"taco\": 3}, \"quantity\": {\"amount\": 1, \"unit\": \"PORTION\"}}");
+
+        perform(post("/api/plans/import").contentType(MediaType.APPLICATION_JSON).content(inPortions))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Quantity of Arroz, tipo 1, cozido must be in GRAM"));
+
+        assertThat(planIds()).isEmpty();
+        assertThat(customFoodsOfTheUser()).isZero();
+    }
+
+    @Test
+    void anImportWithATacoNumberThatDoesNotExistIsABadRequest() throws Exception {
+        String unknown = planFile("{\"food\": {\"taco\": 99999}, \"quantity\": {\"amount\": 100, \"unit\": \"GRAM\"}}");
+
+        perform(post("/api/plans/import").contentType(MediaType.APPLICATION_JSON).content(unknown))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("There is no TACO food with the number 99999"));
+        perform(get("/api/plans/" + UUID.randomUUID() + "/export")).andExpect(status().isNotFound());
+    }
+
+    private static final String WHEY = """
+            {"name": "Whey", "referenceAmount": {"amount": 30, "unit": "GRAM"},
+             "nutrients": {"kcal": 120, "protein": 24, "carbohydrate": 3, "fat": 1.5}}
+            """;
+
+    private static String planFile(String... items) {
+        return """
+                {"version": 1, "name": "Importado",
+                 "targets": {"kcal": 2000, "protein": 140, "carbohydrate": 200, "fat": 60},
+                 "meals": [{"name": "Almoço", "time": "12:30", "items": [%s]}]}
+                """.formatted(String.join(",", items));
+    }
+
+    private String importPlan(String file) throws Exception {
+        String body = perform(post("/api/plans/import").contentType(MediaType.APPLICATION_JSON).content(file))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(body, "$.id");
+    }
+
+    private int customFoodsOfTheUser() {
+        return jdbc.sql("select count(*) from food where user_id = ?").param(user.value()).query(Integer.class).single();
     }
 
     private List<String> tacoFoodIds() throws Exception {

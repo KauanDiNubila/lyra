@@ -7,13 +7,14 @@ import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import type { Food } from './foodApi.ts'
 import { formatMacros } from './formatNutrients.ts'
-import { OPEN_FOOD_FACTS_CREDIT, TACO_CREDIT } from './sourceCredits.ts'
+import { CATALOG_CREDIT, OPEN_FOOD_FACTS_CREDIT, TACO_CREDIT } from './sourceCredits.ts'
 import { MIN_QUERY_LENGTH, useFoodSearch } from './useFoodSearch.ts'
 
 const SOURCE_LABELS: Record<Food['source'], string | null> = {
   TACO: null,
   CUSTOM: 'Meu',
   OPEN_FOOD_FACTS: 'Embalado',
+  CATALOG: 'Marca',
 }
 
 type Props = {
@@ -77,6 +78,7 @@ export function FoodSearch({ query, onQueryChange, onSelect, whenEmpty }: Props)
       {foods.some((food) => food.source === 'OPEN_FOOD_FACTS') && (
         <p className="text-xs text-muted-foreground">{OPEN_FOOD_FACTS_CREDIT}</p>
       )}
+      {foods.some((food) => food.source === 'CATALOG') && <p className="text-xs text-muted-foreground">{CATALOG_CREDIT}</p>}
     </div>
   )
 }
