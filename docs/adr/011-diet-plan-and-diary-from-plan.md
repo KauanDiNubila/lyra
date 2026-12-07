@@ -1,7 +1,7 @@
 # ADR-011: Plano alimentar e diário preenchido a partir do plano
 
 - **Data**: 2026-11-23
-- **Status**: Proposta, alterada pela [ADR-012](012-user-identity-and-data-ownership.md) (o plano ativo e os locks passam a ser por usuário) e complementada pela [ADR-018](018-delete-a-plan.md) (o plano passa a poder ser excluído)
+- **Status**: Proposta, alterada pela [ADR-012](012-user-identity-and-data-ownership.md) (o plano ativo e os locks passam a ser por usuário) e complementada pela [ADR-018](018-delete-a-plan.md) (o plano passa a poder ser excluído) e alterada pela [ADR-028](028-plan-period.md) (dias passados dentro do período do plano se preenchem sozinhos)
 - **Decisores**: Kauan Di Nubila
 - **Tags**: plano, diário, domínio, dados, api
 

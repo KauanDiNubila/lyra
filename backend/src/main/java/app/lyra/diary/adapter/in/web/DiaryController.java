@@ -69,8 +69,9 @@ class DiaryController {
 
     @PostMapping("/{date}/plan")
     DiaryDayResponse fillDayFromPlan(UserId userId, @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-                                     @RequestParam(defaultValue = "false") boolean eaten) {
-        return DiaryDayResponse.from(fillDay.fillDay(userId, date, eaten));
+                                     @RequestParam(defaultValue = "false") boolean eaten,
+                                     @RequestParam(defaultValue = "false") boolean inPeriodOnly) {
+        return DiaryDayResponse.from(fillDay.fillDay(userId, date, eaten, inPeriodOnly));
     }
 
     @PostMapping("/{date}/meals/eaten")

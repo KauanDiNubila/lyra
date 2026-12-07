@@ -2,7 +2,7 @@ import { shiftDay, todayIso } from '../diary/dates.ts'
 import type { DayStatus, DayStatusOfDate, DiaryDay, DiaryEntry, EntryChange, Macros, Meal, NewEntry, NewQuickEntry, Origin } from '../diary/diaryApi.ts'
 import { markState } from '../diary/diaryFormat.ts'
 import type { Food, Quantity } from '../foods/foodApi.ts'
-import { activePlan, MOCK_PLAN, type MockPlan, type PlanItem } from './mockPlans.ts'
+import { activePlan, MOCK_PLAN, planCovers, type MockPlan, type PlanItem } from './mockPlans.ts'
 
 export type StoredEntry = {
   id: string
@@ -151,10 +151,11 @@ export function dayStatuses(state: DiaryState, from: string, to: string): DaySta
   return dates.map((date) => ({ date, status: dayOf(state, date).status }))
 }
 
-export function fillFromPlan(state: DiaryState, date: string, eaten: boolean): DiaryDay | null {
+export function fillFromPlan(state: DiaryState, date: string, eaten: boolean, inPeriodOnly: boolean): DiaryDay | null {
   if (state.entries.some((entry) => entry.date === date)) return dayOf(state, date)
   const plan = activePlan(state)
   if (plan === null) return null
+  if (inPeriodOnly && !planCovers(plan, date)) return dayOf(state, date)
   state.entries = [...state.entries, ...fromPlan(date, plan, eaten)]
   return dayOf(state, date)
 }

@@ -13,10 +13,12 @@ export type LoadedDay = {
 
 async function loadDay(date: string, isFillAsked: boolean, signal: AbortSignal): Promise<LoadedDay> {
   const day = withPendingMarks(await fetchDay(date, signal))
-  const shouldFill = day.meals.length === 0 && (isFillAsked || date === todayIso())
+  const today = todayIso()
+  const isPast = date < today
+  const shouldFill = day.meals.length === 0 && (isFillAsked || date <= today)
   if (!shouldFill) return { day, hasNoPlan: false, fillFailure: null }
   try {
-    const filled = await fillDay(date, date < todayIso())
+    const filled = await fillDay(date, isFillAsked ? { eaten: isPast } : { inPeriodOnly: isPast })
     return { day: filled ?? day, hasNoPlan: filled === null, fillFailure: null }
   } catch (cause) {
     if (signal.aborted) throw cause

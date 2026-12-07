@@ -6,6 +6,7 @@ import app.lyra.food.domain.FoodNotFoundException;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Quantity;
 import app.lyra.plan.domain.DietPlan;
+import app.lyra.plan.domain.PlanPeriod;
 import app.lyra.plan.domain.PlannedAlternative;
 import app.lyra.plan.domain.PlannedItem;
 import app.lyra.plan.domain.PlannedMeal;
@@ -14,6 +15,7 @@ import app.lyra.shared.domain.UserId;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -41,11 +43,20 @@ class CreatePlanServiceTest {
 
     @Test
     void savesAnInactivePlanAndReturnsIt() {
-        DietPlan plan = serviceFinding((userId, ids) -> Map.of(RICE.getId(), RICE)).create(USER, "  Cutting ", targets(), lunchAndDinner());
+        DietPlan plan = serviceFinding((userId, ids) -> Map.of(RICE.getId(), RICE)).create(USER, "  Cutting ", targets(), lunchAndDinner(), null);
 
         assertThat(plan.getName()).isEqualTo("Cutting");
         assertThat(plan.isActive()).isFalse();
         assertThat(repository.findById(USER, plan.getId())).contains(plan);
+    }
+
+    @Test
+    void savesThePeriodOfThePlan() {
+        PlanPeriod week = new PlanPeriod(LocalDate.of(2026, 12, 7), LocalDate.of(2026, 12, 13));
+
+        DietPlan plan = serviceFinding((userId, ids) -> Map.of(RICE.getId(), RICE)).create(USER, "Semana 3", targets(), lunchAndDinner(), week);
+
+        assertThat(repository.findById(USER, plan.getId()).orElseThrow().getPeriod()).isEqualTo(week);
     }
 
     @Test
@@ -56,7 +67,7 @@ class CreatePlanServiceTest {
         CreatePlanService service = serviceFinding(unknownFood);
         List<PlannedMeal> meals = lunchAndDinner();
 
-        assertThatThrownBy(() -> service.create(USER, "Cutting", targets(), meals)).isInstanceOf(FoodNotFoundException.class);
+        assertThatThrownBy(() -> service.create(USER, "Cutting", targets(), meals, null)).isInstanceOf(FoodNotFoundException.class);
         assertThat(repository.findAll(USER)).isEmpty();
     }
 
@@ -65,7 +76,7 @@ class CreatePlanServiceTest {
         CreatePlanService service = serviceFinding((userId, ids) -> Map.of(RICE.getId(), RICE));
         List<PlannedMeal> meals = List.of(meal("Almoço", riceInPortions("1")));
 
-        assertThatThrownBy(() -> service.create(USER, "Cutting", targets(), meals))
+        assertThatThrownBy(() -> service.create(USER, "Cutting", targets(), meals, null))
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Quantity of Arroz must be in GRAM");
         assertThat(repository.findAll(USER)).isEmpty();
@@ -79,7 +90,7 @@ class CreatePlanServiceTest {
         CreatePlanService service = serviceFinding((userId, ids) -> Map.of(RICE.getId(), RICE, potato.getId(), potato));
         List<PlannedMeal> meals = List.of(meal("Almoço", rice));
 
-        assertThatThrownBy(() -> service.create(USER, "Cutting", targets(), meals))
+        assertThatThrownBy(() -> service.create(USER, "Cutting", targets(), meals, null))
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Quantity of Batata must be in GRAM");
         assertThat(repository.findAll(USER)).isEmpty();
@@ -92,7 +103,7 @@ class CreatePlanServiceTest {
         PlannedItem rice = new PlannedItem(RICE.getId(), riceInGrams("150").quantity(), List.of(alternative));
         CreatePlanService service = serviceFinding((userId, ids) -> Map.of(RICE.getId(), RICE, potato.getId(), potato));
 
-        DietPlan plan = service.create(USER, "Cutting", targets(), List.of(meal("Almoço", rice)));
+        DietPlan plan = service.create(USER, "Cutting", targets(), List.of(meal("Almoço", rice)), null);
 
         assertThat(repository.findById(USER, plan.getId()).orElseThrow().getMeals().getFirst().items().getFirst().alternatives())
                 .containsExactly(alternative);
@@ -106,7 +117,7 @@ class CreatePlanServiceTest {
             return Map.of(RICE.getId(), RICE);
         });
 
-        assertThatThrownBy(() -> service.create(USER, "Cutting", targets(), List.of())).isInstanceOf(InvalidInputException.class);
+        assertThatThrownBy(() -> service.create(USER, "Cutting", targets(), List.of(), null)).isInstanceOf(InvalidInputException.class);
         assertThat(requests).isEmpty();
     }
 
@@ -120,7 +131,7 @@ class CreatePlanServiceTest {
 
         service.create(USER, "Cutting", targets(), List.of(
                 meal("Almoço", riceInGrams("150"), riceInGrams("50")),
-                meal("Jantar", riceInGrams("100"))));
+                meal("Jantar", riceInGrams("100"))), null);
 
         assertThat(requests).hasSize(1);
         assertThat(requests.getFirst()).containsExactly(RICE.getId());

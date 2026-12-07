@@ -16,6 +16,8 @@ describe('turning the form into a request', () => {
 
     expect(request).toEqual({
       name: 'Cutting',
+      startsOn: null,
+      endsOn: null,
       targets: cutting.targets,
       meals: [
         {
@@ -48,6 +50,11 @@ describe('turning the form into a request', () => {
     ['a missing quantity', (form: PlanFormState) => { form.meals[0].items[0].amount = null }],
     ['a quantity of zero', (form: PlanFormState) => { form.meals[0].items[0].amount = 0 }],
     ['an alternative without quantity', (form: PlanFormState) => { form.meals[0].items[0].alternatives[0].amount = null }],
+    ['an end without a start', (form: PlanFormState) => { form.endsOn = '2026-12-13' }],
+    ['an end before the start', (form: PlanFormState) => {
+      form.startsOn = '2026-12-13'
+      form.endsOn = '2026-12-07'
+    }],
     ['an alternative of zero', (form: PlanFormState) => { form.meals[0].items[0].alternatives[0].amount = 0 }],
     ['an alternative with the food of the item', (form: PlanFormState) => { form.meals[0].items[0].alternatives[0].foodId = 'rice' }],
     ['the same alternative twice', (form: PlanFormState) => {
@@ -59,6 +66,23 @@ describe('turning the form into a request', () => {
     spoil(form)
 
     expect(toRequest(form)).toBeNull()
+  })
+
+  it('sends the period of the plan, with the end optional', () => {
+    const form = validForm()
+    form.startsOn = '2026-12-07'
+
+    expect(toRequest(form)).toMatchObject({ startsOn: '2026-12-07', endsOn: null })
+
+    form.endsOn = '2026-12-13'
+
+    expect(toRequest(form)).toMatchObject({ startsOn: '2026-12-07', endsOn: '2026-12-13' })
+  })
+
+  it('loads the period of a plan into the form', () => {
+    const form = formFromPlan({ ...cutting, startsOn: '2026-12-07', endsOn: '2026-12-13' })
+
+    expect(form).toMatchObject({ startsOn: '2026-12-07', endsOn: '2026-12-13' })
   })
 
   it('accepts targets of zero', () => {

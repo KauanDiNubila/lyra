@@ -46,7 +46,7 @@ class ImportPlanService implements ImportPlanUseCase {
                 .map(meal -> new PlannedMeal(meal.name(), meal.time(),
                         meal.items().stream().map(item -> plannedItemOf(item, foodIds)).toList()))
                 .toList();
-        return createPlan.create(userId, file.name(), file.targets(), meals);
+        return createPlan.create(userId, file.name(), file.targets(), meals, null);
     }
 
     private UUID foodIdOf(UserId userId, PlanFileFood food) {

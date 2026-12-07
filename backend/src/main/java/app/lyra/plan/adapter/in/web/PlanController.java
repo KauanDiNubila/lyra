@@ -47,7 +47,8 @@ class PlanController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     PlanResponse createPlan(UserId userId, @RequestBody PlanRequest request) {
-        return responses.of(userId, createPlanUseCase.create(userId, request.name(), request.toTargets(), request.toMeals()));
+        return responses.of(userId, createPlanUseCase.create(userId, request.name(), request.toTargets(), request.toMeals(),
+                request.toPeriod()));
     }
 
     @GetMapping("/{id}")
@@ -57,7 +58,8 @@ class PlanController {
 
     @PutMapping("/{id}")
     PlanResponse replacePlan(UserId userId, @PathVariable UUID id, @RequestBody PlanRequest request) {
-        return responses.of(userId, replacePlanUseCase.replace(userId, id, request.name(), request.toTargets(), request.toMeals()));
+        return responses.of(userId, replacePlanUseCase.replace(userId, id, request.name(), request.toTargets(),
+                request.toMeals(), request.toPeriod()));
     }
 
     @DeleteMapping("/{id}")

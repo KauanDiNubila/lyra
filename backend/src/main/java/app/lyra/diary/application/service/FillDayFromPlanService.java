@@ -32,8 +32,11 @@ class FillDayFromPlanService implements FillDayFromPlanUseCase {
 
     @Override
     @Transactional
-    public DiaryDay fillDay(UserId userId, LocalDate date, boolean eaten) {
+    public DiaryDay fillDay(UserId userId, LocalDate date, boolean eaten, boolean inPeriodOnly) {
         DietPlan plan = getActivePlan.getActivePlan(userId).orElseThrow(NoActivePlanException::new);
+        if (inPeriodOnly && !plan.covers(date)) {
+            return getDiaryDay.getDay(userId, date);
+        }
         diaryEntryRepository.lockDay(userId, date);
         if (!diaryEntryRepository.findByDate(userId, date).isEmpty()) {
             return getDiaryDay.getDay(userId, date);

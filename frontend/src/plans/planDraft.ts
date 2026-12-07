@@ -25,6 +25,8 @@ export type PlanTarget = { kind: 'new' } | { kind: 'existing'; planId: string }
 
 export type PlanFormState = {
   name: string
+  startsOn: string
+  endsOn: string
   kcal: number | null
   protein: number | null
   carbohydrate: number | null
@@ -44,12 +46,14 @@ export function emptyMeal(): MealDraft {
 }
 
 export function emptyForm(): PlanFormState {
-  return { name: '', kcal: null, protein: null, carbohydrate: null, fat: null, meals: [emptyMeal()] }
+  return { name: '', startsOn: '', endsOn: '', kcal: null, protein: null, carbohydrate: null, fat: null, meals: [emptyMeal()] }
 }
 
 export function formFromPlan(plan: Plan): PlanFormState {
   return {
     name: plan.name,
+    startsOn: plan.startsOn ?? '',
+    endsOn: plan.endsOn ?? '',
     ...plan.targets,
     meals: plan.meals.map((meal) => ({
       key: newKey(),
@@ -78,6 +82,8 @@ export function toRequest(form: PlanFormState): PlanRequest | null {
   const { kcal, protein, carbohydrate, fat } = form
   if (name === '' || kcal === null || protein === null || carbohydrate === null || fat === null) return null
   if (form.meals.length === 0) return null
+  const { startsOn, endsOn } = form
+  if (endsOn !== '' && (startsOn === '' || endsOn < startsOn)) return null
 
   const meals: PlanRequest['meals'] = []
   const usedNames = new Set<string>()
@@ -99,5 +105,5 @@ export function toRequest(form: PlanFormState): PlanRequest | null {
     }
     meals.push({ name: mealName, time: meal.time, items })
   }
-  return { name, targets: { kcal, protein, carbohydrate, fat }, meals }
+  return { name, startsOn: startsOn || null, endsOn: endsOn || null, targets: { kcal, protein, carbohydrate, fat }, meals }
 }
