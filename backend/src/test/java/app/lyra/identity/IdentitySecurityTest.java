@@ -76,6 +76,16 @@ class IdentitySecurityTest {
     }
 
     @Test
+    void buildsTheGoogleRedirectFromTheAddressThePublicProxyReceived() throws Exception {
+        mvc.perform(get("/oauth2/authorization/google")
+                        .header("X-Forwarded-Proto", "https")
+                        .header("X-Forwarded-Host", "lyra.example.com"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(header().string("Location",
+                        containsString("redirect_uri=https://lyra.example.com/login/oauth2/code/google")));
+    }
+
+    @Test
     void logoutNeedsTheCsrfToken() throws Exception {
         UserId id = UserId.random();
 

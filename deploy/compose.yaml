@@ -1,0 +1,25 @@
+name: lyra
+
+services:
+  app:
+    build: ../backend
+    restart: unless-stopped
+    env_file: .env
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "443:443"
+    environment:
+      LYRA_DOMAIN: ${LYRA_DOMAIN:?set LYRA_DOMAIN in deploy/.env}
+    volumes:
+      - ./certs:/certs:ro
+      - caddy-data:/data
+
+volumes:
+  caddy-data:

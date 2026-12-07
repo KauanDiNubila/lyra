@@ -102,7 +102,7 @@ export function CameraScanner({ onCode, onCancel }: Props) {
       ) : (
         <div className="relative overflow-hidden rounded-xl bg-foreground">
           <video ref={video} muted playsInline aria-label="Imagem da câmera" className="aspect-4/3 w-full object-cover" />
-          <div aria-hidden className="pointer-events-none absolute inset-x-8 top-1/2 h-24 -translate-y-1/2 rounded-lg border-2 border-accent" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-8 top-1/2 h-24 -translate-y-1/2 rounded-lg border-2 border-primary" />
           {!isReady && (
             <div className="absolute inset-0 flex items-center justify-center">
               <Spinner className="size-6 text-background" aria-label="Abrindo a câmera" />

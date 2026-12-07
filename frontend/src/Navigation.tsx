@@ -1,19 +1,19 @@
 import { MotionConfig, motion } from 'motion/react'
-import { CalendarDays, ClipboardList, Scale, UserRound, type LucideIcon } from 'lucide-react'
+import { CalendarIcon, PlanIcon, ProfileIcon, WeightIcon } from './NavIcons.tsx'
 import { AccountMenu } from './session/AccountMenu.tsx'
 import type { User } from './session/sessionApi.ts'
 import type { ThemeChoice } from './theme.ts'
 import type { Tab } from './useHashTab.ts'
 
-const NAV: { tab: Tab; label: string; icon: LucideIcon; onlyOnPhone?: boolean }[] = [
-  { tab: 'hoje', label: 'Hoje', icon: CalendarDays },
-  { tab: 'plano', label: 'Plano', icon: ClipboardList },
-  { tab: 'peso', label: 'Peso', icon: Scale },
-  { tab: 'perfil', label: 'Perfil', icon: UserRound, onlyOnPhone: true },
+const NAV: { tab: Tab; label: string; icon: typeof PlanIcon; onlyOnPhone?: boolean }[] = [
+  { tab: 'hoje', label: 'Hoje', icon: CalendarIcon },
+  { tab: 'plano', label: 'Plano', icon: PlanIcon },
+  { tab: 'peso', label: 'Peso', icon: WeightIcon },
+  { tab: 'perfil', label: 'Perfil', icon: ProfileIcon, onlyOnPhone: true },
 ]
 
 const LINK =
-  'relative isolate flex items-center font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-primary-foreground'
+  'relative isolate flex items-center font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-(--glass-pill-foreground)'
 const PHONE_LINK = `${LINK} flex-1 flex-col gap-0.5 rounded-full px-4 py-2 text-xs`
 const SIDEBAR_LINK = `${LINK} gap-3 rounded-xl px-3 py-2.5 text-sm hover:bg-muted`
 
@@ -21,18 +21,33 @@ function NavLinks({ tab, isSidebar }: { tab: Tab; isSidebar: boolean }) {
   return (
     <MotionConfig reducedMotion="user">
       {NAV.filter(({ onlyOnPhone }) => !(isSidebar && onlyOnPhone)).map(({ tab: target, label, icon: Icon }) => (
-        <a key={target} href={`#${target}`} aria-current={tab === target ? 'page' : undefined} className={isSidebar ? SIDEBAR_LINK : PHONE_LINK}>
+        <motion.a
+          key={target}
+          href={`#${target}`}
+          aria-current={tab === target ? 'page' : undefined}
+          className={isSidebar ? SIDEBAR_LINK : PHONE_LINK}
+          whileTap={{ scale: 0.94 }}
+          transition={{ type: 'spring', duration: 0.3, bounce: 0.4 }}
+        >
           {tab === target && (
             <motion.span
               layoutId="nav-pill"
               aria-hidden
-              className="absolute inset-0 -z-10 rounded-[inherit] bg-primary"
+              className="glass-raised absolute inset-0 -z-10 rounded-[inherit] bg-(--glass-pill)"
               transition={{ type: 'spring', duration: 0.4, bounce: 0.15 }}
             />
           )}
-          <Icon className="size-5" aria-hidden />
+          <motion.span
+            className="flex"
+            key={tab === target ? 'active' : 'idle'}
+            initial={tab === target ? { scale: 0.7 } : false}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', duration: 0.35, bounce: 0.5 }}
+          >
+            <Icon className="size-5" weight={tab === target ? 'fill' : 'regular'} aria-hidden />
+          </motion.span>
           {label}
-        </a>
+        </motion.a>
       ))}
     </MotionConfig>
   )
@@ -42,7 +57,7 @@ export function BottomNav({ tab }: { tab: Tab }) {
   return (
     <nav
       aria-label="Principal"
-      className="glass fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 flex justify-around rounded-full p-1.5"
+      className="glass glass-bar glass-raised fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 flex justify-around rounded-full p-1.5"
     >
       <NavLinks tab={tab} isSidebar={false} />
     </nav>

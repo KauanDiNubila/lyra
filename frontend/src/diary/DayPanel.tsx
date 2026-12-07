@@ -11,7 +11,7 @@ const RING_LENGTH = 2 * Math.PI * RING_RADIUS
 
 function CaloriesRing({ consumed, target }: { consumed: number; target: number | null }) {
   const { percent, isOver } = target === null ? { percent: 0, isOver: false } : progressOf(consumed, target)
-  const color = isOver ? 'var(--over-target)' : 'var(--accent)'
+  const color = isOver ? 'var(--over-target)' : 'var(--primary)'
   const remaining = target === null ? null : target - consumed
 
   return (

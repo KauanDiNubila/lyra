@@ -95,7 +95,7 @@ export function TodayPage() {
               Voltar para hoje
             </Button>
           )}
-          <Button className="hidden bg-accent text-accent-foreground hover:bg-accent/90 md:inline-flex" onClick={addNow}>
+          <Button className="hidden md:inline-flex" onClick={addNow}>
             <Plus aria-hidden />
             Adicionar
           </Button>

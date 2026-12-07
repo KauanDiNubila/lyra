@@ -10,7 +10,7 @@ const config = {
   },
   average: {
     label: `Média de ${AVERAGE_DAYS} dias (kg)`,
-    colors: { light: ['var(--accent)'], dark: ['var(--accent)'] },
+    colors: { light: ['var(--primary)'], dark: ['var(--primary)'] },
   },
 } satisfies ChartConfig
 
