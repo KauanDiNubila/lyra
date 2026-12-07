@@ -16,9 +16,9 @@ class PlanFileTest {
 
     private static final DailyTargets TARGETS = new DailyTargets(BigDecimal.TEN, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE);
     private static final Quantity GRAMS = new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM);
-    private static final PlanFileFood RICE = PlanFileFood.taco(3, "Arroz");
-    private static final PlanFileFood POTATO = PlanFileFood.taco(91, "Batata");
-    private static final PlanFileFood BEANS = PlanFileFood.taco(561, "Feijão");
+    private static final PlanFileFood RICE = new PlanFileFood.Taco(3, "Arroz");
+    private static final PlanFileFood POTATO = new PlanFileFood.Taco(91, "Batata");
+    private static final PlanFileFood BEANS = new PlanFileFood.Taco(561, "Feijão");
 
     @Test
     void listsEveryFoodOnceInTheOrderTheyAppearAlternativesIncluded() {

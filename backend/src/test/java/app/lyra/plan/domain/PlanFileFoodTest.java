@@ -17,50 +17,25 @@ class PlanFileFoodTest {
     private static final Nutrients NUTRIENTS = new Nutrients(BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, null, null);
 
     @Test
-    void aTacoFoodIsFoundByItsNumber() {
-        PlanFileFood rice = PlanFileFood.taco(3, "Arroz, tipo 1, cozido");
+    void everyKindOfFoodKeepsItsName() {
+        PlanFileFood rice = new PlanFileFood.Taco(3, "Arroz, tipo 1, cozido");
+        PlanFileFood biscuit = new PlanFileFood.Product("7891000100103", "Biscoito");
+        PlanFileFood whey = new PlanFileFood.Custom("Whey", HUNDRED_GRAMS, NUTRIENTS);
 
-        assertThat(rice.isTaco()).isTrue();
-        assertThat(rice.isProduct()).isFalse();
-        assertThat(rice.taco()).isEqualTo(3);
+        assertThat(rice.name()).isEqualTo("Arroz, tipo 1, cozido");
+        assertThat(biscuit.name()).isEqualTo("Biscoito");
+        assertThat(whey.name()).isEqualTo("Whey");
     }
 
     @Test
-    void aProductIsFoundByItsBarcode() {
-        PlanFileFood biscuit = PlanFileFood.product("7891000100103", "Biscoito");
+    void aCustomFoodNeedsANameAReferenceAmountAndNutrients() {
+        String message = "A custom food of the plan file needs a name, a reference amount and nutrients";
 
-        assertThat(biscuit.isProduct()).isTrue();
-        assertThat(biscuit.isTaco()).isFalse();
-    }
-
-    @Test
-    void aCustomFoodCarriesItsOwnData() {
-        PlanFileFood whey = PlanFileFood.custom("Whey", HUNDRED_GRAMS, NUTRIENTS);
-
-        assertThat(whey.isTaco()).isFalse();
-        assertThat(whey.isProduct()).isFalse();
-        assertThat(whey.nutrients()).isEqualTo(NUTRIENTS);
-    }
-
-    @Test
-    void needsExactlyOneKindOfFood() {
-        String message = "A food of the plan file needs exactly one of taco, barcode or nutrients";
-
-        assertThatThrownBy(() -> new PlanFileFood(null, null, "Arroz", null, null))
+        assertThatThrownBy(() -> new PlanFileFood.Custom(null, HUNDRED_GRAMS, NUTRIENTS))
                 .isInstanceOf(InvalidInputException.class).hasMessage(message);
-        assertThatThrownBy(() -> new PlanFileFood(3, "7891000100103", "Arroz", null, null))
+        assertThatThrownBy(() -> new PlanFileFood.Custom("Whey", null, NUTRIENTS))
                 .isInstanceOf(InvalidInputException.class).hasMessage(message);
-        assertThatThrownBy(() -> new PlanFileFood(3, null, "Arroz", HUNDRED_GRAMS, NUTRIENTS))
-                .isInstanceOf(InvalidInputException.class).hasMessage(message);
-    }
-
-    @Test
-    void aCustomFoodNeedsANameAndAReferenceAmount() {
-        String message = "A custom food of the plan file needs a name and a reference amount";
-
-        assertThatThrownBy(() -> PlanFileFood.custom(null, HUNDRED_GRAMS, NUTRIENTS))
-                .isInstanceOf(InvalidInputException.class).hasMessage(message);
-        assertThatThrownBy(() -> PlanFileFood.custom("Whey", null, NUTRIENTS))
+        assertThatThrownBy(() -> new PlanFileFood.Custom("Whey", HUNDRED_GRAMS, null))
                 .isInstanceOf(InvalidInputException.class).hasMessage(message);
     }
 }

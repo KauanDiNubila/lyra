@@ -60,10 +60,10 @@ class ExportPlanServiceTest {
         assertThat(file.targets()).isEqualTo(targets());
         assertThat(file.meals()).containsExactly(
                 new PlanFileMeal("Almoço", LocalTime.of(12, 30), List.of(new PlanFileItem(
-                        PlanFileFood.taco(3, "Arroz, tipo 1, cozido"), rice,
-                        List.of(new PlanFileAlternative(PlanFileFood.product("7891000100103", "Biscoito"), biscuit))))),
+                        new PlanFileFood.Taco(3, "Arroz, tipo 1, cozido"), rice,
+                        List.of(new PlanFileAlternative(new PlanFileFood.Product("7891000100103", "Biscoito"), biscuit))))),
                 new PlanFileMeal("Lanche", null, List.of(new PlanFileItem(
-                        PlanFileFood.custom("Whey", WHEY.getReferenceAmount(), NUTRIENTS), whey, List.of()))));
+                        new PlanFileFood.Custom("Whey", WHEY.getReferenceAmount(), NUTRIENTS), whey, List.of()))));
     }
 
     @Test

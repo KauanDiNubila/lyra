@@ -73,14 +73,26 @@ record PlanFileJson(Integer version, String name, TargetsJson targets, List<Plan
     record PlanFileFoodJson(Integer taco, String barcode, String name, QuantityJson referenceAmount, PlanFileNutrientsJson nutrients) {
 
         static PlanFileFoodJson from(PlanFileFood food) {
-            return new PlanFileFoodJson(food.taco(), food.barcode(), food.name(),
-                    food.referenceAmount() == null ? null : QuantityJson.from(food.referenceAmount()),
-                    food.nutrients() == null ? null : PlanFileNutrientsJson.from(food.nutrients()));
+            return switch (food) {
+                case PlanFileFood.Taco taco -> new PlanFileFoodJson(taco.number(), null, taco.name(), null, null);
+                case PlanFileFood.Product product -> new PlanFileFoodJson(null, product.barcode(), product.name(), null, null);
+                case PlanFileFood.Custom custom -> new PlanFileFoodJson(null, null, custom.name(),
+                        QuantityJson.from(custom.referenceAmount()), PlanFileNutrientsJson.from(custom.nutrients()));
+            };
         }
 
         PlanFileFood toDomain() {
-            return new PlanFileFood(taco, barcode, name, referenceAmount == null ? null : referenceAmount.toDomain(),
-                    nutrients == null ? null : nutrients.toDomain());
+            int kinds = (taco != null ? 1 : 0) + (barcode != null ? 1 : 0) + (nutrients != null ? 1 : 0);
+            if (kinds != 1) {
+                throw new InvalidInputException("A food of the plan file needs exactly one of taco, barcode or nutrients");
+            }
+            if (taco != null) {
+                return new PlanFileFood.Taco(taco, name);
+            }
+            if (barcode != null) {
+                return new PlanFileFood.Product(barcode, name);
+            }
+            return new PlanFileFood.Custom(name, referenceAmount == null ? null : referenceAmount.toDomain(), nutrients.toDomain());
         }
     }
 

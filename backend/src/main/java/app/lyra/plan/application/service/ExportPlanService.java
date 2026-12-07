@@ -47,9 +47,9 @@ class ExportPlanService implements ExportPlanUseCase {
 
     private static PlanFileFood fileFoodOf(Food food) {
         return switch (food.getSource()) {
-            case TACO -> PlanFileFood.taco(Integer.parseInt(food.getReference()), food.getName());
-            case OPEN_FOOD_FACTS -> PlanFileFood.product(food.getReference(), food.getName());
-            case CUSTOM -> PlanFileFood.custom(food.getName(), food.getReferenceAmount(), food.getNutrients());
+            case TACO -> new PlanFileFood.Taco(food.tacoNumber(), food.getName());
+            case OPEN_FOOD_FACTS -> new PlanFileFood.Product(food.getReference(), food.getName());
+            case CUSTOM -> new PlanFileFood.Custom(food.getName(), food.getReferenceAmount(), food.getNutrients());
         };
     }
 }

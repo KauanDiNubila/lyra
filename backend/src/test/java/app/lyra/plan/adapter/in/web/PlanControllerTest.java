@@ -79,10 +79,10 @@ class PlanControllerTest extends SignedInControllerTest {
     private static final List<PlanFile> IMPORTED = new ArrayList<>();
     private static final PlanFile FILE = new PlanFile("Cutting", TARGETS, List.of(
             new PlanFileMeal("Almoço", LocalTime.of(12, 30), List.of(
-                    new PlanFileItem(PlanFileFood.taco(3, "Arroz, tipo 1, cozido"), new Quantity(new BigDecimal("320"), MeasurementUnit.GRAM),
-                            List.of(new PlanFileAlternative(PlanFileFood.product("7891000100103", "Biscoito"),
+                    new PlanFileItem(new PlanFileFood.Taco(3, "Arroz, tipo 1, cozido"), new Quantity(new BigDecimal("320"), MeasurementUnit.GRAM),
+                            List.of(new PlanFileAlternative(new PlanFileFood.Product("7891000100103", "Biscoito"),
                                     new Quantity(new BigDecimal("40"), MeasurementUnit.GRAM)))),
-                    new PlanFileItem(PlanFileFood.custom("Whey", new Quantity(new BigDecimal("30"), MeasurementUnit.GRAM),
+                    new PlanFileItem(new PlanFileFood.Custom("Whey", new Quantity(new BigDecimal("30"), MeasurementUnit.GRAM),
                             new Nutrients(new BigDecimal("120"), new BigDecimal("24"), new BigDecimal("3"), new BigDecimal("1.5"),
                                     null, new BigDecimal("50"))),
                             new Quantity(new BigDecimal("30"), MeasurementUnit.GRAM), List.of())))));
@@ -407,11 +407,12 @@ class PlanControllerTest extends SignedInControllerTest {
         PlanFile file = IMPORTED.getFirst();
         assertThat(file.meals().getFirst().time()).isEqualTo(LocalTime.of(12, 30));
         PlanFileItem rice = file.meals().getFirst().items().getFirst();
-        assertThat(rice.food()).isEqualTo(PlanFileFood.taco(3, "Arroz"));
-        assertThat(rice.alternatives().getFirst().food()).isEqualTo(PlanFileFood.product("7891000100103", null));
+        assertThat(rice.food()).isEqualTo(new PlanFileFood.Taco(3, "Arroz"));
+        assertThat(rice.alternatives().getFirst().food()).isEqualTo(new PlanFileFood.Product("7891000100103", null));
         PlanFileItem whey = file.meals().getFirst().items().get(1);
-        assertThat(whey.food().nutrients().fat()).isEqualByComparingTo("1.5");
-        assertThat(whey.food().nutrients().fiber()).isNull();
+        PlanFileFood.Custom wheyFood = (PlanFileFood.Custom) whey.food();
+        assertThat(wheyFood.nutrients().fat()).isEqualByComparingTo("1.5");
+        assertThat(wheyFood.nutrients().fiber()).isNull();
         assertThat(whey.alternatives()).isEmpty();
     }
 
@@ -429,6 +430,8 @@ class PlanControllerTest extends SignedInControllerTest {
                 Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("null") + "]}", "every item needs its data"),
                 Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{" + quantity + "}") + "]}", "Every item of the plan file needs a food"),
                 Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"taco\": 3, \"barcode\": \"7891000100103\"}, " + quantity + "}") + "]}", "A food of the plan file needs exactly one of taco, barcode or nutrients"),
+                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"name\": \"Arroz\"}, " + quantity + "}") + "]}", "A food of the plan file needs exactly one of taco, barcode or nutrients"),
+                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"name\": \"Whey\", \"nutrients\": {\"kcal\": 1, \"protein\": 1, \"carbohydrate\": 1, \"fat\": 1}}, " + quantity + "}") + "]}", "A custom food of the plan file needs a name, a reference amount and nutrients"),
                 Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"taco\": 3}, " + quantity + ", \"alternatives\": [null]}") + "]}", "every alternative needs its data"),
                 Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"taco\": 3}, " + quantity + ", \"alternatives\": [{" + quantity + "}]}") + "]}", "Every alternative of the plan file needs a food"));
     }
