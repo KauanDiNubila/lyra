@@ -16,14 +16,13 @@ import { Field, FieldLabel } from '@/components/ui/field'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
 import { usePanelSide } from '../useIsDesktop.ts'
-import type { Food } from '../foods/foodApi.ts'
 import { FoodPicker } from '../foods/FoodPicker.tsx'
 import { formatGrams, formatGramsDifference, formatKcal, formatKcalDifference, formatReference, quantityLabel } from '../foods/formatNutrients.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { changeEntry, removeEntry, type DiaryEntry } from './diaryApi.ts'
 import { MACRO_LABELS, planNote } from './diaryFormat.ts'
 import { parseNumber } from '../numbers.ts'
-import { buildChange, canRemove, canSkip, previewChange, referenceOf, type ChangePreview } from './entryChange.ts'
+import { buildChange, canRemove, canSkip, planOptionsOf, previewChange, referenceOf, type ChangePreview, type SwapFood } from './entryChange.ts'
 import { QuantityStepper } from './QuantityStepper.tsx'
 
 type Props = {
@@ -50,15 +49,16 @@ export function EntrySheet({ entry, isOpen, onClose, onChanged }: Props) {
 
 function EntryForm({ entry, onChanged }: { entry: DiaryEntry; onChanged: () => void }) {
   const [amountText, setAmountText] = useState(String(entry.quantity.amount))
-  const [swapFor, setSwapFor] = useState<Food | null>(null)
+  const [swapFor, setSwapFor] = useState<SwapFood | null>(null)
   const [isPicking, setIsPicking] = useState(false)
   const { run, isRunning, error } = useSubmit()
   const amount = parseNumber(amountText)
   const change = buildChange(entry, amount, swapFor)
   const preview = previewChange(entry, amount, swapFor)
   const unit = swapFor?.referenceAmount.unit ?? entry.quantity.unit
+  const options = planOptionsOf(entry)
 
-  function pick(food: Food) {
+  function pick(food: SwapFood) {
     setSwapFor(food)
     setAmountText(String(food.referenceAmount.amount))
     setIsPicking(false)
@@ -122,6 +122,7 @@ function EntryForm({ entry, onChanged }: { entry: DiaryEntry; onChanged: () => v
       </SheetHeader>
       <div className="flex flex-col gap-4 px-4">
         {error && <ErrorAlert title="Não foi possível salvar">{error}</ErrorAlert>}
+        {options.length > 0 && <PlanOptions options={options} chosen={swapFor} onChoose={pick} />}
         <Field>
           <FieldLabel htmlFor="entry-amount">{quantityLabel(unit)}</FieldLabel>
           <QuantityStepper id="entry-amount" amountText={amountText} unit={unit} onChange={setAmountText} />
@@ -172,6 +173,32 @@ function EntryForm({ entry, onChanged }: { entry: DiaryEntry; onChanged: () => v
         </div>
       </div>
     </form>
+  )
+}
+
+function PlanOptions({ options, chosen, onChoose }: { options: SwapFood[]; chosen: SwapFood | null; onChoose: (option: SwapFood) => void }) {
+  return (
+    <section aria-label="Opções do plano" className="flex flex-col gap-2">
+      <h3 className="text-sm font-medium">Opções do plano</h3>
+      <ul className="flex flex-col divide-y rounded-xl border bg-card/60">
+        {options.map((option) => (
+          <li key={option.id}>
+            <button
+              type="button"
+              aria-pressed={chosen?.id === option.id}
+              onClick={() => onChoose(option)}
+              className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left text-sm transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-muted aria-pressed:bg-muted aria-pressed:font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="min-w-0 flex-1 truncate">{option.name}</span>
+              <span className="flex shrink-0 flex-col items-end tabular-nums">
+                <span>{formatKcal(option.nutrients.kcal)}</span>
+                <span className="text-xs text-muted-foreground">{formatReference(option.referenceAmount)}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 

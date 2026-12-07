@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -22,6 +23,34 @@ class DiaryDayTest {
     private static final Quantity HUNDRED_GRAMS = grams("100");
     private static final Food RICE = food("Arroz", "128", "2", "28", "0.2");
     private static final Food BEANS = food("Feijão", "76", "5", "14", "0.5");
+
+    @Test
+    void offersTheAlternativesOfThePlanSlotOfAnEntry() {
+        DiaryEntry rice = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 3, false);
+        Alternative beans = Alternative.of(BEANS, grams("200"));
+        DiaryDay day = new DiaryDay(DATE, List.of(rice), Optional.empty(), Map.of(3, new PlanSlot(RICE.getId(), List.of(beans))));
+
+        assertThat(day.alternativesOf(rice)).containsExactly(beans);
+        assertThat(beans.macros().kcal()).isEqualByComparingTo("152");
+    }
+
+    @Test
+    void offersNoAlternativesToExtrasToOtherSlotsOrToAnotherPlannedFood() {
+        DiaryEntry extra = DiaryEntry.log(RICE, DATE, "Almoço", grams("100"));
+        DiaryEntry otherSlot = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 1, false);
+        DiaryEntry otherFood = DiaryEntry.fromPlan(BEANS, DATE, "Almoço", grams("150"), 3, false);
+        PlanSlot slot = new PlanSlot(RICE.getId(), List.of(Alternative.of(BEANS, grams("200"))));
+        DiaryDay day = new DiaryDay(DATE, List.of(extra, otherSlot, otherFood), Optional.empty(), Map.of(3, slot));
+
+        assertThat(day.alternativesOf(extra)).isEmpty();
+        assertThat(day.alternativesOf(otherSlot)).isEmpty();
+        assertThat(day.alternativesOf(otherFood)).isEmpty();
+    }
+
+    @Test
+    void requiresThePlanSlots() {
+        assertThatThrownBy(() -> new DiaryDay(DATE, List.of(), Optional.empty(), null)).isInstanceOf(InvalidInputException.class);
+    }
 
     @Test
     void groupsEntriesByMealInTheOrderTheyAppear() {

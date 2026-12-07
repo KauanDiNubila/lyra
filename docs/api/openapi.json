@@ -2059,6 +2059,30 @@
           },
           "eaten" : {
             "type" : "boolean"
+          },
+          "alternatives" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AlternativeResponse"
+            }
+          }
+        }
+      },
+      "AlternativeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "foodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "foodName" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "$ref" : "#/components/schemas/QuantityJson"
+          },
+          "macros" : {
+            "$ref" : "#/components/schemas/MacrosJson"
           }
         }
       },

@@ -82,7 +82,9 @@ export function MealCard({ meal, onSelect, onAdd, marking }: Props) {
 
 function EntryRow({ entry, onSelect }: { entry: DiaryEntry; onSelect: () => void }) {
   const isSkipped = entry.origin === 'SKIPPED'
-  const note = entry.origin === 'PLANNED' ? null : planNote(entry)
+  const optionCount = entry.alternatives.length
+  const optionsNote = optionCount === 1 ? '1 substituição' : `${optionCount} substituições`
+  const note = entry.origin === 'PLANNED' ? (optionCount > 0 ? optionsNote : null) : planNote(entry)
 
   return (
     <button

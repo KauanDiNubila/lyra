@@ -17,6 +17,13 @@ export type Planned = {
   macros: Macros
 }
 
+export type Alternative = {
+  foodId: string
+  foodName: string
+  quantity: Quantity
+  macros: Macros
+}
+
 export type DiaryEntry = {
   id: string
   date: string
@@ -28,6 +35,7 @@ export type DiaryEntry = {
   origin: Origin
   planned: Planned | null
   eaten: boolean
+  alternatives: Alternative[]
 }
 
 export type Meal = {

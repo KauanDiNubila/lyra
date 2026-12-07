@@ -1,8 +1,10 @@
 package app.lyra.diary.application.service;
 
+import app.lyra.diary.domain.Alternative;
 import app.lyra.diary.domain.DiaryDay;
 import app.lyra.diary.domain.DiaryEntry;
 import app.lyra.diary.domain.Macros;
+import app.lyra.food.application.port.in.FindFoodsByIdsUseCase;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
@@ -10,6 +12,7 @@ import app.lyra.food.domain.Quantity;
 import app.lyra.plan.application.port.in.GetActivePlanUseCase;
 import app.lyra.plan.domain.DailyTargets;
 import app.lyra.plan.domain.DietPlan;
+import app.lyra.plan.domain.PlannedAlternative;
 import app.lyra.plan.domain.PlannedItem;
 import app.lyra.plan.domain.PlannedMeal;
 import app.lyra.shared.domain.UserId;
@@ -18,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -32,6 +36,14 @@ class GetDiaryDayServiceTest {
     private static final DietPlan ACTIVE_PLAN = DietPlan.create("Cutting",
             new DailyTargets(new BigDecimal("2000"), new BigDecimal("140"), new BigDecimal("200"), new BigDecimal("60")),
             List.of(new PlannedMeal("Almoço", null, List.of(new PlannedItem(RICE.getId(), grams("150"))))))
+            .activated();
+
+    private static final Food POTATO = Food.custom("Batata", grams("100"),
+            new Nutrients(new BigDecimal("52"), new BigDecimal("1.2"), new BigDecimal("12"), BigDecimal.ZERO, null, null));
+    private static final DietPlan PLAN_WITH_POTATO = DietPlan.create("Cutting",
+            new DailyTargets(new BigDecimal("2000"), new BigDecimal("140"), new BigDecimal("200"), new BigDecimal("60")),
+            List.of(new PlannedMeal("Almoço", null, List.of(
+                    new PlannedItem(RICE.getId(), grams("150"), List.of(new PlannedAlternative(POTATO.getId(), grams("400"))))))))
             .activated();
 
     private final InMemoryDiaryEntryRepository repository = new InMemoryDiaryEntryRepository();
@@ -85,9 +97,45 @@ class GetDiaryDayServiceTest {
         assertThat(repository.findByDate(USER, DATE)).isEmpty();
     }
 
+    @Test
+    void offersTheAlternativesOfThePlanItemAtTheSamePlace() {
+        DiaryEntry rice = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 0, false);
+        repository.save(USER, rice);
+
+        DiaryDay day = service(Optional.of(PLAN_WITH_POTATO)).getDay(USER, DATE);
+
+        List<Alternative> alternatives = day.alternativesOf(rice);
+        assertThat(alternatives).extracting(Alternative::foodName).containsExactly("Batata");
+        assertThat(alternatives.getFirst().quantity()).isEqualTo(grams("400"));
+        assertThat(alternatives.getFirst().macros().kcal()).isEqualByComparingTo("208");
+    }
+
+    @Test
+    void offersNoAlternativesWhenThePlanHasAnotherFoodAtThatPlace() {
+        DiaryEntry potatoFromAnOlderPlan = DiaryEntry.fromPlan(POTATO, DATE, "Almoço", grams("400"), 0, false);
+        repository.save(USER, potatoFromAnOlderPlan);
+
+        DiaryDay day = service(Optional.of(PLAN_WITH_POTATO)).getDay(USER, DATE);
+
+        assertThat(day.alternativesOf(potatoFromAnOlderPlan)).isEmpty();
+    }
+
+    @Test
+    void looksUpNoFoodWhenThePlanHasNoAlternatives() {
+        GetActivePlanUseCase getActivePlan = userId -> Optional.of(ACTIVE_PLAN);
+        FindFoodsByIdsUseCase failIfCalled = (userId, ids) -> {
+            throw new AssertionError("no food should be looked up");
+        };
+
+        DiaryDay day = new GetDiaryDayService(getActivePlan, failIfCalled, repository).getDay(USER, DATE);
+
+        assertThat(day.planSlots()).isEmpty();
+    }
+
     private GetDiaryDayService service(Optional<DietPlan> activePlan) {
         GetActivePlanUseCase getActivePlan = userId -> activePlan;
-        return new GetDiaryDayService(getActivePlan, repository);
+        FindFoodsByIdsUseCase findFoods = (userId, ids) -> Map.of(RICE.getId(), RICE, POTATO.getId(), POTATO);
+        return new GetDiaryDayService(getActivePlan, findFoods, repository);
     }
 
     private static Quantity grams(String amount) {

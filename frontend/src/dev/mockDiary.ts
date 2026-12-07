@@ -106,6 +106,10 @@ function toEntry(state: DiaryState, entry: StoredEntry): DiaryEntry {
       entry.planned && plannedFood
         ? { foodId: plannedFood.id, foodName: plannedFood.name, quantity: entry.planned.quantity, macros: macrosOf(plannedFood, entry.planned.quantity) }
         : null,
+    alternatives: (entry.planned?.alternatives ?? []).map((alternative) => {
+      const option = findFood(alternative.foodId)
+      return { foodId: option.id, foodName: option.name, quantity: alternative.quantity, macros: macrosOf(option, alternative.quantity) }
+    }),
   }
 }
 

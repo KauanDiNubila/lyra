@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildChange, buildNewEntry, buildQuickEntry, canRemove, canSkip, previewChange } from './entryChange.ts'
-import { adjustedRice, lunchRice, macros, milkshake, nutella, rice, skippedBeans } from './testSupport.ts'
+import { buildChange, buildNewEntry, buildQuickEntry, canRemove, canSkip, planOptionsOf, previewChange } from './entryChange.ts'
+import { adjustedRice, lunchRice, macros, milkshake, nutella, rice, skippedBeans, snackApple } from './testSupport.ts'
 
 describe('the actions of an entry', () => {
   it('skips only entries from the plan that are not skipped yet', () => {
@@ -101,3 +101,21 @@ describe('previewChange', () => {
     expect(previewChange(adjustedRice, -1)).toBeNull()
   })
 })
+
+describe('the options of the plan for an entry', () => {
+  const potato = { foodId: 'potato', foodName: 'Batata', quantity: { amount: 400, unit: 'GRAM' as const }, macros: macros(208) }
+
+  it('lists the planned food first and leaves out the food already eaten', () => {
+    const swappedToPotato = { ...adjustedRice, foodId: 'potato', origin: 'SWAPPED' as const, alternatives: [potato] }
+
+    expect(planOptionsOf(swappedToPotato)).toEqual([
+      { id: 'rice', name: 'Arroz, tipo 1, cozido', referenceAmount: { amount: 150, unit: 'GRAM' }, nutrients: macros(192) },
+    ])
+    expect(planOptionsOf({ ...adjustedRice, alternatives: [potato] }).map((option) => option.id)).toEqual(['potato'])
+  })
+
+  it('has none for an extra', () => {
+    expect(planOptionsOf(snackApple)).toEqual([])
+  })
+})
+
