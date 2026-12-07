@@ -5,6 +5,10 @@ services:
     build: ../backend
     restart: unless-stopped
     env_file: .env
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   web:
     build:
@@ -20,6 +24,10 @@ services:
     volumes:
       - ./certs:/certs:ro
       - caddy-data:/data
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   caddy-data:
