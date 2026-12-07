@@ -193,3 +193,95 @@ describe('the plan editor', () => {
     expect(calls('/api/plans', 'POST')).toHaveLength(0)
   })
 })
+
+describe('exporting and importing a plan', () => {
+  it('downloads a plan as a file named after it', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:plan')
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    const clicked: string[] = []
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      clicked.push(this.download)
+    })
+    serve()
+    render(<PlansPage />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Exportar Cutting' }))
+
+    await waitFor(() => expect(clicked).toEqual(['Cutting.json']))
+    expect(calls('/api/plans/plan-1/export')).toHaveLength(1)
+  })
+
+  it('imports a pasted plan as it is, then closes and reloads the list', async () => {
+    serve()
+    render(<PlansPage />)
+    await screen.findByText('Cutting')
+    const file = { version: 1, name: 'Do PDF', targets: cutting.targets, meals: [] }
+
+    fireEvent.click(screen.getByRole('button', { name: 'Importar' }))
+    const form = await screen.findByRole('form', { name: 'Importar plano' })
+    type(form, 'Ou cole o texto do plano', JSON.stringify(file))
+    fireEvent.click(within(form).getByRole('button', { name: 'Importar' }))
+
+    await waitFor(() => expect(calls('/api/plans/import', 'POST')).toHaveLength(1))
+    expect(body('/api/plans/import', 'POST')).toEqual(file)
+    await waitFor(() => expect(screen.queryByRole('form', { name: 'Importar plano' })).not.toBeInTheDocument())
+    expect(calls('/api/plans')).toHaveLength(2)
+  })
+
+  it('reads the chosen file into the text', async () => {
+    serve()
+    render(<PlansPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Importar' }))
+    const form = await screen.findByRole('form', { name: 'Importar plano' })
+    const chosen = new File(['{"version": 1}'], 'plano.json', { type: 'application/json' })
+
+    fireEvent.change(within(form).getByLabelText('Arquivo do plano'), { target: { files: [chosen] } })
+
+    await waitFor(() => expect(within(form).getByLabelText('Ou cole o texto do plano')).toHaveValue('{"version": 1}'))
+  })
+
+  it('shows why the chosen file could not be read', async () => {
+    serve()
+    render(<PlansPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Importar' }))
+    const form = await screen.findByRole('form', { name: 'Importar plano' })
+    const unreadable = new File([''], 'plano.json', { type: 'application/json' })
+    Object.defineProperty(unreadable, 'text', { value: () => Promise.reject(new Error('Arquivo ilegível')) })
+
+    fireEvent.change(within(form).getByLabelText('Arquivo do plano'), { target: { files: [unreadable] } })
+
+    expect(await within(form).findByText('Arquivo ilegível')).toBeInTheDocument()
+  })
+
+  it('explains a text that is not JSON without calling the server', async () => {
+    serve()
+    render(<PlansPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Importar' }))
+    const form = await screen.findByRole('form', { name: 'Importar plano' })
+    expect(within(form).getByRole('button', { name: 'Importar' })).toBeDisabled()
+
+    type(form, 'Ou cole o texto do plano', 'Almoço: arroz 320 g')
+    fireEvent.click(within(form).getByRole('button', { name: 'Importar' }))
+
+    expect(await within(form).findByText(/não é um arquivo de plano válido/)).toBeInTheDocument()
+    expect(calls('/api/plans/import', 'POST')).toHaveLength(0)
+  })
+
+  it('shows why the server refused the file and keeps the text', async () => {
+    serve()
+    fetchMock.mockImplementationOnce(async () => jsonResponse([summary(cutting)]))
+    render(<PlansPage />)
+    await screen.findByText('Cutting')
+    fetchMock.mockImplementationOnce(async () =>
+      jsonResponse({ title: 'Invalid input', detail: 'There is no TACO food with the number 9999' }, 400),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Importar' }))
+    const form = await screen.findByRole('form', { name: 'Importar plano' })
+    type(form, 'Ou cole o texto do plano', '{"version": 1}')
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Importar' }))
+
+    expect(await within(form).findByText('There is no TACO food with the number 9999')).toBeInTheDocument()
+    expect(within(form).getByLabelText('Ou cole o texto do plano')).toHaveValue('{"version": 1}')
+  })
+})

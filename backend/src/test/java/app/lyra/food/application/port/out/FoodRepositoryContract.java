@@ -13,12 +13,15 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public interface FoodRepositoryContract {
+
+    AtomicInteger LAST_TEST_TACO_NUMBER = new AtomicInteger();
 
     FoodRepository repository();
 
@@ -231,6 +234,33 @@ public interface FoodRepositoryContract {
                 .isInstanceOf(IllegalArgumentException.class);
     }
     @Test
+    default void findsATacoFoodByItsNumberAndKeepsTheNumberAsItsReference() {
+        Food taco = food("Quimera numerado", FoodSource.TACO);
+        seedTaco(taco);
+        int number = Integer.parseInt(taco.getReference());
+
+        Food found = repository().findTaco(number).orElseThrow();
+
+        assertThat(found).isEqualTo(taco);
+        assertThat(found.getReference()).isEqualTo(taco.getReference());
+        assertThat(repository().findTaco(number + 1)).isEmpty();
+    }
+
+    @Test
+    default void aSavedProductTakesItsBarcodeAsItsReferenceAndACustomFoodHasNone() {
+        Barcode barcode = new Barcode("7891000100110");
+        Food product = food("Quimera produto", FoodSource.OPEN_FOOD_FACTS);
+        Food custom = food("Quimera caseira", FoodSource.CUSTOM);
+        Food saved = repository().saveProduct(barcode, product);
+        repository().save(owner(), custom);
+
+        assertThat(product.getReference()).isNull();
+        assertThat(saved.getReference()).isEqualTo("7891000100110");
+        assertThat(repository().findByBarcode(barcode).orElseThrow().getReference()).isEqualTo("7891000100110");
+        assertThat(repository().findById(owner(), custom.getId()).orElseThrow().getReference()).isNull();
+    }
+
+    @Test
     default void tacoFoodsAreVisibleToEveryUser() {
         Food taco = food("Quimera publico", FoodSource.TACO);
         seedTaco(taco);
@@ -254,7 +284,8 @@ public interface FoodRepositoryContract {
     private static Food food(String name, FoodSource source) {
         Quantity hundredGrams = new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM);
         Nutrients nutrients = new Nutrients(BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, null, null);
-        return new Food(UUID.randomUUID(), name, source, hundredGrams, nutrients);
+        String reference = source == FoodSource.TACO ? String.valueOf(-LAST_TEST_TACO_NUMBER.incrementAndGet()) : null;
+        return new Food(UUID.randomUUID(), name, source, hundredGrams, nutrients, reference);
     }
 
     private static List<String> names(List<Food> foods) {

@@ -11,11 +11,18 @@ import app.lyra.food.domain.Quantity;
 import app.lyra.plan.application.port.in.ActivatePlanUseCase;
 import app.lyra.plan.application.port.in.DeletePlanUseCase;
 import app.lyra.plan.application.port.in.CreatePlanUseCase;
+import app.lyra.plan.application.port.in.ExportPlanUseCase;
 import app.lyra.plan.application.port.in.GetPlanUseCase;
+import app.lyra.plan.application.port.in.ImportPlanUseCase;
 import app.lyra.plan.application.port.in.ListPlansUseCase;
 import app.lyra.plan.application.port.in.ReplacePlanUseCase;
 import app.lyra.plan.domain.DailyTargets;
 import app.lyra.plan.domain.DietPlan;
+import app.lyra.plan.domain.PlanFile;
+import app.lyra.plan.domain.PlanFileAlternative;
+import app.lyra.plan.domain.PlanFileFood;
+import app.lyra.plan.domain.PlanFileItem;
+import app.lyra.plan.domain.PlanFileMeal;
 import app.lyra.plan.domain.PlanNotFoundException;
 import app.lyra.plan.domain.PlannedItem;
 import app.lyra.plan.domain.PlannedMeal;
@@ -34,6 +41,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -67,6 +75,30 @@ class PlanControllerTest extends SignedInControllerTest {
                     new PlannedItem(RICE_ID, new Quantity(new BigDecimal("50"), MeasurementUnit.GRAM)))),
             new PlannedMeal("Jantar", null, List.of(
                     new PlannedItem(RICE_ID, new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM))))), false);
+
+    private static final List<PlanFile> IMPORTED = new ArrayList<>();
+    private static final PlanFile FILE = new PlanFile("Cutting", TARGETS, List.of(
+            new PlanFileMeal("Almoço", LocalTime.of(12, 30), List.of(
+                    new PlanFileItem(new PlanFileFood.Taco(3, "Arroz, tipo 1, cozido"), new Quantity(new BigDecimal("320"), MeasurementUnit.GRAM),
+                            List.of(new PlanFileAlternative(new PlanFileFood.Product("7891000100103", "Biscoito"),
+                                    new Quantity(new BigDecimal("40"), MeasurementUnit.GRAM)))),
+                    new PlanFileItem(new PlanFileFood.Custom("Whey", new Quantity(new BigDecimal("30"), MeasurementUnit.GRAM),
+                            new Nutrients(new BigDecimal("120"), new BigDecimal("24"), new BigDecimal("3"), new BigDecimal("1.5"),
+                                    null, new BigDecimal("50"))),
+                            new Quantity(new BigDecimal("30"), MeasurementUnit.GRAM), List.of())))));
+
+    private static final String VALID_FILE = """
+            {"version": 1, "name": "Importado",
+             "targets": {"kcal": 2000, "protein": 140, "carbohydrate": 200, "fat": 60},
+             "meals": [{"name": "Almoço", "time": "12:30",
+                        "items": [{"food": {"taco": 3, "name": "Arroz"},
+                                   "quantity": {"amount": 320, "unit": "GRAM"},
+                                   "alternatives": [{"food": {"barcode": "7891000100103"},
+                                                     "quantity": {"amount": 40, "unit": "GRAM"}}]},
+                                  {"food": {"name": "Whey", "referenceAmount": {"amount": 30, "unit": "GRAM"},
+                                            "nutrients": {"kcal": 120, "protein": 24, "carbohydrate": 3, "fat": 1.5}},
+                                   "quantity": {"amount": 30, "unit": "GRAM"}}]}]}
+            """;
 
     private static final String VALID_PLAN = """
             {"name": "Bulking",
@@ -149,6 +181,26 @@ class PlanControllerTest extends SignedInControllerTest {
         }
 
         @Bean
+        ExportPlanUseCase exportPlan() {
+            return (userId, id) -> {
+                CALLERS.add(userId);
+                if (!id.equals(PLAN_ID)) {
+                    throw new PlanNotFoundException(id);
+                }
+                return FILE;
+            };
+        }
+
+        @Bean
+        ImportPlanUseCase importPlan() {
+            return (userId, file) -> {
+                CALLERS.add(userId);
+                IMPORTED.add(file);
+                return DietPlan.create(file.name(), file.targets(), PLAN.getMeals());
+            };
+        }
+
+        @Bean
         DeletePlanUseCase deletePlan() {
             return (userId, id) -> {
                 CALLERS.add(userId);
@@ -167,8 +219,10 @@ class PlanControllerTest extends SignedInControllerTest {
         mvc.perform(put("/api/plans/" + PLAN_ID).contentType(MediaType.APPLICATION_JSON).content(VALID_PLAN));
         mvc.perform(post("/api/plans/" + PLAN_ID + "/activation"));
         mvc.perform(delete("/api/plans/" + PLAN_ID));
+        mvc.perform(get("/api/plans/" + PLAN_ID + "/export"));
+        mvc.perform(post("/api/plans/import").contentType(MediaType.APPLICATION_JSON).content(VALID_FILE));
 
-        assertThat(CALLERS).hasSize(6).containsOnly(SIGNED_IN);
+        assertThat(CALLERS).hasSize(8).containsOnly(SIGNED_IN);
     }
 
 
@@ -313,5 +367,81 @@ class PlanControllerTest extends SignedInControllerTest {
     void activationOfAnUnknownPlanIsNotFound() throws Exception {
         mvc.perform(post("/api/plans/00000000-0000-0000-0000-0000000000ff/activation"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void exportWritesTheFileWithEachFoodAsItsSourceKnowsIt() throws Exception {
+        mvc.perform(get("/api/plans/" + PLAN_ID + "/export"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("""
+                        {"version": 1, "name": "Cutting",
+                         "targets": {"kcal": 2000, "protein": 140, "carbohydrate": 200, "fat": 60},
+                         "meals": [{"name": "Almoço", "time": "12:30:00",
+                                    "items": [{"food": {"taco": 3, "name": "Arroz, tipo 1, cozido"},
+                                               "quantity": {"amount": 320, "unit": "GRAM"},
+                                               "alternatives": [{"food": {"barcode": "7891000100103", "name": "Biscoito"},
+                                                                 "quantity": {"amount": 40, "unit": "GRAM"}}]},
+                                              {"food": {"name": "Whey", "referenceAmount": {"amount": 30, "unit": "GRAM"},
+                                                        "nutrients": {"kcal": 120, "protein": 24, "carbohydrate": 3, "fat": 1.5,
+                                                                      "sodium": 50}},
+                                               "quantity": {"amount": 30, "unit": "GRAM"},
+                                               "alternatives": []}]}]}
+                        """, true));
+    }
+
+    @Test
+    void exportOfAnUnknownPlanIsNotFound() throws Exception {
+        mvc.perform(get("/api/plans/00000000-0000-0000-0000-0000000000ff/export"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void importReadsTheFileAndReturnsTheNewPlan() throws Exception {
+        IMPORTED.clear();
+
+        mvc.perform(post("/api/plans/import").contentType(MediaType.APPLICATION_JSON).content(VALID_FILE))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("Importado"))
+                .andExpect(jsonPath("$.active").value(false));
+
+        PlanFile file = IMPORTED.getFirst();
+        assertThat(file.meals().getFirst().time()).isEqualTo(LocalTime.of(12, 30));
+        PlanFileItem rice = file.meals().getFirst().items().getFirst();
+        assertThat(rice.food()).isEqualTo(new PlanFileFood.Taco(3, "Arroz"));
+        assertThat(rice.alternatives().getFirst().food()).isEqualTo(new PlanFileFood.Product("7891000100103", null));
+        PlanFileItem whey = file.meals().getFirst().items().get(1);
+        PlanFileFood.Custom wheyFood = (PlanFileFood.Custom) whey.food();
+        assertThat(wheyFood.nutrients().fat()).isEqualByComparingTo("1.5");
+        assertThat(wheyFood.nutrients().fiber()).isNull();
+        assertThat(whey.alternatives()).isEmpty();
+    }
+
+    static Stream<Arguments> invalidFiles() {
+        String targets = "\"targets\": {\"kcal\": 2000, \"protein\": 140, \"carbohydrate\": 200, \"fat\": 60}";
+        String quantity = "\"quantity\": {\"amount\": 100, \"unit\": \"GRAM\"}";
+        String meal = "{\"name\": \"Almoço\", \"items\": [%s]}";
+        return Stream.of(
+                Arguments.of("{\"name\": \"Cutting\", " + targets + ", \"meals\": []}", "Only version 1 of the plan file is supported"),
+                Arguments.of("{\"version\": 2, \"name\": \"Cutting\", " + targets + ", \"meals\": []}", "Only version 1 of the plan file is supported"),
+                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", \"meals\": []}", "targets are required"),
+                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + "}", "meals are required"),
+                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [null]}", "every meal needs its data"),
+                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [{\"name\": \"Almoço\"}]}", "A meal needs at least one item"),
+                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("null") + "]}", "every item needs its data"),
+                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{" + quantity + "}") + "]}", "Every item of the plan file needs a food"),
+                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"taco\": 3, \"barcode\": \"7891000100103\"}, " + quantity + "}") + "]}", "A food of the plan file needs exactly one of taco, barcode or nutrients"),
+                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"name\": \"Arroz\"}, " + quantity + "}") + "]}", "A food of the plan file needs exactly one of taco, barcode or nutrients"),
+                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"name\": \"Whey\", \"nutrients\": {\"kcal\": 1, \"protein\": 1, \"carbohydrate\": 1, \"fat\": 1}}, " + quantity + "}") + "]}", "A custom food of the plan file needs a name, a reference amount and nutrients"),
+                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"taco\": 3}, " + quantity + ", \"alternatives\": [null]}") + "]}", "every alternative needs its data"),
+                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"taco\": 3}, " + quantity + ", \"alternatives\": [{" + quantity + "}]}") + "]}", "Every alternative of the plan file needs a food"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidFiles")
+    void importOfAnInvalidFileIsABadRequest(String body, String detail) throws Exception {
+        mvc.perform(post("/api/plans/import").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Invalid input"))
+                .andExpect(jsonPath("$.detail").value(detail));
     }
 }

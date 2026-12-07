@@ -44,6 +44,7 @@ class OpenFoodFactsProductMapperTest {
         Food food = map(COMPLETE).orElseThrow();
 
         assertThat(food.getSource()).isEqualTo(FoodSource.OPEN_FOOD_FACTS);
+        assertThat(food.getReference()).isEqualTo("3017620422003");
         assertThat(food.getName()).isEqualTo("Nutella (Ferrero)");
         assertThat(food.getReferenceAmount().amount()).isEqualByComparingTo("100");
         assertThat(food.getReferenceAmount().unit()).isEqualTo(MeasurementUnit.GRAM);

@@ -48,7 +48,7 @@ final class OpenFoodFactsProductMapper {
         try {
             Nutrients nutrients = new Nutrients(kcal, protein, carbohydrate, fat, fiber, sodium);
             Quantity reference = new Quantity(HUNDRED, unit(product));
-            return Optional.of(new Food(UUID.randomUUID(), name, FoodSource.OPEN_FOOD_FACTS, reference, nutrients));
+            return Optional.of(new Food(UUID.randomUUID(), name, FoodSource.OPEN_FOOD_FACTS, reference, nutrients, barcode.value()));
         } catch (InvalidInputException invalidData) {
             throw ProductNotFoundException.incomplete(barcode);
         }

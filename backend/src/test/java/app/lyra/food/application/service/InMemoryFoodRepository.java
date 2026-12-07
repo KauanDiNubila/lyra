@@ -45,13 +45,23 @@ class InMemoryFoodRepository implements FoodRepository {
     }
 
     @Override
+    public Optional<Food> findTaco(int number) {
+        return foods.stream()
+                .map(Stored::food)
+                .filter(food -> food.getSource() == FoodSource.TACO && String.valueOf(number).equals(food.getReference()))
+                .findFirst();
+    }
+
+    @Override
     public Food saveProduct(Barcode barcode, Food product) {
         if (product.getSource() != FoodSource.OPEN_FOOD_FACTS) {
             throw new IllegalArgumentException("Only products of the Open Food Facts are saved by barcode");
         }
         return findByBarcode(barcode).orElseGet(() -> {
-            foods.add(new Stored(null, product, barcode));
-            return product;
+            Food stored = new Food(product.getId(), product.getName(), product.getSource(), product.getReferenceAmount(),
+                    product.getNutrients(), barcode.value());
+            foods.add(new Stored(null, stored, barcode));
+            return stored;
         });
     }
 

@@ -18,8 +18,13 @@ public class Food {
     private final FoodSource source;
     private final Quantity referenceAmount;
     private final Nutrients nutrients;
+    private final String reference;
 
     public Food(UUID id, String name, FoodSource source, Quantity referenceAmount, Nutrients nutrients) {
+        this(id, name, source, referenceAmount, nutrients, null);
+    }
+
+    public Food(UUID id, String name, FoodSource source, Quantity referenceAmount, Nutrients nutrients, String reference) {
         if (id == null || source == null || referenceAmount == null || nutrients == null) {
             throw new InvalidInputException("id, source, reference amount and nutrients are required");
         }
@@ -31,10 +36,24 @@ public class Food {
         this.source = source;
         this.referenceAmount = referenceAmount;
         this.nutrients = nutrients;
+        this.reference = reference;
     }
 
     public static Food custom(String name, Quantity referenceAmount, Nutrients nutrients) {
         return new Food(UUID.randomUUID(), name, FoodSource.CUSTOM, referenceAmount, nutrients);
+    }
+
+    public int tacoNumber() {
+        if (source != FoodSource.TACO) {
+            throw new IllegalStateException("Only a TACO food has a TACO number: " + id);
+        }
+        return Integer.parseInt(reference);
+    }
+
+    public boolean hasSameDataAs(Food other) {
+        return name.equalsIgnoreCase(other.name)
+                && referenceAmount.sameAs(other.referenceAmount)
+                && nutrients.sameValuesAs(other.nutrients);
     }
 
     private static String validName(String name) {

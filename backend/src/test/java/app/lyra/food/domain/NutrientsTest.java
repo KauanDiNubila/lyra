@@ -44,4 +44,23 @@ class NutrientsTest {
         assertThatThrownBy(() -> new Nutrients(ONE, ONE, ONE, ONE, NEGATIVE, null)).hasMessage("fiber must not be negative");
         assertThatThrownBy(() -> new Nutrients(ONE, ONE, ONE, ONE, null, NEGATIVE)).hasMessage("sodium must not be negative");
     }
+
+    @Test
+    void hasTheSameValuesWhenEveryNutrientMatchesWhateverTheScaleAndUnknownMatchesOnlyUnknown() {
+        Nutrients whey = nutrients("120", "24", "3", "1.5", null, "50");
+
+        assertThat(whey.sameValuesAs(nutrients("120.00", "24", "3.0", "1.50", null, "50"))).isTrue();
+        assertThat(whey.sameValuesAs(nutrients("121", "24", "3", "1.5", null, "50"))).isFalse();
+        assertThat(whey.sameValuesAs(nutrients("120", "25", "3", "1.5", null, "50"))).isFalse();
+        assertThat(whey.sameValuesAs(nutrients("120", "24", "4", "1.5", null, "50"))).isFalse();
+        assertThat(whey.sameValuesAs(nutrients("120", "24", "3", "2", null, "50"))).isFalse();
+        assertThat(whey.sameValuesAs(nutrients("120", "24", "3", "1.5", "1", "50"))).isFalse();
+        assertThat(whey.sameValuesAs(nutrients("120", "24", "3", "1.5", null, "51"))).isFalse();
+        assertThat(whey.sameValuesAs(nutrients("120", "24", "3", "1.5", null, null))).isFalse();
+    }
+
+    private static Nutrients nutrients(String kcal, String protein, String carbohydrate, String fat, String fiber, String sodium) {
+        return new Nutrients(new BigDecimal(kcal), new BigDecimal(protein), new BigDecimal(carbohydrate), new BigDecimal(fat),
+                fiber == null ? null : new BigDecimal(fiber), sodium == null ? null : new BigDecimal(sodium));
+    }
 }
