@@ -10,7 +10,7 @@ public final class TestUsers {
 
     public static void deleteEverything(JdbcClient jdbc) {
         jdbc.sql("delete from app_user").update();
-        jdbc.sql("delete from food where source_reference like 'taco:-%' or source_reference like 'off:%'").update();
+        jdbc.sql("delete from food where source_reference like 'taco:-%' or source_reference like 'off:%' or source_reference like 'catalog:test-%'").update();
     }
 
     public static UserId insert(JdbcClient jdbc) {

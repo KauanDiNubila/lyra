@@ -43,16 +43,21 @@ class ImportPlanServiceTest {
     private static final Food BISCUIT = new Food(UUID.randomUUID(), "Biscoito", FoodSource.OPEN_FOOD_FACTS, HUNDRED_GRAMS, NUTRIENTS,
             "7891000100103");
     private static final Food WHEY = Food.custom("Whey", THIRTY_GRAMS, NUTRIENTS);
+    private static final Food WHOPPER = new Food(UUID.randomUUID(), "Whopper (Burger King)", FoodSource.CATALOG,
+            new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION), NUTRIENTS, "bk-whopper");
     private static final PlanFileFood RICE_IN_FILE = new PlanFileFood.Taco(3, "Arroz, tipo 1, cozido");
     private static final PlanFileFood BISCUIT_IN_FILE = new PlanFileFood.Product("7891000100103", "Biscoito");
     private static final PlanFileFood WHEY_IN_FILE = new PlanFileFood.Custom("Whey", THIRTY_GRAMS, NUTRIENTS);
+    private static final PlanFileFood WHOPPER_IN_FILE = new PlanFileFood.Catalog("bk-whopper", "Whopper (Burger King)");
 
     private final InMemoryPlanRepository repository = new InMemoryPlanRepository();
-    private final Map<UUID, Food> knownFoods = new HashMap<>(Map.of(RICE.getId(), RICE, BISCUIT.getId(), BISCUIT, WHEY.getId(), WHEY));
+    private final Map<UUID, Food> knownFoods = new HashMap<>(Map.of(RICE.getId(), RICE, BISCUIT.getId(), BISCUIT, WHEY.getId(), WHEY,
+            WHOPPER.getId(), WHOPPER));
     private final List<String> customFoodsAskedFor = new ArrayList<>();
 
     private final ImportPlanService service = new ImportPlanService(
             number -> number == 3 ? Optional.of(RICE) : Optional.empty(),
+            slug -> slug.equals("bk-whopper") ? Optional.of(WHOPPER) : Optional.empty(),
             (userId, code) -> {
                 if (!code.equals("7891000100103")) {
                     throw ProductNotFoundException.missing(new Barcode(code));
@@ -76,7 +81,8 @@ class ImportPlanServiceTest {
         Quantity rice = new Quantity(new BigDecimal("320"), MeasurementUnit.GRAM);
         PlanFile file = file(
                 new PlanFileMeal("Almoço", LocalTime.of(12, 30), List.of(new PlanFileItem(RICE_IN_FILE, rice,
-                        List.of(new PlanFileAlternative(BISCUIT_IN_FILE, THIRTY_GRAMS))))),
+                        List.of(new PlanFileAlternative(BISCUIT_IN_FILE, THIRTY_GRAMS),
+                                new PlanFileAlternative(WHOPPER_IN_FILE, new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION)))))),
                 meal("Lanche", WHEY_IN_FILE),
                 meal("Ceia", WHEY_IN_FILE));
 
@@ -89,6 +95,7 @@ class ImportPlanServiceTest {
         assertThat(lunch.foodId()).isEqualTo(RICE.getId());
         assertThat(lunch.quantity()).isEqualTo(rice);
         assertThat(lunch.alternatives().getFirst().foodId()).isEqualTo(BISCUIT.getId());
+        assertThat(lunch.alternatives().get(1).foodId()).isEqualTo(WHOPPER.getId());
         assertThat(plan.getMeals().get(1).items().getFirst().foodId()).isEqualTo(WHEY.getId());
         assertThat(plan.getMeals().get(2).items().getFirst().foodId()).isEqualTo(WHEY.getId());
         assertThat(plan.getMeals().getFirst().time()).isEqualTo(LocalTime.of(12, 30));
@@ -101,6 +108,16 @@ class ImportPlanServiceTest {
         assertThatThrownBy(() -> service.importPlan(USER, file))
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("There is no TACO food with the number 9999");
+        assertThat(repository.findAll(USER)).isEmpty();
+    }
+
+    @Test
+    void refusesACatalogSlugThatDoesNotExist() {
+        PlanFile file = file(meal("Lanche", new PlanFileFood.Catalog("bk-inventado", "Inventado")));
+
+        assertThatThrownBy(() -> service.importPlan(USER, file))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("There is no catalog food with the slug bk-inventado");
         assertThat(repository.findAll(USER)).isEmpty();
     }
 

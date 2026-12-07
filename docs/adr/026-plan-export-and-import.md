@@ -1,7 +1,7 @@
 # ADR-026: Exportar e importar um plano
 
 - **Data**: 2026-12-07
-- **Status**: Proposta, complementa a [ADR-011](011-diet-plan-and-diary-from-plan.md) e a [ADR-025](025-plan-item-alternatives.md)
+- **Status**: Proposta, complementa a [ADR-011](011-diet-plan-and-diary-from-plan.md) e a [ADR-025](025-plan-item-alternatives.md), alterada pela [ADR-027](027-brand-food-catalog.md) (tipo de alimento `catalog`)
 - **Decisores**: Kauan Di Nubila
 - **Tags**: plano, alimentos, api, dados
 

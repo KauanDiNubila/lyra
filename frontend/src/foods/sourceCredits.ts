@@ -3,3 +3,5 @@ export const TACO_CREDIT =
 
 export const OPEN_FOOD_FACTS_CREDIT =
   'Fonte dos produtos embalados: Open Food Facts (openfoodfacts.org), sob a licença ODbL.'
+
+export const CATALOG_CREDIT = 'Fonte dos itens de marca: tabelas nutricionais publicadas por cada marca.'

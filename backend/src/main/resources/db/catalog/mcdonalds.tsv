@@ -1,0 +1,157 @@
+slug	name	reference_amount	reference_unit	kcal	protein	carbohydrate	fat	fiber	sodium	discontinued	source_url	checked_on
+mcd-big-mac-blt	Big Mac BLT (McDonald's)	1	PORTION	543	29	42	28	3.6	1141.28	false	https://www.mcdonalds.com.br/cardapio/lancamentos/big-mac-blt	2026-12-07
+mcd-piscininha-maionese-verde	Piscininha Maionese Verde (McDonald's)	1	PORTION	972	2	3	107	0	892.5	false	https://www.mcdonalds.com.br/cardapio/lancamentos/piscininha-maionese-verde	2026-12-07
+mcd-sundae-pistache	Sundae Pistache (McDonald's)	1	PORTION	329	7	38	16	1.1	105.93	false	https://www.mcdonalds.com.br/cardapio/lancamentos/sundae-pistache	2026-12-07
+mcd-mcshake-pistache	McShake Pistache (McDonald's)	1	PORTION	601	11	79	27	0.6	226.7	false	https://www.mcdonalds.com.br/cardapio/lancamentos/mcshake-pistache	2026-12-07
+mcd-mccolosso-feito-com-kit-kat	McColosso feito com Kit Kat (McDonald's)	1	PORTION	211	3	32	8	1.7	103.63	false	https://www.mcdonalds.com.br/cardapio/lancamentos/mccolosso-feito-com-kit-kat	2026-12-07
+mcd-mcflurry-kit-kat-leite-em-po	McFlurry feito com Kit Kat e Leite em Po Mais Querido do Brasil (McDonald's)	1	PORTION	757	16	102	32	3.1	349.41	false	https://www.mcdonalds.com.br/cardapio/lancamentos/mcflurry-feito-com-kit-kat-e-leite-em-po-mais-querido-do-brasil	2026-12-07
+mcd-quarterao-melt-parmesao	Quarterão Melt Parmesão (McDonald's)	1	PORTION	702	36	42	43	2.6	1520.93	false	https://www.mcdonalds.com.br/cardapio/lancamentos/quarterao-melt-parmesao	2026-12-07
+mcd-mccrispy-melt-parmesao	McCrispy Melt Parmesão (McDonald's)	1	PORTION	739	39	57	39	3.5	1830.39	false	https://www.mcdonalds.com.br/cardapio/lancamentos/mccrispy-melt-parmesao	2026-12-07
+mcd-red-bull-blue-raspberry-energizer	Red Bull Blue Raspberry Energizer (McDonald's)	1	PORTION	147	0	37	0	0	103.11	false	https://www.mcdonalds.com.br/cardapio/lancamentos/red-bull-blue-raspberry-energizer	2026-12-07
+mcd-brabo-brabissimo-1-carne	Brabo Brabissímo 1 Carne (McDonald's)	1	PORTION	988	9	50	71	4	1628.54	false	https://www.mcdonalds.com.br/cardapio/lancamentos/brabo-brabissimo-1-carne	2026-12-07
+mcd-brabo-smokehouse-1-carne	Brabo SmokeHouse 1 Carne (McDonald's)	1	PORTION	941	41	55	62	3	1690.76	false	https://www.mcdonalds.com.br/cardapio/lancamentos/brabo-smokehouse-1-carne	2026-12-07
+mcd-brabo-smokehouse	Brabo SmokeHouse (McDonald's)	1	PORTION	1211	61	55	83	4	1895.96	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-carne-bovina/brabo-smokehouse	2026-12-07
+mcd-brabo-brabissimo-carne	Brabo Brabissímo Carne (McDonald's)	1	PORTION	1244	58	51	90	4.4	1759.14	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-carne-bovina/brabo-brabissimo-carne	2026-12-07
+mcd-duplo-cheeseburger	Duplo Cheeseburger (McDonald's)	1	PORTION	428	25	31	22	2	963.38	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-carne-bovina/duplo-cheeseburger	2026-12-07
+mcd-cheddar-mcmelt	Cheddar McMelt (McDonald's)	1	PORTION	509	29	33	29	3.2	905.84	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-carne-bovina/cheddar-mcmelt	2026-12-07
+mcd-duplo-cheddar-mcmelt	Duplo Cheddar McMelt (McDonald's)	1	PORTION	854	52	36	56	4.7	1482.39	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-carne-bovina/duplo-cheddar-mcmelt	2026-12-07
+mcd-big-mac	Big Mac (McDonald's)	1	PORTION	524	26	43	27	1.9	928	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-carne-bovina/big-mac	2026-12-07
+mcd-duplo-quarterao	Duplo Quarterão (McDonald's)	1	PORTION	836	52	39	52	3.2	1257	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-carne-bovina/duplo-quarterao	2026-12-07
+mcd-quarterao-com-queijo	Quarterão com Queijo (McDonald's)	1	PORTION	566	32	39	31	2.8	1052.04	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-carne-bovina/quarterao-com-queijo	2026-12-07
+mcd-mcnifico-bacon	McNífico Bacon (McDonald's)	1	PORTION	595	32	40	34	4	1101	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-carne-bovina/mcnifico-bacon	2026-12-07
+mcd-duplo-burger-bacon	Duplo Burger Bacon (McDonald's)	1	PORTION	441	27	35	22	2.6	958.14	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-carne-bovina/duplo-burger-bacon	2026-12-07
+mcd-triplo-burger	Triplo Burger (McDonald's)	1	PORTION	549	34	36	29	3	1152.09	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-carne-bovina/triplo-burger	2026-12-07
+mcd-cheeseburger	Cheeseburger (McDonald's)	1	PORTION	291	15	30	12	1.7	647.13	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-carne-bovina/cheeseburger	2026-12-07
+mcd-hamburger	Hamburger (McDonald's)	1	PORTION	242	13	29	8	1.7	469.34	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-carne-bovina/hamburger	2026-12-07
+mcd-tasty-turbo-bacon-2-carnes	Tasty Turbo Bacon 2 carnes (McDonald's)	1	PORTION	1158	63	41	82	4	1562.73	false	https://www.mcdonalds.com.br/cardapio/familia-tasty/tasty-turbo-bacon-2-carnes	2026-12-07
+mcd-tasty-turbo-bacon-1-carne	Tasty Turbo Bacon 1 carne (McDonald's)	1	PORTION	888	43	41	61	4	1357.53	false	https://www.mcdonalds.com.br/cardapio/familia-tasty/tasty-turbo-bacon-1-carne	2026-12-07
+mcd-tasty-turbo-1-carne	Tasty Turbo 1 carne (McDonald's)	1	PORTION	800	36	41	55	3.9	850.77	false	https://www.mcdonalds.com.br/cardapio/familia-tasty/tasty-turbo-1-carne	2026-12-07
+mcd-tasty-turbo-2-carnes	Tasty Turbo 2 carnes (McDonald's)	1	PORTION	1070	56	41	76	4.4	1055.9	false	https://www.mcdonalds.com.br/cardapio/familia-tasty/tasty-turbo-2-carnes	2026-12-07
+mcd-mcchicken-duplo	McChicken Duplo (McDonald's)	1	PORTION	665	31	53	36	4.2	1408.1	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-frango/mcchicken-duplo	2026-12-07
+mcd-mccrispy-chicken-legend	McCrispy Chicken Legend (McDonald's)	1	PORTION	900	37	65	55	4.3	1636	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-frango/mccrispy-chicken-legend	2026-12-07
+mcd-mccrispy-chicken-deluxe	McCrispy Chicken Deluxe (McDonald's)	1	PORTION	593	32	53	28	4.8	1125	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-frango/mccrispy-chicken-deluxe	2026-12-07
+mcd-mcchicken-bacon	McChicken Bacon (McDonald's)	1	PORTION	409	18	42	19	2.9	778.46	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-frango/mcchicken-bacon	2026-12-07
+mcd-mcchicken	McChicken (McDonald's)	1	PORTION	403	17	42	18	3	712.12	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-frango/mcchicken	2026-12-07
+mcd-chicken-jr	Chicken Jr. (McDonald's)	1	PORTION	349	12	43	15	2.4	738.75	false	https://www.mcdonalds.com.br/cardapio/sanduiches-de-frango/chicken-jr	2026-12-07
+mcd-supermc	SuperMc (McDonald's)	1	PORTION	795	38	42	54	4	1371.17	false	https://www.mcdonalds.com.br/cardapio/mequi-1000/supermc	2026-12-07
+mcd-caldofreddo-chocolate	Caldo&Freddo Chocolate (McDonald's)	1	PORTION	483	5.6	77	17	3.1	256.23	false	https://www.mcdonalds.com.br/cardapio/mequi-1000/caldofreddo-chocolate	2026-12-07
+mcd-caldofreddo-morango	Caldo&Freddo Morango (McDonald's)	1	PORTION	468	5.4	81	13	1.8	188.92	false	https://www.mcdonalds.com.br/cardapio/mequi-1000/caldofreddo-morango	2026-12-07
+mcd-caldofreddo-caramelo	Caldo&Freddo Caramelo (McDonald's)	1	PORTION	488	5.8	83	15	1.3	253.91	false	https://www.mcdonalds.com.br/cardapio/mequi-1000/caldofreddo-caramelo	2026-12-07
+mcd-mcfloat	McFloat (McDonald's)	1	PORTION	144	2.3	27	3.2	0	78.75	false	https://www.mcdonalds.com.br/cardapio/mequi-1000/mcfloat	2026-12-07
+mcd-salada-mix-crispy-chicken	Salada Mix Crispy Chicken (McDonald's)	1	PORTION	423	30	24	23	4.5	1374.62	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/salada-mix-crispy-chicken	2026-12-07
+mcd-salada-mix-crispy-beef	Salada Mix Crispy Beef (McDonald's)	1	PORTION	368	28	3	23	3.4	824.62	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/salada-mix-crispy-beef	2026-12-07
+mcd-mcfritas-cheddar-bacon	McFritas Cheddar Bacon (McDonald's)	1	PORTION	431	9	38	26	4.2	996.18	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/mcfritas-cheddar-bacon	2026-12-07
+mcd-mcfritas-grande	McFritas Grande (McDonald's)	1	PORTION	422	6.9	50	22	5.8	375.22	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/mcfritas-grande	2026-12-07
+mcd-mcfritas-media	McFritas Média (McDonald's)	1	PORTION	295	4.8	35	15	4.1	262.14	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/mcfritas-media	2026-12-07
+mcd-batata-p	Batata P (McDonald's)	1	PORTION	171	2	25	7	2	173.6	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/batata-p	2026-12-07
+mcd-chicken-mcnuggets-4-unidades	Chicken McNuggets 4 unidades (McDonald's)	1	PORTION	155	9	10	8.6	0.77	300.16	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/chicken-mcnuggets-4-unidades	2026-12-07
+mcd-mostarda	Mostarda (McDonald's)	1	PORTION	3.8	0.32	0.08	0.25	0.26	73.22	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/mostarda	2026-12-07
+mcd-ketchup	Ketchup (McDonald's)	1	PORTION	8.3	0.11	2	0.01	0.15	75.6	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/ketchup	2026-12-07
+mcd-chicken-mcnuggets-6-unidades	Chicken McNuggets 6 unidades (McDonald's)	1	PORTION	232	14	16	13	1.2	450.24	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/chicken-mcnuggets-6-unidades	2026-12-07
+mcd-chicken-mcnuggets-10-unidades	Chicken McNuggets 10 unidades (McDonald's)	1	PORTION	387	24	26	21	1.9	750.4	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/chicken-mcnuggets-10-unidades	2026-12-07
+mcd-chicken-mcnuggets-15-unidades	Chicken McNuggets 15 unidades (McDonald's)	1	PORTION	581	34	39	32	2.9	1125.6	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/chicken-mcnuggets-15-unidades	2026-12-07
+mcd-tomatinho	Tomatinho (McDonald's)	1	PORTION	11	0.54	1.6	0.27	0.86	7.72	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/tomatinho	2026-12-07
+mcd-molho-agridoce	Molho Agridoce (McDonald's)	1	PORTION	44	0.2	11	0.03	0.34	151.97	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/molho-agridoce	2026-12-07
+mcd-molho-caipira	Molho Caipira (McDonald's)	1	PORTION	51	0.23	6.3	2.7	0.51	428.18	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/molho-caipira	2026-12-07
+mcd-molho-barbecue	Molho Barbecue (McDonald's)	1	PORTION	40	0.3	9.3	0.07	0.51	280.54	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/molho-barbecue	2026-12-07
+mcd-molho-ranch	Molho Ranch (McDonald's)	1	PORTION	109	0.18	1.47	11	0.11	143.88	false	https://www.mcdonalds.com.br/cardapio/acompanhamentos/molho-ranch	2026-12-07
+mcd-casquinha-creme-crocante	Casquinha Creme Crocante (McDonald's)	1	PORTION	285	4	44	10	1	95.07	false	https://www.mcdonalds.com.br/cardapio/sobremesas/casquinha-creme-crocante	2026-12-07
+mcd-mccolosso-creme-crocante	McColosso Creme Crocante (McDonald's)	1	PORTION	286	5	46	9	1	75.07	false	https://www.mcdonalds.com.br/cardapio/sobremesas/mccolosso-creme-crocante	2026-12-07
+mcd-casquinha-baunilha	Casquinha Baunilha (McDonald's)	1	PORTION	170	3.2	31	3.9	0.37	62.41	false	https://www.mcdonalds.com.br/cardapio/sobremesas/casquinha-baunilha	2026-12-07
+mcd-casquinha-chocolate	Casquinha Chocolate (McDonald's)	1	PORTION	165	3.4	29	3.9	0.4	62.41	false	https://www.mcdonalds.com.br/cardapio/sobremesas/casquinha-chocolate	2026-12-07
+mcd-casquinha-mista	Casquinha Mista (McDonald's)	1	PORTION	167	3.3	30	3.9	0.4	62.41	false	https://www.mcdonalds.com.br/cardapio/sobremesas/casquinha-mista	2026-12-07
+mcd-casquinha-recheada-chocolate	Casquinha recheada chocolate (McDonald's)	1	PORTION	226.5	3.5	42	5.2	1.2	156.27	false	https://www.mcdonalds.com.br/cardapio/sobremesas/casquinha-recheada-chocolate	2026-12-07
+mcd-casquinha-recheada-caramelo	Casquinha recheada caramelo (McDonald's)	1	PORTION	229.5	3.5	44.1	4.3	0.5	155.84	false	https://www.mcdonalds.com.br/cardapio/sobremesas/casquinha-recheada-caramelo	2026-12-07
+mcd-mccolosso-chocolate	McColosso Chocolate (McDonald's)	1	PORTION	245	4	47	5	0.5	123.07	false	https://www.mcdonalds.com.br/cardapio/sobremesas/mccolosso-chocolate	2026-12-07
+mcd-mccolosso-caramelo	McColosso Caramelo (McDonald's)	1	PORTION	269	4.4	52	5	0.58	102.84	false	https://www.mcdonalds.com.br/cardapio/sobremesas/mccolosso-caramelo	2026-12-07
+mcd-mccolosso-recheado-chocolate	McColosso recheado chocolate (McDonald's)	1	PORTION	313.6	4.6	59.2	7	2.1	192.45	false	https://www.mcdonalds.com.br/cardapio/sobremesas/mccolosso-recheado-chocolate	2026-12-07
+mcd-sundae-chocolate	Sundae chocolate (McDonald's)	1	PORTION	322	6	50	12	2.5	165.3	false	https://www.mcdonalds.com.br/cardapio/sobremesas/sundae-chocolate	2026-12-07
+mcd-sundae-morango	Sundae morango (McDonald's)	1	PORTION	298	6	50	9	0.8	98.2	false	https://www.mcdonalds.com.br/cardapio/sobremesas/sundae-morango	2026-12-07
+mcd-sundae-caramelo	Sundae caramelo (McDonald's)	1	PORTION	307	5.4	51	9.2	0.97	153.58	false	https://www.mcdonalds.com.br/cardapio/sobremesas/sundae-caramelo	2026-12-07
+mcd-top-sundae-chocolate	Top Sundae chocolate (McDonald's)	1	PORTION	466	10	76	14	0.9	197.49	false	https://www.mcdonalds.com.br/cardapio/sobremesas/top-sundae-chocolate	2026-12-07
+mcd-top-sundae-morango	Top Sundae morango (McDonald's)	1	PORTION	485	10	80	14	0.9	199.69	false	https://www.mcdonalds.com.br/cardapio/sobremesas/top-sundae-morango	2026-12-07
+mcd-top-sundae-caramelo	Top Sundae caramelo (McDonald's)	1	PORTION	401	7.1	67	12	1.3	190.81	false	https://www.mcdonalds.com.br/cardapio/sobremesas/top-sundae-caramelo	2026-12-07
+mcd-mcflurry-mms-chocolate	McFlurry M&M's chocolate (McDonald's)	1	PORTION	502	6.2	81	17	3.6	195.81	false	https://www.mcdonalds.com.br/cardapio/sobremesas/mcflurry-mms-chocolate	2026-12-07
+mcd-mcflurry-mms-morango	McFlurry M&M's morango (McDonald's)	1	PORTION	467	5.9	80	14	2.2	128.19	false	https://www.mcdonalds.com.br/cardapio/sobremesas/mcflurry-mms-morango	2026-12-07
+mcd-mcflurry-ovomaltine-rocks-chocolate	McFlurry Ovomaltine Rocks chocolate (McDonald's)	1	PORTION	431	5.2	74	13	3.4	205.56	false	https://www.mcdonalds.com.br/cardapio/sobremesas/mcflurry-ovomaltine-rocks-chocolate	2026-12-07
+mcd-mcflurry-ovomaltine-rocks-morango	McFlurry Ovomaltine Rocks morango (McDonald's)	1	PORTION	453	5.6	86	9.8	2.3	187.14	false	https://www.mcdonalds.com.br/cardapio/sobremesas/mcflurry-ovomaltine-rocks-morango	2026-12-07
+mcd-mcshake-ovomaltine	McShake Ovomaltine (McDonald's)	1	PORTION	635	10	120	13	2.5	321.68	false	https://www.mcdonalds.com.br/cardapio/sobremesas/mcshake-ovomaltine	2026-12-07
+mcd-mcshake-kopenhagen	McShake Kopenhagen (McDonald's)	1	PORTION	758	11	110	30	6.1	346.86	false	https://www.mcdonalds.com.br/cardapio/sobremesas/mcshake-kopenhagen	2026-12-07
+mcd-mcshake-morango	McShake Morango (McDonald's)	1	PORTION	575	8	111	11	0	213.25	false	https://www.mcdonalds.com.br/cardapio/sobremesas/mcshake-morango	2026-12-07
+mcd-mcshake-caramelo-farofa-amendoim	McShake Caramelo com farofa crocante de amendoim (McDonald's)	1	PORTION	437	5.4	79	9.2	0.97	153.58	false	https://www.mcdonalds.com.br/cardapio/sobremesas/mcshake-caramelo-com-farofa-crocante-de-amendoim	2026-12-07
+mcd-torta-de-maca	Torta de Maçã (McDonald's)	1	PORTION	154	1.8	27	4.5	0.8	61.5	false	https://www.mcdonalds.com.br/cardapio/sobremesas/torta-de-maca	2026-12-07
+mcd-torta-de-banana	Torta de Banana (McDonald's)	1	PORTION	152	2.1	26	4.4	0.6	76.62	false	https://www.mcdonalds.com.br/cardapio/sobremesas/torta-de-banana	2026-12-07
+mcd-petit-suisse-do-mequi	Petit Suisse do Méqui (McDonald's)	1	PORTION	40	2.3	4.7	1.3	0	10.84	false	https://www.mcdonalds.com.br/cardapio/sobremesas/petit-suisse-do-mequi	2026-12-07
+mcd-del-valle-limonada-pink-500ml	Del Valle: Limonada Pink 500ml (McDonald's)	1	PORTION	36	0	8	0	0	27.6	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/del-valle-limonada-pink-500ml	2026-12-07
+mcd-del-valle-limonada-pink-400ml	Del Valle: Limonada Pink 400ml (McDonald's)	1	PORTION	29	0	7	0	0	22.1	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/del-valle-limonada-pink-400ml	2026-12-07
+mcd-del-valle-limonada-pink-300ml	Del Valle: Limonada Pink 300ml (McDonald's)	1	PORTION	22	0	5	0	0	17	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/del-valle-limonada-pink-300ml	2026-12-07
+mcd-coca-cola-300ml	Coca-Cola 300ml (McDonald's)	1	PORTION	125	0	32	0	0	14.55	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/coca-cola-300ml	2026-12-07
+mcd-coca-cola-400ml	Coca-Cola 400ml (McDonald's)	1	PORTION	168	0	44	0	0	19.4	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/coca-cola-400ml	2026-12-07
+mcd-coca-cola-500ml	Coca-Cola 500ml (McDonald's)	1	PORTION	209	0	53	0	0	24.25	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/coca-cola-500ml	2026-12-07
+mcd-coca-cola-zero-acucar-300ml	Coca-Cola Zero Açúcar 300ml (McDonald's)	1	PORTION	0	0	0	0	0	41.85	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/coca-cola-zero-acucar-300ml	2026-12-07
+mcd-coca-cola-zero-acucar-500ml	Coca-Cola Zero Açúcar 500ml (McDonald's)	1	PORTION	0	0	0	0	0	69.75	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/coca-cola-zero-acucar-500ml	2026-12-07
+mcd-fanta-laranja-300ml	Fanta Laranja 300ml (McDonald's)	1	PORTION	119	0	29	0	0	34.71	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/fanta-laranja-300ml	2026-12-07
+mcd-fanta-laranja-400ml	Fanta Laranja 400ml (McDonald's)	1	PORTION	160	0	39	0	0	46.28	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/fanta-laranja-400ml	2026-12-07
+mcd-fanta-laranja-500ml	Fanta Laranja 500ml (McDonald's)	1	PORTION	198	0	48	0	0	57.85	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/fanta-laranja-500ml	2026-12-07
+mcd-fanta-guarana-300ml	Fanta Guaraná 300ml (McDonald's)	1	PORTION	120	0	29	0	0	27.45	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/fanta-guarana-300ml	2026-12-07
+mcd-fanta-guarana-400ml	Fanta Guaraná 400ml (McDonald's)	1	PORTION	160	0	39	0	0	30.4	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/fanta-guarana-400ml	2026-12-07
+mcd-fanta-guarana-500ml	Fanta Guaraná 500ml (McDonald's)	1	PORTION	200	0	48	0	0	45.75	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/fanta-guarana-500ml	2026-12-07
+mcd-sprite-sem-acucar-300ml	Sprite Sem Açúcar 300ml (McDonald's)	1	PORTION	5	0	0	0	0	57	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/sprite-sem-acucar-300ml	2026-12-07
+mcd-sprite-sem-acucar-400ml	Sprite Sem Açúcar 400ml (McDonald's)	1	PORTION	6	0	0	0	0	76	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/sprite-sem-acucar-400ml	2026-12-07
+mcd-sprite-sem-acucar-500ml	Sprite Sem Açúcar 500ml (McDonald's)	1	PORTION	8	0	1	0	0	95	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/sprite-sem-acucar-500ml	2026-12-07
+mcd-agua-mineral	Água Mineral (McDonald's)	1	PORTION	0	0	0	0	0	0.6	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/agua-mineral	2026-12-07
+mcd-red-bull-energy-drink-250ml	Red Bull Energy Drink 250ml (McDonald's)	1	PORTION	110	0	28	0	0	103	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/red-bull-energy-drink-250ml	2026-12-07
+mcd-del-valle-laranja-300ml	Del Valle Laranja 300ml (McDonald's)	1	PORTION	120	0	29	0	0	0	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/del-valle-laranja-300ml	2026-12-07
+mcd-del-valle-laranja-400ml	Del Valle Laranja 400ml (McDonald's)	1	PORTION	160	0	38	0	0	46.28	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/del-valle-laranja-400ml	2026-12-07
+mcd-del-valle-laranja-500ml	Del Valle Laranja 500ml (McDonald's)	1	PORTION	200	0	48	0	0	0	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/del-valle-laranja-500ml	2026-12-07
+mcd-del-valle-uva-300ml	Del Valle Uva 300ml (McDonald's)	1	PORTION	120	0	28	0	0	0	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/del-valle-uva-300ml	2026-12-07
+mcd-del-valle-uva-400ml	Del Valle Uva 400ml (McDonald's)	1	PORTION	156	0	38	0	0	46.28	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/del-valle-uva-400ml	2026-12-07
+mcd-del-valle-uva-500ml	Del Valle Uva 500ml (McDonald's)	1	PORTION	200	0	47	0	0	0	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/del-valle-uva-500ml	2026-12-07
+mcd-mfruit-sabor-laranja-300ml	M.Fruit sabor Laranja 300ml (McDonald's)	1	PORTION	88	0.3	21	0.3	0.1	10.01	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/mfruit-sabor-laranja-300ml	2026-12-07
+mcd-mfruit-sabor-laranja-400ml	M.Fruit sabor Laranja 400ml (McDonald's)	1	PORTION	109	1	26	0	0.7	17.8	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/mfruit-sabor-laranja-400ml	2026-12-07
+mcd-mfruit-sabor-laranja-500ml	M.Fruit sabor Laranja 500ml (McDonald's)	1	PORTION	146	0.5	34	0.3	0.2	16.6	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/mfruit-sabor-laranja-500ml	2026-12-07
+mcd-mfruit-sabor-uva-300ml	M.Fruit sabor uva 300ml (McDonald's)	1	PORTION	102	0.5	24	0.2	0.7	14.01	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/mfruit-sabor-uva-300ml	2026-12-07
+mcd-mfruit-sabor-uva-400ml	M.Fruit sabor Uva 400ml (McDonald's)	1	PORTION	125	0	31	0	0.3	16.87	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/mfruit-sabor-uva-400ml	2026-12-07
+mcd-mfruit-sabor-uva-500ml	M.Fruit sabor uva 500ml (McDonald's)	1	PORTION	170	0.8	40	0.3	1.1	23.33	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/mfruit-sabor-uva-500ml	2026-12-07
+mcd-suco-100-uva-mclanche-feliz	Suco 100% Uva (McLanche Feliz) (McDonald's)	1	PORTION	112	0	28	0	0	0	false	https://www.mcdonalds.com.br/cardapio/bebidas-frias/suco-100-uva-mclanche-feliz	2026-12-07
+mcd-pao-de-queijo	Pão de Queijo (McDonald's)	1	PORTION	145	3.2	19	6.9	0.86	269.55	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/pao-de-queijo	2026-12-07
+mcd-mini-pao-de-queijo	Mini Pão de Queijo (McDonald's)	1	PORTION	227	6.5	24	11	0.63	447.08	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/mini-pao-de-queijo	2026-12-07
+mcd-pao-de-queijo-recheado-cheddar	Pão de queijo recheado com molho com queijo tipo cheddar (McDonald's)	1	PORTION	189	4.5	21	9.5	0.8	489.7	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/pao-de-queijo-recheado-com-molho-com-queijo-tipo-cheddar	2026-12-07
+mcd-queijo-quente	Queijo Quente (McDonald's)	1	PORTION	314	12	41	11	1.7	718.65	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/queijo-quente	2026-12-07
+mcd-pao-tipo-brioche-na-chapa	Pão tipo Brioche na Chapa (McDonald's)	1	PORTION	280.5	7.3	38.6	10.8	2.6	362.3	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/pao-tipo-brioche-na-chapa	2026-12-07
+mcd-egg-burger	Egg Burger (McDonald's)	1	PORTION	414	22	41	18	1.8	635.49	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/egg-burger	2026-12-07
+mcd-egg-cheese-bacon	Egg Cheese Bacon (McDonald's)	1	PORTION	383	20	41	16	1.7	941.79	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/egg-cheese-bacon	2026-12-07
+mcd-duplo-egg-cheese-bacon	Duplo Egg Cheese Bacon (McDonald's)	1	PORTION	443	25	42	20	1.7	1014.64	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/duplo-egg-cheese-bacon	2026-12-07
+mcd-capuccino-300ml	Capuccino 300ml (McDonald's)	1	PORTION	119	6.9	17	2.1	3.5	94.19	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/capuccino-300ml	2026-12-07
+mcd-capuccino-200ml	Capuccino 200ml (McDonald's)	1	PORTION	74	4.2	11	1.3	2.4	56.07	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/capuccino-200ml	2026-12-07
+mcd-cafe-com-leite-200ml	Café com Leite 200ml (McDonald's)	1	PORTION	53	4.2	6.8	1	0.4	75.28	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/cafe-com-leite-200ml	2026-12-07
+mcd-cafe-premium-100ml	Café Premium 100ml (McDonald's)	1	PORTION	4	0.2	0.9	0	0.5	7.4	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/cafe-premium-100ml	2026-12-07
+mcd-cafe-premium-300ml	Café Premium 300ml (McDonald's)	1	PORTION	12	0.6	2.7	0	1.5	22.2	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/cafe-premium-300ml	2026-12-07
+mcd-cafe-com-leite-300ml	Café com Leite 300ml (McDonald's)	1	PORTION	79	6.4	10	1.4	0.6	112.92	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/cafe-com-leite-300ml	2026-12-07
+mcd-cafe-premium-200ml	Café Premium 200ml (McDonald's)	1	PORTION	8	0.4	1.8	0	1	14.8	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/cafe-premium-200ml	2026-12-07
+mcd-chocolate-quente-300ml	Chocolate Quente 300ml (McDonald's)	1	PORTION	178	12	24	3.4	2.7	174.83	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/chocolate-quente-300ml	2026-12-07
+mcd-chocolate-quente-200ml	Chocolate Quente 200ml (McDonald's)	1	PORTION	119	8	16	2.3	1.8	116.55	false	https://www.mcdonalds.com.br/cardapio/cafe-da-manha/chocolate-quente-200ml	2026-12-07
+mcd-mccafe-canada-quente	McCafé Canadá Quente (McDonald's)	1	PORTION	100	3	15	3	0.1	59.09	false	https://www.mcdonalds.com.br/cardapio/bebidas-quentes/mccafe-canada-quente	2026-12-07
+mcd-mccafe-canada-gelado	McCafé Canadá Gelado (McDonald's)	1	PORTION	120	3	20	3	0.1	60.04	false	https://www.mcdonalds.com.br/cardapio/mccafe/mccafe-canada-gelado	2026-12-07
+mcd-cookies-de-baunilha	Cookies de baunilha (McDonald's)	1	PORTION	205	2.2	30	8.6	1.7	102.6	false	https://www.mcdonalds.com.br/cardapio/mccafe/cookies-de-baunilha	2026-12-07
+mcd-cookies-de-chocolate	Cookies de chocolate (McDonald's)	1	PORTION	199	2.6	28	8.5	2.2	109.35	false	https://www.mcdonalds.com.br/cardapio/mccafe/cookies-de-chocolate	2026-12-07
+mcd-panini-com-queijo-e-bacon	Panini com queijo e bacon (McDonald's)	1	PORTION	220	7.8	21	12	0.6	580.41	false	https://www.mcdonalds.com.br/cardapio/mccafe/panini-com-queijo-e-bacon	2026-12-07
+mcd-folhado-com-queijo-e-tomate	Folhado com Queijo e Tomate (McDonald's)	1	PORTION	416	8	36	26	1.5	545	false	https://www.mcdonalds.com.br/cardapio/mccafe/folhado-com-queijo-e-tomate	2026-12-07
+mcd-croissant-de-chocolate	Croissant de Chocolate (McDonald's)	1	PORTION	407	6.9	42	23	3	333	false	https://www.mcdonalds.com.br/cardapio/mccafe/croissant-de-chocolate	2026-12-07
+mcd-espresso-curto-ristretto	Espresso Curto (Ristretto) (McDonald's)	1	PORTION	1	0	0	0		1	false	https://www.mcdonalds.com.br/cardapio/mccafe/espresso-curto-ristretto	2026-12-07
+mcd-espresso-simples	Espresso Simples (McDonald's)	1	PORTION	1	0	0	0		1	false	https://www.mcdonalds.com.br/cardapio/mccafe/espresso-simples	2026-12-07
+mcd-cafe-americano	Café Americano (McDonald's)	1	PORTION	2	0	0	0		2	false	https://www.mcdonalds.com.br/cardapio/mccafe/cafe-americano	2026-12-07
+mcd-espresso-duplo	Espresso Duplo (McDonald's)	1	PORTION	2	0	0	0		2	false	https://www.mcdonalds.com.br/cardapio/mccafe/espresso-duplo	2026-12-07
+mcd-macchiato	Macchiato (McDonald's)	1	PORTION	13	1	2	0		20	false	https://www.mcdonalds.com.br/cardapio/mccafe/macchiato	2026-12-07
+mcd-caffe-latte	Caffé Latte (McDonald's)	1	PORTION	39	3	4	1		57	false	https://www.mcdonalds.com.br/cardapio/mccafe/caffe-latte	2026-12-07
+mcd-cappuccino	Cappuccino (McDonald's)	1	PORTION	196	8	31	4		113	false	https://www.mcdonalds.com.br/cardapio/mccafe/cappuccino	2026-12-07
+mcd-chocolate-quente	Chocolate Quente (McDonald's)	1	PORTION	143	8	22	3		78	false	https://www.mcdonalds.com.br/cardapio/mccafe/chocolate-quente	2026-12-07
+mcd-iced-mix-cafe	Iced Mix Café (McDonald's)	1	PORTION	293	8	46	8		143	false	https://www.mcdonalds.com.br/cardapio/mccafe/iced-mix-cafe	2026-12-07
+mcd-iced-mix-morango	Iced Mix Morango (McDonald's)	1	PORTION	189	5	36	3		121	false	https://www.mcdonalds.com.br/cardapio/mccafe/iced-mix-morango	2026-12-07
+mcd-cafe-chantilly	Café Chantilly (McDonald's)	1	PORTION	240	1.4	35	11	4.4	194.12	false	https://www.mcdonalds.com.br/cardapio/mccafe/cafe-chantilly	2026-12-07
+mcd-moca-mix	Moca Mix (McDonald's)	1	PORTION	326	4.2	35	14	4.3	256.57	false	https://www.mcdonalds.com.br/cardapio/mccafe/moca-mix	2026-12-07
+mcd-smoothie-de-laranja	Smoothie de Laranja (McDonald's)	1	PORTION	93	3.4	17	0.8	0	57.8	false	https://www.mcdonalds.com.br/cardapio/mccafe/smoothie-de-laranja	2026-12-07
+mcd-smoothie-de-uva	Smoothie de Uva (McDonald's)	1	PORTION	93	3.4	17	0.8	0	57.8	false	https://www.mcdonalds.com.br/cardapio/mccafe/smoothie-de-uva	2026-12-07
+mcd-mcshake-de-cafe	McShake de Café (McDonald's)	1	PORTION	326	6.2	56	8.8	0.25	154.85	false	https://www.mcdonalds.com.br/cardapio/mccafe/mcshake-de-cafe	2026-12-07
+mcd-affogato	Affogato (McDonald's)	1	PORTION	100	2	17	3	0	47.97	false	https://www.mcdonalds.com.br/cardapio/mccafe/affogato	2026-12-07
+mcd-iced-latte	Iced Latte (McDonald's)	1	PORTION	245	3	51	3	0.9	79.63	false	https://www.mcdonalds.com.br/cardapio/mccafe/iced-latte	2026-12-07

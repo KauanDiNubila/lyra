@@ -1,5 +1,6 @@
 package app.lyra.plan.application.service;
 
+import app.lyra.food.application.port.in.FindCatalogFoodUseCase;
 import app.lyra.food.application.port.in.FindOrCreateCustomFoodUseCase;
 import app.lyra.food.application.port.in.FindTacoFoodUseCase;
 import app.lyra.food.application.port.in.LookupFoodByBarcodeUseCase;
@@ -29,6 +30,7 @@ import java.util.UUID;
 class ImportPlanService implements ImportPlanUseCase {
 
     private final FindTacoFoodUseCase findTacoFood;
+    private final FindCatalogFoodUseCase findCatalogFood;
     private final LookupFoodByBarcodeUseCase lookupFoodByBarcode;
     private final FindOrCreateCustomFoodUseCase findOrCreateCustomFood;
     private final CreatePlanUseCase createPlan;
@@ -53,6 +55,9 @@ class ImportPlanService implements ImportPlanUseCase {
                     .orElseThrow(() -> new InvalidInputException("There is no TACO food with the number " + taco.number()))
                     .getId();
             case PlanFileFood.Product product -> productIdOf(userId, product);
+            case PlanFileFood.Catalog item -> findCatalogFood.findCatalog(item.slug())
+                    .orElseThrow(() -> new InvalidInputException("There is no catalog food with the slug " + item.slug()))
+                    .getId();
             case PlanFileFood.Custom custom -> findOrCreateCustomFood
                     .findOrCreate(userId, custom.name(), custom.referenceAmount(), custom.nutrients())
                     .getId();

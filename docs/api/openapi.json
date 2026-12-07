@@ -2086,6 +2086,9 @@
           "barcode" : {
             "type" : "string"
           },
+          "catalog" : {
+            "type" : "string"
+          },
           "name" : {
             "type" : "string"
           },
@@ -2225,7 +2228,7 @@
           },
           "source" : {
             "type" : "string",
-            "enum" : [ "TACO", "CUSTOM", "OPEN_FOOD_FACTS" ]
+            "enum" : [ "TACO", "CUSTOM", "OPEN_FOOD_FACTS", "CATALOG" ]
           },
           "referenceAmount" : {
             "$ref" : "#/components/schemas/QuantityJson"

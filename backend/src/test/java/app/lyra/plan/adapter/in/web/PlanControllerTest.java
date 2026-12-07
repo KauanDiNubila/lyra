@@ -81,7 +81,9 @@ class PlanControllerTest extends SignedInControllerTest {
             new PlanFileMeal("Almoço", LocalTime.of(12, 30), List.of(
                     new PlanFileItem(new PlanFileFood.Taco(3, "Arroz, tipo 1, cozido"), new Quantity(new BigDecimal("320"), MeasurementUnit.GRAM),
                             List.of(new PlanFileAlternative(new PlanFileFood.Product("7891000100103", "Biscoito"),
-                                    new Quantity(new BigDecimal("40"), MeasurementUnit.GRAM)))),
+                                            new Quantity(new BigDecimal("40"), MeasurementUnit.GRAM)),
+                                    new PlanFileAlternative(new PlanFileFood.Catalog("bk-whopper", "Whopper (Burger King)"),
+                                            new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION)))),
                     new PlanFileItem(new PlanFileFood.Custom("Whey", new Quantity(new BigDecimal("30"), MeasurementUnit.GRAM),
                             new Nutrients(new BigDecimal("120"), new BigDecimal("24"), new BigDecimal("3"), new BigDecimal("1.5"),
                                     null, new BigDecimal("50"))),
@@ -94,7 +96,9 @@ class PlanControllerTest extends SignedInControllerTest {
                         "items": [{"food": {"taco": 3, "name": "Arroz"},
                                    "quantity": {"amount": 320, "unit": "GRAM"},
                                    "alternatives": [{"food": {"barcode": "7891000100103"},
-                                                     "quantity": {"amount": 40, "unit": "GRAM"}}]},
+                                                     "quantity": {"amount": 40, "unit": "GRAM"}},
+                                                    {"food": {"catalog": "bk-whopper"},
+                                                     "quantity": {"amount": 1, "unit": "PORTION"}}]},
                                   {"food": {"name": "Whey", "referenceAmount": {"amount": 30, "unit": "GRAM"},
                                             "nutrients": {"kcal": 120, "protein": 24, "carbohydrate": 3, "fat": 1.5}},
                                    "quantity": {"amount": 30, "unit": "GRAM"}}]}]}
@@ -380,7 +384,9 @@ class PlanControllerTest extends SignedInControllerTest {
                                     "items": [{"food": {"taco": 3, "name": "Arroz, tipo 1, cozido"},
                                                "quantity": {"amount": 320, "unit": "GRAM"},
                                                "alternatives": [{"food": {"barcode": "7891000100103", "name": "Biscoito"},
-                                                                 "quantity": {"amount": 40, "unit": "GRAM"}}]},
+                                                                 "quantity": {"amount": 40, "unit": "GRAM"}},
+                                                                {"food": {"catalog": "bk-whopper", "name": "Whopper (Burger King)"},
+                                                                 "quantity": {"amount": 1, "unit": "PORTION"}}]},
                                               {"food": {"name": "Whey", "referenceAmount": {"amount": 30, "unit": "GRAM"},
                                                         "nutrients": {"kcal": 120, "protein": 24, "carbohydrate": 3, "fat": 1.5,
                                                                       "sodium": 50}},
@@ -409,6 +415,7 @@ class PlanControllerTest extends SignedInControllerTest {
         PlanFileItem rice = file.meals().getFirst().items().getFirst();
         assertThat(rice.food()).isEqualTo(new PlanFileFood.Taco(3, "Arroz"));
         assertThat(rice.alternatives().getFirst().food()).isEqualTo(new PlanFileFood.Product("7891000100103", null));
+        assertThat(rice.alternatives().get(1).food()).isEqualTo(new PlanFileFood.Catalog("bk-whopper", null));
         PlanFileItem whey = file.meals().getFirst().items().get(1);
         PlanFileFood.Custom wheyFood = (PlanFileFood.Custom) whey.food();
         assertThat(wheyFood.nutrients().fat()).isEqualByComparingTo("1.5");
@@ -429,8 +436,9 @@ class PlanControllerTest extends SignedInControllerTest {
                 Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [{\"name\": \"Almoço\"}]}", "A meal needs at least one item"),
                 Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("null") + "]}", "every item needs its data"),
                 Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{" + quantity + "}") + "]}", "Every item of the plan file needs a food"),
-                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"taco\": 3, \"barcode\": \"7891000100103\"}, " + quantity + "}") + "]}", "A food of the plan file needs exactly one of taco, barcode or nutrients"),
-                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"name\": \"Arroz\"}, " + quantity + "}") + "]}", "A food of the plan file needs exactly one of taco, barcode or nutrients"),
+                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"taco\": 3, \"barcode\": \"7891000100103\"}, " + quantity + "}") + "]}", "A food of the plan file needs exactly one of taco, barcode, catalog or nutrients"),
+                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"catalog\": \"bk-whopper\", \"barcode\": \"7891000100103\"}, " + quantity + "}") + "]}", "A food of the plan file needs exactly one of taco, barcode, catalog or nutrients"),
+                Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"name\": \"Arroz\"}, " + quantity + "}") + "]}", "A food of the plan file needs exactly one of taco, barcode, catalog or nutrients"),
                 Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"name\": \"Whey\", \"nutrients\": {\"kcal\": 1, \"protein\": 1, \"carbohydrate\": 1, \"fat\": 1}}, " + quantity + "}") + "]}", "A custom food of the plan file needs a name, a reference amount and nutrients"),
                 Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"taco\": 3}, " + quantity + ", \"alternatives\": [null]}") + "]}", "every alternative needs its data"),
                 Arguments.of("{\"version\": 1, \"name\": \"Cutting\", " + targets + ", \"meals\": [" + meal.formatted("{\"food\": {\"taco\": 3}, " + quantity + ", \"alternatives\": [{" + quantity + "}]}") + "]}", "Every alternative of the plan file needs a food"));

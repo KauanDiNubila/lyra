@@ -169,6 +169,14 @@ export const nutella: Food = {
   nutrients: { kcal: 539, protein: 6.3, carbohydrate: 57.5, fat: 30.9, fiber: null, sodium: 41 },
 }
 
+export const whopper: Food = {
+  id: 'whopper',
+  name: 'Whopper (Burger King)',
+  source: 'CATALOG',
+  referenceAmount: { amount: 1, unit: 'PORTION' },
+  nutrients: { kcal: 600, protein: 30, carbohydrate: 50, fat: 30, fiber: null, sodium: null },
+}
+
 export const milkshake: Food = {
   id: 'milkshake',
   name: 'Milkshake de morango',

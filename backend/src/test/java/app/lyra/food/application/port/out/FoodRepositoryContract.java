@@ -31,6 +31,8 @@ public interface FoodRepositoryContract {
 
     void seedTaco(Food food);
 
+    void seedCatalog(Food food);
+
     @Test
     default void findsFoodsMatchingEveryTermIgnoringAccentsAndCase() {
         saveCustom("Quimera Feijão Preto", "Quimera Feijão Branco", "Quimera Arroz");
@@ -247,6 +249,21 @@ public interface FoodRepositoryContract {
     }
 
     @Test
+    default void findsACatalogFoodByItsSlugAndKeepsTheSlugAsItsReference() {
+        Food whopper = food("Quimera do catalogo", FoodSource.CATALOG);
+        seedCatalog(whopper);
+
+        Food found = repository().findCatalog(whopper.getReference()).orElseThrow();
+
+        assertThat(found).isEqualTo(whopper);
+        assertThat(found.getSource()).isEqualTo(FoodSource.CATALOG);
+        assertThat(found.getReference()).isEqualTo(whopper.getReference());
+        assertThat(repository().findCatalog(whopper.getReference() + "-x")).isEmpty();
+        assertThat(names(repository().search(otherOwner(), FoodSearchQuery.of("quimera do catalogo"), 20)))
+                .containsExactly("Quimera do catalogo");
+    }
+
+    @Test
     default void aSavedProductTakesItsBarcodeAsItsReferenceAndACustomFoodHasNone() {
         Barcode barcode = new Barcode("7891000100110");
         Food product = food("Quimera produto", FoodSource.OPEN_FOOD_FACTS);
@@ -284,7 +301,11 @@ public interface FoodRepositoryContract {
     private static Food food(String name, FoodSource source) {
         Quantity hundredGrams = new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM);
         Nutrients nutrients = new Nutrients(BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, null, null);
-        String reference = source == FoodSource.TACO ? String.valueOf(-LAST_TEST_TACO_NUMBER.incrementAndGet()) : null;
+        String reference = switch (source) {
+            case TACO -> String.valueOf(-LAST_TEST_TACO_NUMBER.incrementAndGet());
+            case CATALOG -> "test-" + LAST_TEST_TACO_NUMBER.incrementAndGet();
+            case CUSTOM, OPEN_FOOD_FACTS -> null;
+        };
         return new Food(UUID.randomUUID(), name, source, hundredGrams, nutrients, reference);
     }
 
