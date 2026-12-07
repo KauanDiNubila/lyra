@@ -138,7 +138,7 @@ class FoodPersistenceAdapter implements FoodRepository {
             FoodJpaEntity entity = toEntity(product);
             entity.setSourceReference(PRODUCT_REFERENCE_PREFIX + barcode.value());
             entityManager.persist(entity);
-            return product;
+            return toDomain(entity);
         });
     }
 

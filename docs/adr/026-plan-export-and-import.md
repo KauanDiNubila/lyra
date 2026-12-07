@@ -79,14 +79,14 @@ Opção 2.
 1. Resolve cada alimento diferente do arquivo uma vez só:
    - TACO: pelo número; se não existe, `400` dizendo qual número.
    - Código de barras: pela busca por código; produto inexistente vira `400` dizendo qual código. Falha do Open Food Facts continua `503`.
-   - Personalizado: usa um alimento personalizado da conta com o mesmo nome, porção de referência e nutrientes; se não houver, cria um.
+   - Personalizado: usa um alimento personalizado da conta com o mesmo nome (sem diferenciar maiúsculas), porção de referência e nutrientes; se não houver, cria um. A comparação é `Food.hasSameDataAs`, no domínio de `food`.
 2. Cria o plano pelo `CreatePlanUseCase`, com as mesmas regras de sempre (unidade, substituições, limites).
 3. Tudo roda numa transação: um erro em qualquer passo desfaz também os alimentos criados.
 
 ### Alimentos
 
 - O domínio `Food` ganha `reference`: o número na TACO ou o código de barras, vazio nos personalizados. É o que o banco já guarda em `source_reference`, sem os prefixos `taco:` e `off:`, que continuam um detalhe do adaptador de persistência.
-- O módulo `food` ganha o caso de uso `FindTacoFoodUseCase`, que acha um alimento da TACO pelo número.
+- O módulo `food` ganha os casos de uso `FindTacoFoodUseCase`, que acha um alimento da TACO pelo número, e `FindOrCreateCustomFoodUseCase`, que acha ou cria o alimento personalizado da conta.
 
 ## Consequências
 

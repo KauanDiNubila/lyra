@@ -21,4 +21,13 @@ class QuantityTest {
         assertThatThrownBy(() -> new Quantity(null, MeasurementUnit.GRAM)).isInstanceOf(InvalidInputException.class);
         assertThatThrownBy(() -> new Quantity(BigDecimal.TEN, null)).isInstanceOf(InvalidInputException.class);
     }
+
+    @Test
+    void isTheSameAmountInTheSameUnitWhateverTheScale() {
+        Quantity thirty = new Quantity(new BigDecimal("30"), MeasurementUnit.GRAM);
+
+        assertThat(thirty.sameAs(new Quantity(new BigDecimal("30.0"), MeasurementUnit.GRAM))).isTrue();
+        assertThat(thirty.sameAs(new Quantity(new BigDecimal("31"), MeasurementUnit.GRAM))).isFalse();
+        assertThat(thirty.sameAs(new Quantity(new BigDecimal("30"), MeasurementUnit.MILLILITER))).isFalse();
+    }
 }

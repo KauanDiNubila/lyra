@@ -43,6 +43,19 @@ public class Food {
         return new Food(UUID.randomUUID(), name, FoodSource.CUSTOM, referenceAmount, nutrients);
     }
 
+    public int tacoNumber() {
+        if (source != FoodSource.TACO) {
+            throw new IllegalStateException("Only a TACO food has a TACO number: " + id);
+        }
+        return Integer.parseInt(reference);
+    }
+
+    public boolean hasSameDataAs(Food other) {
+        return name.equalsIgnoreCase(other.name)
+                && referenceAmount.sameAs(other.referenceAmount)
+                && nutrients.sameValuesAs(other.nutrients);
+    }
+
     private static String validName(String name) {
         String trimmed = name == null ? "" : name.trim();
         if (trimmed.length() < 2 || trimmed.length() > MAX_NAME_LENGTH) {

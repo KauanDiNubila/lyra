@@ -14,4 +14,8 @@ public record Quantity(BigDecimal amount, MeasurementUnit unit) {
             throw new InvalidInputException("Quantity unit is required");
         }
     }
+
+    public boolean sameAs(Quantity other) {
+        return unit == other.unit && amount.compareTo(other.amount) == 0;
+    }
 }

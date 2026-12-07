@@ -21,6 +21,19 @@ public record Nutrients(
         requireNotNegative(sodium, "sodium");
     }
 
+    public boolean sameValuesAs(Nutrients other) {
+        return sameValue(kcal, other.kcal)
+                && sameValue(protein, other.protein)
+                && sameValue(carbohydrate, other.carbohydrate)
+                && sameValue(fat, other.fat)
+                && sameValue(fiber, other.fiber)
+                && sameValue(sodium, other.sodium);
+    }
+
+    private static boolean sameValue(BigDecimal mine, BigDecimal theirs) {
+        return mine == null ? theirs == null : theirs != null && mine.compareTo(theirs) == 0;
+    }
+
     private static void requirePresentAndNotNegative(BigDecimal value, String name) {
         if (value == null) {
             throw new InvalidInputException(name + " is required");

@@ -72,4 +72,24 @@ class FoodTest {
         assertThatThrownBy(() -> new Food(id, "Arroz", FoodSource.TACO, null, RICE)).isInstanceOf(InvalidInputException.class);
         assertThatThrownBy(() -> new Food(id, "Arroz", FoodSource.TACO, HUNDRED_GRAMS, null)).isInstanceOf(InvalidInputException.class);
     }
+
+    @Test
+    void hasTheSameDataAsAnotherFoodWithTheSameNameIgnoringCaseAmountAndNutrients() {
+        Food rice = Food.custom("Arroz", HUNDRED_GRAMS, RICE);
+
+        assertThat(rice.hasSameDataAs(Food.custom(" arroz ", new Quantity(new BigDecimal("100.0"), MeasurementUnit.GRAM), RICE))).isTrue();
+        assertThat(rice.hasSameDataAs(Food.custom("Arroz integral", HUNDRED_GRAMS, RICE))).isFalse();
+        assertThat(rice.hasSameDataAs(Food.custom("Arroz", new Quantity(new BigDecimal("50"), MeasurementUnit.GRAM), RICE))).isFalse();
+        assertThat(rice.hasSameDataAs(Food.custom("Arroz", HUNDRED_GRAMS,
+                new Nutrients(BigDecimal.TEN, RICE.protein(), RICE.carbohydrate(), RICE.fat(), RICE.fiber(), RICE.sodium())))).isFalse();
+    }
+
+    @Test
+    void aTacoFoodGivesItsTacoNumberAndOtherFoodsRefuse() {
+        Food taco = new Food(UUID.randomUUID(), "Arroz", FoodSource.TACO, HUNDRED_GRAMS, RICE, "3");
+        Food custom = Food.custom("Arroz", HUNDRED_GRAMS, RICE);
+
+        assertThat(taco.tacoNumber()).isEqualTo(3);
+        assertThatThrownBy(custom::tacoNumber).isInstanceOf(IllegalStateException.class);
+    }
 }

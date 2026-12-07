@@ -58,8 +58,10 @@ class InMemoryFoodRepository implements FoodRepository {
             throw new IllegalArgumentException("Only products of the Open Food Facts are saved by barcode");
         }
         return findByBarcode(barcode).orElseGet(() -> {
-            foods.add(new Stored(null, product, barcode));
-            return product;
+            Food stored = new Food(product.getId(), product.getName(), product.getSource(), product.getReferenceAmount(),
+                    product.getNutrients(), barcode.value());
+            foods.add(new Stored(null, stored, barcode));
+            return stored;
         });
     }
 
