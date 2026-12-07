@@ -12,7 +12,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
@@ -36,6 +36,11 @@ const TARGET_FIELDS: { key: 'kcal' | 'protein' | 'carbohydrate' | 'fat'; label: 
   { key: 'protein', label: 'Proteína (g)' },
   { key: 'carbohydrate', label: 'Carboidrato (g)' },
   { key: 'fat', label: 'Gordura (g)' },
+]
+
+const PERIOD_FIELDS: { key: 'startsOn' | 'endsOn'; label: string }[] = [
+  { key: 'startsOn', label: 'Início' },
+  { key: 'endsOn', label: 'Fim (opcional)' },
 ]
 
 export function PlanEditor({ target, isOpen, onClose, onSaved }: Props) {
@@ -199,6 +204,26 @@ function PlanForm({ initial, planId, title, onCancel, onDirtyChange, onSaved }: 
           />
         </Field>
         <section className="flex flex-col gap-3">
+          <h3 className="font-semibold">Período</h3>
+          <FieldGroup className="grid grid-cols-2 gap-3">
+            {PERIOD_FIELDS.map(({ key, label }) => (
+              <Field key={key}>
+                <FieldLabel htmlFor={`plan-${key}`}>{label}</FieldLabel>
+                <Input
+                  id={`plan-${key}`}
+                  type="date"
+                  value={form[key]}
+                  onChange={(event) => {
+                    const value = event.target.value
+                    setForm((current) => ({ ...current, [key]: value }))
+                  }}
+                />
+              </Field>
+            ))}
+          </FieldGroup>
+          <FieldDescription>Com o plano ativo, os dias passados dentro do período abrem preenchidos, ainda sem marcar como comido.</FieldDescription>
+        </section>
+        <section className="flex flex-col gap-3">
           <h3 className="font-semibold">Metas do dia</h3>
           <FieldGroup className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {TARGET_FIELDS.map(({ key, label }) => (
@@ -239,7 +264,7 @@ function PlanForm({ initial, planId, title, onCancel, onDirtyChange, onSaved }: 
         </section>
         {!request && (
           <p className="text-center text-sm text-muted-foreground">
-            Para salvar: dê um nome, preencha as quatro metas, e cada refeição precisa de um nome diferente das outras e de pelo menos um
+            Para salvar: dê um nome, preencha as quatro metas, o fim do período não pode vir sem o início nem antes dele, e cada refeição precisa de um nome diferente das outras e de pelo menos um
             alimento com quantidade.
           </p>
         )}

@@ -4,6 +4,8 @@ export const cutting: Plan = {
   id: 'plan-1',
   name: 'Cutting',
   active: true,
+  startsOn: null,
+  endsOn: null,
   targets: { kcal: 2000, protein: 140, carbohydrate: 200, fat: 60 },
   meals: [
     {

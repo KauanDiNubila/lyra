@@ -93,6 +93,7 @@ describe('the plan editor', () => {
     expect(save).toBeDisabled()
 
     type(form, 'Nome do plano', 'Manutenção')
+    type(form, 'Início', '2026-12-07')
     type(form, 'Calorias (kcal)', '2200')
     type(form, 'Proteína (g)', '150')
     type(form, 'Carboidrato (g)', '250')
@@ -114,6 +115,8 @@ describe('the plan editor', () => {
     await waitFor(() => expect(calls('/api/plans', 'POST')).toHaveLength(1))
     expect(body('/api/plans', 'POST')).toEqual({
       name: 'Manutenção',
+      startsOn: '2026-12-07',
+      endsOn: null,
       targets: { kcal: 2200, protein: 150, carbohydrate: 250, fat: 70 },
       meals: [{ name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 180, unit: 'GRAM' }, alternatives: [{ foodId: 'potato', quantity: { amount: 400, unit: 'GRAM' } }] }] }],
     })

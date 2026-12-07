@@ -9,6 +9,8 @@ export type MockPlan = {
   id: string
   name: string
   active: boolean
+  startsOn: string | null
+  endsOn: string | null
   targets: Macros
   meals: { name: string; time: string | null; items: PlanItem[] }[]
 }
@@ -17,6 +19,8 @@ export const MOCK_PLAN: MockPlan = {
   id: 'plan-1',
   name: 'Plano da nutricionista',
   active: true,
+  startsOn: null,
+  endsOn: null,
   targets: { kcal: 2000, protein: 140, carbohydrate: 220, fat: 60 },
   meals: [
     { name: 'Café da manhã', time: '07:30', items: [{ foodId: 'oats', quantity: { amount: 40, unit: 'GRAM' }, alternatives: [] }, { foodId: 'banana', quantity: { amount: 100, unit: 'GRAM' }, alternatives: [] }, { foodId: 'egg', quantity: { amount: 100, unit: 'GRAM' }, alternatives: [] }] },
@@ -24,6 +28,10 @@ export const MOCK_PLAN: MockPlan = {
     { name: 'Lanche', time: '16:00', items: [{ foodId: 'yogurt', quantity: { amount: 170, unit: 'GRAM' }, alternatives: [] }] },
     { name: 'Jantar', time: '20:00', items: [{ foodId: 'rice', quantity: { amount: 100, unit: 'GRAM' }, alternatives: [] }, { foodId: 'fish', quantity: { amount: 150, unit: 'GRAM' }, alternatives: [{ foodId: 'chicken', quantity: { amount: 120, unit: 'GRAM' } }] }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' }, alternatives: [] }] },
   ],
+}
+
+export function planCovers(plan: MockPlan, date: string): boolean {
+  return plan.startsOn !== null && date >= plan.startsOn && (plan.endsOn === null || date <= plan.endsOn)
 }
 
 export function activePlan(state: DiaryState): MockPlan | null {
@@ -110,6 +118,8 @@ export function importPlanFile(state: DiaryState, file: MockFile): Plan | string
   const foodId = (food: MockFileFood) => state.foods[food.taco! - 1].id
   const request: PlanRequest = {
     name: file.name,
+    startsOn: null,
+    endsOn: null,
     targets: file.targets,
     meals: file.meals.map((meal) => ({
       name: meal.name,

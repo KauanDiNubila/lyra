@@ -31,12 +31,16 @@ export type PlanMeal = {
 }
 
 export type Plan = PlanSummary & {
+  startsOn: string | null
+  endsOn: string | null
   targets: Targets
   meals: PlanMeal[]
 }
 
 export type PlanRequest = {
   name: string
+  startsOn: string | null
+  endsOn: string | null
   targets: Targets
   meals: {
     name: string
