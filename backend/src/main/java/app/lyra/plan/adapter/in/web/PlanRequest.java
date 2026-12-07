@@ -1,6 +1,7 @@
 package app.lyra.plan.adapter.in.web;
 
 import app.lyra.plan.domain.DailyTargets;
+import app.lyra.plan.domain.PlannedAlternative;
 import app.lyra.plan.domain.PlannedItem;
 import app.lyra.plan.domain.PlannedMeal;
 import app.lyra.shared.domain.InvalidInputException;
@@ -31,10 +32,20 @@ record PlanRequest(String name, TargetsJson targets, List<PlanMealRequest> meals
         }
     }
 
-    record PlanItemRequest(UUID foodId, QuantityJson quantity) {
+    record PlanItemRequest(UUID foodId, QuantityJson quantity, List<PlanAlternativeRequest> alternatives) {
 
         PlannedItem toDomain() {
-            return new PlannedItem(foodId, quantity == null ? null : quantity.toDomain());
+            List<PlannedAlternative> plannedAlternatives = alternatives == null
+                    ? List.of()
+                    : alternatives.stream().map(alternative -> required(alternative, "every alternative needs its data").toDomain()).toList();
+            return new PlannedItem(foodId, quantity == null ? null : quantity.toDomain(), plannedAlternatives);
+        }
+    }
+
+    record PlanAlternativeRequest(UUID foodId, QuantityJson quantity) {
+
+        PlannedAlternative toDomain() {
+            return new PlannedAlternative(foodId, quantity == null ? null : quantity.toDomain());
         }
     }
 

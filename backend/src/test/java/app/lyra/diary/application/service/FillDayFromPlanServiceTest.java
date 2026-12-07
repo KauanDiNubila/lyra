@@ -144,7 +144,7 @@ class FillDayFromPlanServiceTest {
         };
         GetActivePlanUseCase activePlan = userId -> Optional.of(PLAN);
         FillDayFromPlanService service = new FillDayFromPlanService(activePlan, missingFood,
-                new GetDiaryDayService(activePlan, repository), repository);
+                new GetDiaryDayService(activePlan, missingFood, repository), repository);
 
         assertThatThrownBy(() -> service.fillDay(USER, DATE, false)).isInstanceOf(FoodNotFoundException.class);
         assertThat(repository.findByDate(USER, DATE)).isEmpty();
@@ -153,7 +153,7 @@ class FillDayFromPlanServiceTest {
     private FillDayFromPlanService service(Optional<DietPlan> activePlan) {
         GetActivePlanUseCase getActivePlan = userId -> activePlan;
         FindFoodsByIdsUseCase findFoods = (userId, ids) -> Map.of(RICE.getId(), RICE, CHICKEN.getId(), CHICKEN);
-        return new FillDayFromPlanService(getActivePlan, findFoods, new GetDiaryDayService(getActivePlan, repository), repository);
+        return new FillDayFromPlanService(getActivePlan, findFoods, new GetDiaryDayService(getActivePlan, findFoods, repository), repository);
     }
 
     private static PlannedItem item(Food food, String grams) {

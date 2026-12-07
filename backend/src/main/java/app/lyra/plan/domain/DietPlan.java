@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Getter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
@@ -55,7 +56,7 @@ public class DietPlan {
     public Set<UUID> foodIds() {
         return meals.stream()
                 .flatMap(meal -> meal.items().stream())
-                .map(PlannedItem::foodId)
+                .flatMap(item -> Stream.concat(Stream.of(item.foodId()), item.alternatives().stream().map(PlannedAlternative::foodId)))
                 .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 

@@ -233,6 +233,32 @@ class DiaryApiTest {
     }
 
     @Test
+    void aDayFilledFromThePlanOffersTheSubstitutionsOfEachItemAndSwapsToOne() throws Exception {
+        String rice = createFood("Arroz de teste", 100);
+        String potato = createFood("Batata de teste", 50);
+        createActivePlan("""
+                [{"name": "Almoço", "items": [{"foodId": "%s", "quantity": {"amount": 150, "unit": "GRAM"},
+                  "alternatives": [{"foodId": "%s", "quantity": {"amount": 300, "unit": "GRAM"}}]}]}]
+                """.formatted(rice, potato));
+
+        String filled = perform(post(DAY + "/plan"))
+                .andExpect(jsonPath("$.meals[0].entries[0].alternatives.length()").value(1))
+                .andExpect(jsonPath("$.meals[0].entries[0].alternatives[0].foodId").value(potato))
+                .andExpect(jsonPath("$.meals[0].entries[0].alternatives[0].foodName").value("Batata de teste"))
+                .andExpect(jsonPath("$.meals[0].entries[0].alternatives[0].quantity.amount").value(300))
+                .andExpect(jsonPath("$.meals[0].entries[0].alternatives[0].macros.kcal").value(150))
+                .andReturn().getResponse().getContentAsString();
+        String entry = JsonPath.read(filled, "$.meals[0].entries[0].id");
+
+        patchEntry(entry, "{\"foodId\": \"%s\", \"quantity\": {\"amount\": 300, \"unit\": \"GRAM\"}}".formatted(potato))
+                .andExpect(jsonPath("$.origin").value("SWAPPED"));
+        perform(get(DAY))
+                .andExpect(jsonPath("$.meals[0].entries[0].foodName").value("Batata de teste"))
+                .andExpect(jsonPath("$.meals[0].entries[0].alternatives[0].foodId").value(potato))
+                .andExpect(jsonPath("$.differenceFromPlan.kcal").value(0));
+    }
+
+    @Test
     void aPastDayFilledAsEatenCountsTheWholePlan() throws Exception {
         String rice = createFood("Arroz de teste", 100);
         String chicken = createFood("Frango de teste", 200);

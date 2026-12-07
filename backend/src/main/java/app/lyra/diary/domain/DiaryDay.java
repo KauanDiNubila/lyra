@@ -9,20 +9,37 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public record DiaryDay(LocalDate date, List<DiaryEntry> entries, Optional<Macros> targets) {
+public record DiaryDay(LocalDate date, List<DiaryEntry> entries, Optional<Macros> targets, Map<Integer, PlanSlot> planSlots) {
 
     public DiaryDay {
-        if (date == null || entries == null || targets == null) {
+        if (date == null || entries == null || targets == null || planSlots == null) {
             throw new InvalidInputException("date and entries are required");
         }
         if (entries.stream().anyMatch(entry -> !entry.getDate().equals(date))) {
             throw new InvalidInputException("Every entry must be from " + date);
         }
         entries = List.copyOf(entries);
+        planSlots = Map.copyOf(planSlots);
+    }
+
+    public DiaryDay(LocalDate date, List<DiaryEntry> entries, Optional<Macros> targets) {
+        this(date, entries, targets, Map.of());
     }
 
     public DiaryDay(LocalDate date, List<DiaryEntry> entries) {
         this(date, entries, Optional.empty());
+    }
+
+    public List<Alternative> alternativesOf(DiaryEntry entry) {
+        Optional<Planned> planned = entry.getPlanned();
+        if (planned.isEmpty()) {
+            return List.of();
+        }
+        PlanSlot slot = planSlots.get(planned.get().slot());
+        if (slot == null || !slot.foodId().equals(planned.get().foodId())) {
+            return List.of();
+        }
+        return slot.alternatives();
     }
 
     public List<Meal> meals() {

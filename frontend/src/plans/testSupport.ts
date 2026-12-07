@@ -9,12 +9,19 @@ export const cutting: Plan = {
     {
       name: 'Almoço',
       time: '12:30:00',
-      items: [{ foodId: 'rice', foodName: 'Arroz, tipo 1, cozido', quantity: { amount: 150, unit: 'GRAM' } }],
+      items: [
+        {
+          foodId: 'rice',
+          foodName: 'Arroz, tipo 1, cozido',
+          quantity: { amount: 150, unit: 'GRAM' },
+          alternatives: [{ foodId: 'potato', foodName: 'Batata, inglesa, cozida', quantity: { amount: 400, unit: 'GRAM' } }],
+        },
+      ],
     },
     {
       name: 'Jantar',
       time: null,
-      items: [{ foodId: 'milkshake', foodName: 'Milkshake de morango', quantity: { amount: 1, unit: 'PORTION' } }],
+      items: [{ foodId: 'milkshake', foodName: 'Milkshake de morango', quantity: { amount: 1, unit: 'PORTION' }, alternatives: [] }],
     },
   ],
 }

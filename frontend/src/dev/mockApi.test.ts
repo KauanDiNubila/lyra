@@ -92,7 +92,7 @@ describe('the mock foods', () => {
 describe('the mock plans', () => {
   it('creates, activates and deletes a plan, and the diary follows the active one', async () => {
     const mockFetch = createMockFetch({ ...emptyState, foods: [...MOCK_FOODS], plans: [], entries: [] })
-    const request = { name: 'Novo', targets: { kcal: 1800, protein: 120, carbohydrate: 180, fat: 50 }, meals: [{ name: 'Almoço', time: null, items: [{ foodId: 'rice', quantity: { amount: 100, unit: 'GRAM' } }] }] }
+    const request = { name: 'Novo', targets: { kcal: 1800, protein: 120, carbohydrate: 180, fat: 50 }, meals: [{ name: 'Almoço', time: null, items: [{ foodId: 'rice', quantity: { amount: 100, unit: 'GRAM' }, alternatives: [] }] }] }
 
     const created = await (await mockFetch('/api/plans', { method: 'POST', body: JSON.stringify(request) })).json()
     expect(created.active).toBe(false)

@@ -8,7 +8,7 @@ import type { Food } from '../foods/foodApi.ts'
 import { FoodPicker } from '../foods/FoodPicker.tsx'
 import { unitLabels } from '../foods/formatNutrients.ts'
 import { parseNumber } from '../numbers.ts'
-import { newKey, type ItemDraft, type MealDraft } from './planDraft.ts'
+import { newKey, type AlternativeDraft, type ItemDraft, type MealDraft } from './planDraft.ts'
 import { TimeSelect } from './TimeSelect.tsx'
 
 type Props = {
@@ -19,27 +19,41 @@ type Props = {
   onRemove: () => void
 }
 
+function draftOf(food: Food): AlternativeDraft {
+  return { key: newKey(), foodId: food.id, foodName: food.name, unit: food.referenceAmount.unit, amount: food.referenceAmount.amount }
+}
+
 export function MealEditor({ meal, position, canRemove, onChange, onRemove }: Props) {
-  const [isPicking, setIsPicking] = useState(false)
+  const [pickingFor, setPickingFor] = useState<'item' | ItemDraft | null>(null)
 
   function addFood(food: Food) {
-    const item: ItemDraft = {
-      key: newKey(),
-      foodId: food.id,
-      foodName: food.name,
-      unit: food.referenceAmount.unit,
-      amount: food.referenceAmount.amount,
+    if (pickingFor === 'item') {
+      const item: ItemDraft = { ...draftOf(food), alternatives: [] }
+      onChange((current) => ({ ...current, items: [...current.items, item] }))
+    } else if (pickingFor) {
+      const itemKey = pickingFor.key
+      updateItem(itemKey, (item) => ({ ...item, alternatives: [...item.alternatives, draftOf(food)] }))
     }
-    onChange((current) => ({ ...current, items: [...current.items, item] }))
-    setIsPicking(false)
+    setPickingFor(null)
   }
 
-  function updateItem(key: number, amount: number | null) {
-    onChange((current) => ({ ...current, items: current.items.map((item) => (item.key === key ? { ...item, amount } : item)) }))
+  function updateItem(key: number, update: (item: ItemDraft) => ItemDraft) {
+    onChange((current) => ({ ...current, items: current.items.map((item) => (item.key === key ? update(item) : item)) }))
   }
 
   function removeItem(key: number) {
     onChange((current) => ({ ...current, items: current.items.filter((item) => item.key !== key) }))
+  }
+
+  function updateAlternative(itemKey: number, key: number, amount: number | null) {
+    updateItem(itemKey, (item) => ({
+      ...item,
+      alternatives: item.alternatives.map((alternative) => (alternative.key === key ? { ...alternative, amount } : alternative)),
+    }))
+  }
+
+  function removeAlternative(itemKey: number, key: number) {
+    updateItem(itemKey, (item) => ({ ...item, alternatives: item.alternatives.filter((alternative) => alternative.key !== key) }))
   }
 
   return (
@@ -65,42 +79,55 @@ export function MealEditor({ meal, position, canRemove, onChange, onRemove }: Pr
       {meal.items.length > 0 && (
         <ul className="flex flex-col divide-y rounded-lg border">
           {meal.items.map((item) => (
-            <li key={item.key} className="flex items-center gap-2 py-1.5 pr-1 pl-3">
-              <span className="min-w-0 flex-1 truncate text-sm">{item.foodName}</span>
-              <Input
-                aria-label={`Quantidade de ${item.foodName} (${unitLabels[item.unit]})`}
-                type="number"
-                inputMode="decimal"
-                min={0}
-                step="any"
-                className="w-20"
-                value={item.amount ?? ''}
-                onChange={(event) => updateItem(item.key, parseNumber(event.target.value))}
+            <li key={item.key} className="flex flex-col py-1.5 pr-1 pl-3">
+              <AmountRow
+                draft={item}
+                onAmount={(amount) => updateItem(item.key, (current) => ({ ...current, amount }))}
+                onRemove={() => removeItem(item.key)}
               />
-              <span className="w-10 text-xs text-muted-foreground">{unitLabels[item.unit]}</span>
+              {item.alternatives.length > 0 && (
+                <ul aria-label={`Substituições de ${item.foodName}`} className="flex flex-col border-l pl-3">
+                  {item.alternatives.map((alternative) => (
+                    <li key={alternative.key}>
+                      <AmountRow
+                        draft={alternative}
+                        prefix="ou"
+                        onAmount={(amount) => updateAlternative(item.key, alternative.key, amount)}
+                        onRemove={() => removeAlternative(item.key, alternative.key)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-lg"
-                aria-label={`Remover ${item.foodName}`}
-                onClick={() => removeItem(item.key)}
+                className="self-start text-muted-foreground"
+                aria-label={`Adicionar substituição de ${item.foodName}`}
+                onClick={() => setPickingFor(item)}
               >
-                <X aria-hidden />
+                <Plus aria-hidden />
+                Substituição
               </Button>
             </li>
           ))}
         </ul>
       )}
-      {isPicking ? (
-        <FoodPicker
-          onSelect={addFood}
-          whenEmpty={<p className="text-sm text-muted-foreground">Nenhum alimento encontrado.</p>}
-          backLabel="Cancelar"
-          onBack={() => setIsPicking(false)}
-        />
+      {pickingFor ? (
+        <div className="flex flex-col gap-2">
+          {pickingFor !== 'item' && (
+            <p className="text-sm text-muted-foreground">Substituição de {pickingFor.foodName}</p>
+          )}
+          <FoodPicker
+            onSelect={addFood}
+            whenEmpty={<p className="text-sm text-muted-foreground">Nenhum alimento encontrado.</p>}
+            backLabel="Cancelar"
+            onBack={() => setPickingFor(null)}
+          />
+        </div>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={() => setIsPicking(true)}>
+          <Button type="button" variant="outline" onClick={() => setPickingFor('item')}>
             <Plus aria-hidden />
             Adicionar alimento
           </Button>
@@ -113,5 +140,35 @@ export function MealEditor({ meal, position, canRemove, onChange, onRemove }: Pr
         </div>
       )}
     </Card>
+  )
+}
+
+type AmountRowProps = {
+  draft: AlternativeDraft
+  prefix?: string
+  onAmount: (amount: number | null) => void
+  onRemove: () => void
+}
+
+function AmountRow({ draft, prefix, onAmount, onRemove }: AmountRowProps) {
+  return (
+    <div className="flex items-center gap-2">
+      {prefix && <span className="text-xs text-muted-foreground">{prefix}</span>}
+      <span className="min-w-0 flex-1 truncate text-sm">{draft.foodName}</span>
+      <Input
+        aria-label={`Quantidade de ${draft.foodName} (${unitLabels[draft.unit]})`}
+        type="number"
+        inputMode="decimal"
+        min={0}
+        step="any"
+        className="w-20"
+        value={draft.amount ?? ''}
+        onChange={(event) => onAmount(parseNumber(event.target.value))}
+      />
+      <span className="w-10 text-xs text-muted-foreground">{unitLabels[draft.unit]}</span>
+      <Button type="button" variant="ghost" size="icon-lg" aria-label={`Remover ${draft.foodName}`} onClick={onRemove}>
+        <X aria-hidden />
+      </Button>
+    </div>
   )
 }

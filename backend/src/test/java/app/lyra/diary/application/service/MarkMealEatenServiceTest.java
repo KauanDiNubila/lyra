@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,7 +29,7 @@ class MarkMealEatenServiceTest {
 
     private final InMemoryDiaryEntryRepository repository = new InMemoryDiaryEntryRepository();
     private final GetActivePlanUseCase noPlan = userId -> Optional.empty();
-    private final MarkMealEatenService service = new MarkMealEatenService(new GetDiaryDayService(noPlan, repository), repository);
+    private final MarkMealEatenService service = new MarkMealEatenService(new GetDiaryDayService(noPlan, (userId, ids) -> Map.of(), repository), repository);
 
     @Test
     void marksEveryEntryOfTheMealAndLeavesTheOtherMeals() {

@@ -5,7 +5,7 @@ import { followsPlan, progressOf, showsPlanDifference } from './diaryFormat.ts'
 import type { DayStatusOfDate, DiaryDay } from './diaryApi.ts'
 import { setDesktop, setWide } from '../mediaQueryTestSupport.ts'
 import { TodayPage } from './TodayPage.tsx'
-import { adjustedRice, emptyDay, jsonResponse, lunchRice, macros, planDay, skippedBeans, zeroMacros } from './testSupport.ts'
+import { adjustedRice, emptyDay, jsonResponse, lunchRice, macros, planDay, skippedBeans, swappedChicken, zeroMacros } from './testSupport.ts'
 
 const TODAY = '2026-11-19'
 
@@ -288,6 +288,63 @@ describe('changing an entry', () => {
       quantity: { amount: 180, unit: 'GRAM' },
     })
     await waitFor(() => expect(screen.queryByRole('form', { name: 'Editar entrada' })).not.toBeInTheDocument())
+  })
+
+  it('picks a substitution of the plan, shows its values and saves the swap', async () => {
+    const potato = { foodId: 'potato', foodName: 'Batata, inglesa, cozida', quantity: { amount: 400, unit: 'GRAM' as const }, macros: macros(208) }
+    const rice = { ...adjustedRice, alternatives: [potato] }
+    serve({ day: () => ({ ...planDay, meals: [{ ...planDay.meals[0], entries: [rice] }, ...planDay.meals.slice(1)] }) })
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    openEntry('Arroz')
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    const options = within(form).getByRole('region', { name: 'Opções do plano' })
+    expect(within(options).getAllByRole('button').map((button) => button.textContent)).toEqual([
+      expect.stringMatching(/^Batata, inglesa, cozida/),
+    ])
+    fireEvent.click(within(options).getByRole('button', { name: /^Batata/ }))
+
+    expect(within(options).getByRole('button', { name: /^Batata/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(form).getByRole('heading', { name: 'Batata, inglesa, cozida' })).toBeInTheDocument()
+    expect(within(form).getByLabelText('Quantidade (g)')).toHaveValue(400)
+    expect(within(form).getByRole('status', { name: 'Prévia da mudança' })).toHaveTextContent('208 kcal')
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar' }))
+
+    await waitFor(() => expect(calls('/api/diary/entries/adjusted-rice', 'PATCH')).toHaveLength(1))
+    expect(JSON.parse(String(calls('/api/diary/entries/adjusted-rice', 'PATCH')[0][1]?.body))).toEqual({
+      foodId: 'potato',
+      quantity: { amount: 400, unit: 'GRAM' },
+    })
+  })
+
+  it('offers the planned food back after a swap', async () => {
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Jantar' })
+
+    openEntry(swappedChicken.foodName)
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    fireEvent.click(within(form).getByRole('button', { name: /^Peixe/ }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar' }))
+
+    await waitFor(() => expect(calls('/api/diary/entries/swapped-chicken', 'PATCH')).toHaveLength(1))
+    expect(JSON.parse(String(calls('/api/diary/entries/swapped-chicken', 'PATCH')[0][1]?.body))).toEqual({
+      foodId: 'fish',
+      quantity: { amount: 100, unit: 'GRAM' },
+    })
+  })
+
+  it('tells in the meal how many substitutions an entry eaten as planned has, and offers none to an extra', async () => {
+    const asPlanned = { ...adjustedRice, quantity: adjustedRice.planned!.quantity, origin: 'PLANNED' as const }
+    const alternatives = ['potato', 'pasta'].map((foodId) => ({ foodId, foodName: foodId, quantity: { amount: 100, unit: 'GRAM' as const }, macros: macros(100) }))
+    serve({ day: () => ({ ...planDay, meals: [{ ...planDay.meals[0], entries: [{ ...asPlanned, alternatives }] }, ...planDay.meals.slice(1)] }) })
+    render(<TodayPage />)
+
+    expect(await screen.findByRole('button', { name: /^Arroz.*2 substituições/ })).toBeInTheDocument()
+    openEntry('Maçã')
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    expect(within(form).queryByRole('region', { name: 'Opções do plano' })).not.toBeInTheDocument()
   })
 
   it('skips an entry from the plan and offers no removal', async () => {

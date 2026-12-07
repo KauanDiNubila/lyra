@@ -1,6 +1,20 @@
-import type { Food } from '../foods/foodApi.ts'
+import type { Food, Quantity } from '../foods/foodApi.ts'
 import { parseNumber } from '../numbers.ts'
 import type { DiaryEntry, EntryChange, Macros, NewEntry, NewQuickEntry } from './diaryApi.ts'
+
+export type SwapFood = {
+  id: string
+  name: string
+  referenceAmount: Quantity
+  nutrients: Macros
+}
+
+export function planOptionsOf(entry: DiaryEntry): SwapFood[] {
+  const options = entry.planned ? [entry.planned, ...entry.alternatives] : entry.alternatives
+  return options
+    .filter((option) => option.foodId !== entry.foodId)
+    .map((option) => ({ id: option.foodId, name: option.foodName, referenceAmount: option.quantity, nutrients: option.macros }))
+}
 
 export function isFromPlan(entry: DiaryEntry): boolean {
   return entry.planned !== null
@@ -14,7 +28,7 @@ export function canRemove(entry: DiaryEntry): boolean {
   return !isFromPlan(entry)
 }
 
-export function buildChange(entry: DiaryEntry, amount: number | null, swapFor: Food | null = null): EntryChange | null {
+export function buildChange(entry: DiaryEntry, amount: number | null, swapFor: SwapFood | null = null): EntryChange | null {
   if (amount === null) return null
   if (amount < 0 || (amount === 0 && !isFromPlan(entry))) return null
   const change: EntryChange = {}
@@ -72,7 +86,7 @@ function scaled(macros: Macros, from: number, to: number): Macros {
   }
 }
 
-function macrosAt(entry: DiaryEntry, amount: number, swapFor: Food | null): Macros | null {
+function macrosAt(entry: DiaryEntry, amount: number, swapFor: SwapFood | null): Macros | null {
   if (swapFor) return scaled(swapFor.nutrients, swapFor.referenceAmount.amount, amount)
   if (entry.quantity.amount > 0) return scaled(entry.macros, entry.quantity.amount, amount)
   const { planned } = entry
@@ -82,7 +96,7 @@ function macrosAt(entry: DiaryEntry, amount: number, swapFor: Food | null): Macr
   return null
 }
 
-export function previewChange(entry: DiaryEntry, amount: number | null, swapFor: Food | null = null): ChangePreview | null {
+export function previewChange(entry: DiaryEntry, amount: number | null, swapFor: SwapFood | null = null): ChangePreview | null {
   if (amount === null || amount < 0) return null
   const macros = macrosAt(entry, amount, swapFor)
   if (macros === null) return null

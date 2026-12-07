@@ -3,7 +3,7 @@ import type { Quantity } from '../foods/foodApi.ts'
 import type { Plan, PlanRequest, PlanSummary } from '../plans/planApi.ts'
 import type { DiaryState } from './mockDiary.ts'
 
-export type PlanItem = { foodId: string; quantity: Quantity }
+export type PlanItem = { foodId: string; quantity: Quantity; alternatives: { foodId: string; quantity: Quantity }[] }
 
 export type MockPlan = {
   id: string
@@ -19,10 +19,10 @@ export const MOCK_PLAN: MockPlan = {
   active: true,
   targets: { kcal: 2000, protein: 140, carbohydrate: 220, fat: 60 },
   meals: [
-    { name: 'Café da manhã', time: '07:30', items: [{ foodId: 'oats', quantity: { amount: 40, unit: 'GRAM' } }, { foodId: 'banana', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'egg', quantity: { amount: 100, unit: 'GRAM' } }] },
-    { name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'beans', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'chicken', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' } }] },
-    { name: 'Lanche', time: '16:00', items: [{ foodId: 'yogurt', quantity: { amount: 170, unit: 'GRAM' } }] },
-    { name: 'Jantar', time: '20:00', items: [{ foodId: 'rice', quantity: { amount: 100, unit: 'GRAM' } }, { foodId: 'fish', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' } }] },
+    { name: 'Café da manhã', time: '07:30', items: [{ foodId: 'oats', quantity: { amount: 40, unit: 'GRAM' }, alternatives: [] }, { foodId: 'banana', quantity: { amount: 100, unit: 'GRAM' }, alternatives: [] }, { foodId: 'egg', quantity: { amount: 100, unit: 'GRAM' }, alternatives: [] }] },
+    { name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 150, unit: 'GRAM' }, alternatives: [{ foodId: 'potato', quantity: { amount: 370, unit: 'GRAM' } }, { foodId: 'pasta', quantity: { amount: 120, unit: 'GRAM' } }] }, { foodId: 'beans', quantity: { amount: 100, unit: 'GRAM' }, alternatives: [] }, { foodId: 'chicken', quantity: { amount: 150, unit: 'GRAM' }, alternatives: [] }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' }, alternatives: [] }] },
+    { name: 'Lanche', time: '16:00', items: [{ foodId: 'yogurt', quantity: { amount: 170, unit: 'GRAM' }, alternatives: [] }] },
+    { name: 'Jantar', time: '20:00', items: [{ foodId: 'rice', quantity: { amount: 100, unit: 'GRAM' }, alternatives: [] }, { foodId: 'fish', quantity: { amount: 150, unit: 'GRAM' }, alternatives: [{ foodId: 'chicken', quantity: { amount: 120, unit: 'GRAM' } }] }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' }, alternatives: [] }] },
   ],
 }
 
@@ -44,7 +44,11 @@ export function planOf(state: DiaryState, id: string): Plan | null {
     ...plan,
     meals: plan.meals.map((meal) => ({
       ...meal,
-      items: meal.items.map((item) => ({ ...item, foodName: foodName(item.foodId) })),
+      items: meal.items.map((item) => ({
+        ...item,
+        foodName: foodName(item.foodId),
+        alternatives: item.alternatives.map((alternative) => ({ ...alternative, foodName: foodName(alternative.foodId) })),
+      })),
     })),
   }
 }
