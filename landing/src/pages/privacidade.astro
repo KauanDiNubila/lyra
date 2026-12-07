@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro'
+
+const issues = 'https://github.com/KauanDiNubila/lyra/issues'
+---
+
+<Base title="Privacidade · Lyra" description="Que dados o Lyra guarda, onde eles ficam e como apagá-los.">
+  <main>
+    <p><a href="/">Voltar ao início</a></p>
+    <h1>Privacidade</h1>
+    <p>O Lyra é um diário alimentar pessoal e gratuito. Esta página diz que dados ele guarda e o que você pode fazer com eles. Atualizada em 7 de dezembro de 2026.</p>
+
+    <h2>O que é guardado</h2>
+    <ul>
+      <li>Da sua conta Google: identificador, e-mail, nome e endereço da foto de perfil. O Lyra não recebe sua senha.</li>
+      <li>O que você registra: planos alimentares, diário, alimentos que você cadastrar, peso e, se você enviar, uma foto de perfil.</li>
+    </ul>
+
+    <h2>Para que serve</h2>
+    <p>Os dados são usados apenas para mostrar o seu diário a você. Não há anúncios, venda de dados nem ferramentas de rastreamento.</p>
+
+    <h2>Onde ficam</h2>
+    <ul>
+      <li>Banco de dados na Neon e servidor na Oracle Cloud, ambos em São Paulo.</li>
+      <li>O acesso passa pela Cloudflare, que protege o site.</li>
+      <li>Ao ler um código de barras, o Lyra consulta o Open Food Facts enviando somente o código.</li>
+      <li>No seu aparelho ficam um cookie de sessão, um cookie de segurança, a escolha de tema e uma cópia para uso sem internet.</li>
+    </ul>
+
+    <h2>O que você pode fazer</h2>
+    <ul>
+      <li><strong>Exportar meus dados</strong>, no perfil do app, baixa uma cópia do que você registrou.</li>
+      <li><strong>Excluir conta</strong> apaga a conta e os registros. Cópias de recuperação do banco podem existir por alguns dias antes de expirar.</li>
+    </ul>
+
+    <h2>Contato</h2>
+    <p>Dúvidas e pedidos podem ser abertos no <a href={issues}>repositório do projeto no GitHub</a>. Não coloque dados pessoais no texto, porque ele é público.</p>
+  </main>
+</Base>
+
+<style>
+  main {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 3rem 1.25rem 5rem;
+    line-height: 1.6;
+  }
+
+  h1 {
+    margin-top: 2rem;
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  h2 {
+    margin-top: 2.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  p,
+  ul {
+    margin-top: 0.75rem;
+  }
+
+  ul {
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>
