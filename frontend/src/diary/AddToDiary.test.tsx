@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { calls, fetchMock } from '../session/testSupport.ts'
 import { TodayPage } from './TodayPage.tsx'
-import { jsonResponse, milkshake, nutella, planDay, rice } from './testSupport.ts'
+import { jsonResponse, milkshake, nutella, planDay, rice, whopper } from './testSupport.ts'
 
 function problem(status: number) {
   return jsonResponse({ status, title: 'Problem', detail: `Answered ${status}` }, status)
@@ -14,6 +14,7 @@ function serve(barcode: () => Response = () => jsonResponse(nutella)) {
     const method = init?.method ?? 'GET'
     if (path.startsWith('/api/diary/days?')) return jsonResponse([])
     if (path.startsWith('/api/foods?query=nada')) return jsonResponse([])
+    if (path.startsWith('/api/foods?query=whopper')) return jsonResponse([whopper])
     if (path.startsWith('/api/foods?query=')) return jsonResponse([rice, milkshake])
     if (path.startsWith('/api/foods/barcode/')) return barcode()
     if (method === 'POST' || method === 'PATCH') return jsonResponse({}, 201)
@@ -44,6 +45,17 @@ afterEach(() => {
 })
 
 describe('adding a food to a meal', () => {
+  it('marks a food of the brand catalog and credits the brand tables', async () => {
+    serve()
+    const sheet = await openAddTo('Jantar')
+
+    fireEvent.change(within(sheet).getByRole('searchbox', { name: 'Buscar alimento' }), { target: { value: 'whopper' } })
+
+    const item = await within(sheet).findByRole('button', { name: /^Whopper \(Burger King\)/ })
+    expect(within(item).getByText('Marca')).toBeInTheDocument()
+    expect(within(sheet).getByText(/tabelas nutricionais publicadas por cada marca/)).toBeInTheDocument()
+  })
+
   it('searches, picks the food and logs it in the meal of the card', async () => {
     serve()
     const sheet = await openAddTo('Jantar')
