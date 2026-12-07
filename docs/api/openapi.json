@@ -995,6 +995,14 @@
             "type" : "boolean",
             "default" : false
           }
+        }, {
+          "name" : "inPeriodOnly",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
         } ],
         "responses" : {
           "400" : {
