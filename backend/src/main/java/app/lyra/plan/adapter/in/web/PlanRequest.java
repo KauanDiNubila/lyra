@@ -41,20 +41,20 @@ record PlanRequest(String name, TargetsJson targets, List<PlanMealRequest> meals
         }
     }
 
-    record PlanItemRequest(UUID foodId, QuantityJson quantity, List<PlanAlternativeRequest> alternatives) {
+    record PlanItemRequest(UUID foodId, QuantityJson quantity, MeasureJson measure, List<PlanAlternativeRequest> alternatives) {
 
         PlannedItem toDomain() {
             List<PlannedAlternative> plannedAlternatives = alternatives == null
                     ? List.of()
                     : alternatives.stream().map(alternative -> required(alternative, "every alternative needs its data").toDomain()).toList();
-            return new PlannedItem(foodId, quantity == null ? null : quantity.toDomain(), plannedAlternatives);
+            return new PlannedItem(foodId, quantity == null ? null : quantity.toDomain(), MeasureJson.toDomain(measure), plannedAlternatives);
         }
     }
 
-    record PlanAlternativeRequest(UUID foodId, QuantityJson quantity) {
+    record PlanAlternativeRequest(UUID foodId, QuantityJson quantity, MeasureJson measure) {
 
         PlannedAlternative toDomain() {
-            return new PlannedAlternative(foodId, quantity == null ? null : quantity.toDomain());
+            return new PlannedAlternative(foodId, quantity == null ? null : quantity.toDomain(), MeasureJson.toDomain(measure));
         }
     }
 

@@ -35,6 +35,9 @@ class PlannedItemJpaEntity {
     private BigDecimal quantityAmount;
     @Enumerated(EnumType.STRING)
     private MeasurementUnit quantityUnit;
+    private String measureName;
+    private String measurePluralName;
+    private BigDecimal measureAmount;
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 50)
     @JoinColumn(name = "item_id", nullable = false)

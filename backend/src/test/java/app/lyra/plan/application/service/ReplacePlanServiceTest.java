@@ -27,7 +27,7 @@ class ReplacePlanServiceTest {
     private static final UserId USER = UserId.random();
 
     private final InMemoryPlanRepository repository = new InMemoryPlanRepository();
-    private final ReplacePlanService service = new ReplacePlanService(repository, new PlanFoodChecker((userId, ids) -> Map.of(RICE.getId(), RICE)));
+    private final ReplacePlanService service = new ReplacePlanService(repository, new PlanFoodChecker((userId, ids) -> Map.of(RICE.getId(), RICE), PlanTestData.NO_MEASURES));
 
     @Test
     void replacesTheContentKeepingTheIdAndTheActiveState() {

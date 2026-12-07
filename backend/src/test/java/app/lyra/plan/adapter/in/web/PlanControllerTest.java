@@ -282,6 +282,33 @@ class PlanControllerTest extends SignedInControllerTest {
     }
 
     @Test
+    void createKeepsTheMeasureOfAnItemAndLeavesItOutWhenNotSent() throws Exception {
+        String inSpoons = VALID_PLAN.replace("\"quantity\": {\"amount\": 200, \"unit\": \"GRAM\"}",
+                "\"quantity\": {\"amount\": 200, \"unit\": \"GRAM\"}, "
+                        + "\"measure\": {\"name\": \"colher de sopa\", \"pluralName\": \"colheres de sopa\", \"amount\": 25}");
+
+        mvc.perform(post("/api/plans").contentType(MediaType.APPLICATION_JSON).content(inSpoons))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.meals[0].items[0].measure.name").value("colher de sopa"))
+                .andExpect(jsonPath("$.meals[0].items[0].measure.pluralName").value("colheres de sopa"))
+                .andExpect(jsonPath("$.meals[0].items[0].measure.amount").value(25));
+        mvc.perform(post("/api/plans").contentType(MediaType.APPLICATION_JSON).content(VALID_PLAN))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.meals[0].items[0].measure").doesNotExist());
+    }
+
+    @Test
+    void createWithAMeasureWorthZeroIsABadRequest() throws Exception {
+        String worthZero = VALID_PLAN.replace("\"quantity\": {\"amount\": 200, \"unit\": \"GRAM\"}",
+                "\"quantity\": {\"amount\": 200, \"unit\": \"GRAM\"}, "
+                        + "\"measure\": {\"name\": \"fatia\", \"pluralName\": \"fatias\", \"amount\": 0}");
+
+        mvc.perform(post("/api/plans").contentType(MediaType.APPLICATION_JSON).content(worthZero))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("A household measure must be worth more than zero"));
+    }
+
+    @Test
     void createKeepsThePeriodOfThePlanAndLeavesItEmptyWhenNotSent() throws Exception {
         String week = VALID_PLAN.replace("{\"name\": \"Bulking\",", "{\"name\": \"Bulking\", \"startsOn\": \"2026-12-07\", \"endsOn\": \"2026-12-13\",");
 

@@ -74,7 +74,7 @@ class ImportPlanServiceTest {
                     found.put(id, Optional.ofNullable(knownFoods.get(id)).orElseThrow(() -> new FoodNotFoundException(id)));
                 }
                 return found;
-            })));
+            }, PlanTestData.NO_MEASURES)));
 
     @Test
     void createsAnInactivePlanFindingEveryKindOfFoodOnce() {

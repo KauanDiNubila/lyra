@@ -11,9 +11,10 @@ record PlanResponse(UUID id, String name, boolean active, LocalDate startsOn, Lo
     record PlanMealResponse(String name, LocalTime time, List<PlanItemResponse> items) {
     }
 
-    record PlanItemResponse(UUID foodId, String foodName, QuantityJson quantity, List<PlanAlternativeResponse> alternatives) {
+    record PlanItemResponse(UUID foodId, String foodName, QuantityJson quantity, MeasureJson measure,
+                            List<PlanAlternativeResponse> alternatives) {
     }
 
-    record PlanAlternativeResponse(UUID foodId, String foodName, QuantityJson quantity) {
+    record PlanAlternativeResponse(UUID foodId, String foodName, QuantityJson quantity, MeasureJson measure) {
     }
 }
