@@ -12,6 +12,7 @@ import app.lyra.identity.domain.User;
 import app.lyra.identity.domain.UserNotFoundException;
 import app.lyra.plan.domain.DailyTargets;
 import app.lyra.plan.domain.DietPlan;
+import app.lyra.plan.domain.PlannedAlternative;
 import app.lyra.plan.domain.PlannedItem;
 import app.lyra.plan.domain.PlannedMeal;
 import app.lyra.shared.domain.UserId;
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -38,6 +40,21 @@ class ExportAccountServiceTest {
 
     private final InMemoryUserRepository repository = new InMemoryUserRepository();
     private final InMemoryProfilePictureRepository pictures = new InMemoryProfilePictureRepository();
+
+    @Test
+    void keepsTheAlternativesOfEachPlanItem() {
+        User ana = User.create(AuthProvider.GOOGLE, "sub-1", "ana@example.com", "Ana");
+        repository.save(ana);
+        PlannedAlternative potato = new PlannedAlternative(UUID.randomUUID(), new Quantity(new BigDecimal("400"), MeasurementUnit.GRAM));
+        DietPlan plan = DietPlan.create("Cutting", PLAN.getTargets(),
+                List.of(new PlannedMeal("Almoço", null, List.of(new PlannedItem(CAKE.getId(), HUNDRED_GRAMS, List.of(potato))))));
+        ExportAccountService service = new ExportAccountService(
+                repository, pictures, user -> List.of(), user -> List.of(plan), user -> List.of(), user -> List.of());
+
+        AccountExport export = service.export(ana.getId());
+
+        assertThat(export.plans().getFirst().getMeals().getFirst().items().getFirst().alternatives()).containsExactly(potato);
+    }
 
     @Test
     void gathersTheUserAndWhatEachModuleKnowsAboutThem() {

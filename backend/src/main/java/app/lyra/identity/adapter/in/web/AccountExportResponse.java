@@ -10,6 +10,7 @@ import app.lyra.identity.domain.ProfilePicture;
 import app.lyra.identity.domain.User;
 import app.lyra.plan.domain.DailyTargets;
 import app.lyra.plan.domain.DietPlan;
+import app.lyra.plan.domain.PlannedAlternative;
 import app.lyra.plan.domain.PlannedItem;
 import app.lyra.plan.domain.PlannedMeal;
 import app.lyra.weight.domain.WeightEntry;
@@ -96,10 +97,20 @@ record AccountExportResponse(
         }
     }
 
-    record ExportItemJson(UUID foodId, BigDecimal quantityAmount, String quantityUnit) {
+    record ExportItemJson(UUID foodId, BigDecimal quantityAmount, String quantityUnit,
+                          List<ExportAlternativeJson> alternatives) {
 
         static ExportItemJson from(PlannedItem item) {
-            return new ExportItemJson(item.foodId(), item.quantity().amount(), item.quantity().unit().name());
+            return new ExportItemJson(item.foodId(), item.quantity().amount(), item.quantity().unit().name(),
+                    item.alternatives().stream().map(ExportAlternativeJson::from).toList());
+        }
+    }
+
+    record ExportAlternativeJson(UUID foodId, BigDecimal quantityAmount, String quantityUnit) {
+
+        static ExportAlternativeJson from(PlannedAlternative alternative) {
+            return new ExportAlternativeJson(alternative.foodId(), alternative.quantity().amount(),
+                    alternative.quantity().unit().name());
         }
     }
 
