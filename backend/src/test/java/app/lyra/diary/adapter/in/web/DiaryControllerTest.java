@@ -148,7 +148,7 @@ class DiaryControllerTest extends SignedInControllerTest {
                 if (command.foodId() != null) {
                     changed = LUNCH.withFood(RICE, command.quantity(), null);
                 } else if (command.quantity() != null) {
-                    changed = LUNCH.withQuantity(command.quantity());
+                    changed = LUNCH.withQuantity(command.quantity(), null);
                 }
                 return command.mealName() == null ? changed : changed.withMealName(command.mealName());
             };
@@ -643,8 +643,8 @@ class DiaryControllerTest extends SignedInControllerTest {
     }
 
     private static DiaryDay planDay(LocalDate date) {
-        DiaryEntry adjusted = DiaryEntry.fromPlan(RICE, date, "Almoço", grams("150"), 0, false).withQuantity(grams("250"));
-        DiaryEntry skipped = DiaryEntry.fromPlan(RICE, date, "Jantar", grams("100"), 1, false).withQuantity(grams("0"));
+        DiaryEntry adjusted = DiaryEntry.fromPlan(RICE, date, "Almoço", grams("150"), 0, false).withQuantity(grams("250"), null);
+        DiaryEntry skipped = DiaryEntry.fromPlan(RICE, date, "Jantar", grams("100"), 1, false).withQuantity(grams("0"), null);
         DiaryEntry extra = DiaryEntry.log(RICE, date, "Lanche", grams("50"));
         return new DiaryDay(date, List.of(adjusted, skipped, extra), Optional.of(TARGETS));
     }

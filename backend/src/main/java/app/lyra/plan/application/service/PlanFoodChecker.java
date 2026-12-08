@@ -19,6 +19,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 
 @Component
 @RequiredArgsConstructor
@@ -27,17 +28,18 @@ class PlanFoodChecker {
     private final FindFoodsByIdsUseCase findFoods;
     private final FindMeasuresUseCase findMeasures;
 
-    DietPlan checked(UserId userId, DietPlan plan) {
+    DietPlan checked(UserId userId, DietPlan plan, Function<UUID, List<Measure>> keptMeasures) {
         Map<UUID, Food> foods = findFoods.findByIds(userId, plan.foodIds());
         Map<UUID, List<HouseholdMeasure>> measures = findMeasures.findMeasures(userId, plan.foodIds());
         List<PlannedMeal> meals = plan.getMeals().stream()
                 .map(meal -> new PlannedMeal(meal.name(), meal.time(),
-                        meal.items().stream().map(item -> checkedItem(item, foods, measures)).toList()))
+                        meal.items().stream().map(item -> checkedItem(item, foods, measures, keptMeasures)).toList()))
                 .toList();
         return plan.withContent(plan.getName(), plan.getTargets(), meals);
     }
 
-    private static PlannedItem checkedItem(PlannedItem item, Map<UUID, Food> foods, Map<UUID, List<HouseholdMeasure>> measures) {
+    private static PlannedItem checkedItem(PlannedItem item, Map<UUID, Food> foods, Map<UUID, List<HouseholdMeasure>> measures,
+                                           Function<UUID, List<Measure>> keptMeasures) {
         Food food = foods.get(item.foodId());
         checkUnit(food, item.quantity());
         List<PlannedAlternative> alternatives = item.alternatives().stream()
@@ -45,10 +47,10 @@ class PlanFoodChecker {
                     Food alternativeFood = foods.get(alternative.foodId());
                     checkUnit(alternativeFood, alternative.quantity());
                     return new PlannedAlternative(alternative.foodId(), alternative.quantity(),
-                            storedMeasure(alternativeFood, alternative.measure(), measures));
+                            storedMeasure(alternativeFood, alternative.measure(), measures, keptMeasures));
                 })
                 .toList();
-        return new PlannedItem(item.foodId(), item.quantity(), storedMeasure(food, item.measure(), measures), alternatives);
+        return new PlannedItem(item.foodId(), item.quantity(), storedMeasure(food, item.measure(), measures, keptMeasures), alternatives);
     }
 
     private static void checkUnit(Food food, Quantity quantity) {
@@ -58,10 +60,12 @@ class PlanFoodChecker {
         }
     }
 
-    private static Measure storedMeasure(Food food, Measure requested, Map<UUID, List<HouseholdMeasure>> measures) {
+    private static Measure storedMeasure(Food food, Measure requested, Map<UUID, List<HouseholdMeasure>> measures,
+                                         Function<UUID, List<Measure>> keptMeasures) {
         if (requested == null) {
             return null;
         }
-        return HouseholdMeasure.required(measures.getOrDefault(food.getId(), List.of()), food, requested.name());
+        return HouseholdMeasure.required(measures.getOrDefault(food.getId(), List.of()), keptMeasures.apply(food.getId()),
+                food, requested.name());
     }
 }

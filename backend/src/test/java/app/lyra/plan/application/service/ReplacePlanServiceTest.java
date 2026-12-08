@@ -1,13 +1,16 @@
 package app.lyra.plan.application.service;
 
+import app.lyra.food.domain.Measure;
 import app.lyra.plan.domain.DietPlan;
 import app.lyra.plan.domain.PlanNotFoundException;
 import app.lyra.plan.domain.PlanPeriod;
+import app.lyra.plan.domain.PlannedItem;
 import app.lyra.plan.domain.PlannedMeal;
 import app.lyra.shared.domain.InvalidInputException;
 import app.lyra.shared.domain.UserId;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +59,30 @@ class ReplacePlanServiceTest {
     }
 
     @Test
+    void keepsAMeasureThePlanAlreadyHadAfterTheUserDeletedIt() {
+        Measure stored = new Measure("colher de sopa", "colheres de sopa", new BigDecimal("25"));
+        DietPlan plan = DietPlan.create("Cutting", targets(), List.of(meal("Almoço", riceIn(stored))));
+        repository.save(USER, plan);
+        Measure requested = new Measure("Colher de sopa", "colheres", new BigDecimal("99"));
+
+        DietPlan changed = service.replace(USER, plan.getId(), "Bulking", targets(), List.of(meal("Almoço", riceIn(requested))), null);
+
+        assertThat(changed.getMeals().getFirst().items().getFirst().measure()).isEqualTo(stored);
+    }
+
+    @Test
+    void refusesAMeasureTheFoodDoesNotHaveAndThePlanNeverHad() {
+        DietPlan plan = DietPlan.create("Cutting", targets(), lunchAndDinner());
+        repository.save(USER, plan);
+        UUID id = plan.getId();
+        List<PlannedMeal> inCups = List.of(meal("Almoço", riceIn(new Measure("xícara", "xícaras", new BigDecimal("120")))));
+
+        assertThatThrownBy(() -> service.replace(USER, id, "Cutting", targets(), inCups, null))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("Arroz has no measure named xícara");
+    }
+
+    @Test
     void failsWhenThereIsNoPlanWithThatId() {
         UUID unknown = UUID.randomUUID();
         List<PlannedMeal> meals = lunchAndDinner();
@@ -75,5 +102,9 @@ class ReplacePlanServiceTest {
         assertThatThrownBy(() -> service.replace(USER, id, "Bulking", targets(), wrongUnit, null)).isInstanceOf(InvalidInputException.class);
         assertThat(repository.findById(USER, id).orElseThrow().getName()).isEqualTo("Cutting");
         assertThat(repository.findById(USER, id).orElseThrow().getMeals()).hasSize(2);
+    }
+
+    private static PlannedItem riceIn(Measure measure) {
+        return new PlannedItem(RICE.getId(), riceInGrams("75").quantity(), measure, List.of());
     }
 }

@@ -11,6 +11,8 @@ import app.lyra.shared.domain.UserId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 class LogEntryService implements LogEntryUseCase {
@@ -22,7 +24,7 @@ class LogEntryService implements LogEntryUseCase {
     @Override
     public DiaryEntry log(UserId userId, LogEntryCommand command) {
         Food food = findFood.findById(userId, command.foodId());
-        Measure measure = command.measureName() == null ? null : findMeasures.findNamed(userId, food, command.measureName());
+        Measure measure = command.measureName() == null ? null : findMeasures.findNamed(userId, food, command.measureName(), List.of());
         DiaryEntry entry = DiaryEntry.log(food, command.date(), command.mealName(), command.quantity(), measure);
         diaryEntryRepository.save(userId, entry);
         return entry;

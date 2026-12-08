@@ -15,6 +15,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 @Getter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
@@ -96,10 +97,6 @@ public class DiaryEntry {
                 new Planned(food.getId(), food.getName(), quantity, measure, macros, slot), eaten);
     }
 
-    public DiaryEntry withQuantity(Quantity newQuantity) {
-        return withQuantity(newQuantity, measure);
-    }
-
     public DiaryEntry withQuantity(Quantity newQuantity, Measure newMeasure) {
         return new DiaryEntry(id, date, mealName, foodId, foodName, foodReference, nutrients, newQuantity, newMeasure,
                 planned, eaten);
@@ -118,6 +115,15 @@ public class DiaryEntry {
     public DiaryEntry withEaten(boolean newEaten) {
         return new DiaryEntry(id, date, mealName, foodId, foodName, foodReference, nutrients, quantity, measure,
                 planned, newEaten);
+    }
+
+    public List<Measure> storedMeasuresOf(UUID food) {
+        Stream<Measure> own = foodId.equals(food) ? Stream.ofNullable(measure) : Stream.empty();
+        Stream<Measure> plannedMeasure = getPlanned()
+                .filter(plannedFood -> plannedFood.foodId().equals(food))
+                .stream()
+                .flatMap(plannedFood -> Stream.ofNullable(plannedFood.measure()));
+        return Stream.concat(own, plannedMeasure).toList();
     }
 
     public Optional<Planned> getPlanned() {

@@ -217,6 +217,17 @@ class ChangeEntryServiceTest {
     }
 
     @Test
+    void keepsTheMeasureOfTheEntryAfterTheUserDeletedIt() {
+        Measure cup = new Measure("xícara", "xícaras", new BigDecimal("120"));
+        DiaryEntry entry = saved(DiaryEntry.log(RICE, DATE, "Almoço", grams("120"), cup));
+
+        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(null, grams("240"), "Xícara", null, null));
+
+        assertThat(changed.getMeasure()).isEqualTo(cup);
+        assertThat(changed.getQuantity().amount()).isEqualByComparingTo("240");
+    }
+
+    @Test
     void aMeasureWithoutTheQuantityIsRefused() {
         assertThatThrownBy(() -> new ChangeEntryCommand(null, null, "colher de sopa", null, null))
                 .isInstanceOf(InvalidInputException.class)

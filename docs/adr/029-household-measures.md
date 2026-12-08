@@ -47,13 +47,13 @@ Opção 1.
 ### Fonte das medidas
 
 - **Semeadas**: um arquivo TSV versionado (`db/measures/household-measures.tsv`), carregado por migração repetível como o catálogo da [ADR-027](027-brand-food-catalog.md). Cada linha tem o alimento, a medida, o valor, o link da fonte e a data em que foi conferida. A primeira versão cobre os alimentos da dieta em uso. A fonte preferida é a Tabela de Medidas Referidas da POF 2008-2009 do IBGE; quando ela não tiver o alimento, vale o rótulo do fabricante.
-- **Do usuário**: qualquer alimento em grama ou mililitro aceita uma medida criada pelo usuário, visível só para ele. Ele pode apagar as suas, nunca as semeadas. Apagar não muda planos nem dias, que guardam o snapshot.
+- **Do usuário**: qualquer alimento em grama ou mililitro aceita uma medida criada pelo usuário, visível só para ele. Ele pode apagar as suas, nunca as semeadas. Apagar não muda planos nem dias, que guardam o snapshot e continuam editáveis com ele.
 
 ### API
 
 - A resposta de alimento ganha `measures: [{id, name, pluralName, amount, own}]`.
 - `GET /api/foods/{id}/measures` lista as medidas visíveis do alimento, para a tela montar o seletor de um item que já está no plano ou no diário. `POST /api/foods/{id}/measures` cria uma medida do usuário; `DELETE /api/foods/{id}/measures/{measureId}` apaga uma dele.
-- Itens e substituições do plano, entradas do diário e o planejado ganham `measure: {name, pluralName, amount}` opcional na resposta. Os pedidos mandam o mesmo objeto, mas o servidor só usa o nome: procura a medida do alimento com esse nome e guarda o valor dela, não o que veio no pedido. A quantidade continua em `quantity`, na unidade do alimento, e o servidor recusa uma medida que o alimento não tem.
+- Itens e substituições do plano, entradas do diário e o planejado ganham `measure: {name, pluralName, amount}` opcional na resposta. Os pedidos mandam o mesmo objeto, mas o servidor só usa o nome: procura a medida do alimento com esse nome e guarda o valor dela, não o que veio no pedido. A quantidade continua em `quantity`, na unidade do alimento, e o servidor recusa uma medida que o alimento não tem. A exceção é a medida que o item do plano ou a entrada do diário já guardava para aquele alimento: se o usuário apagou a medida, o nome dela continua aceito e vale a cópia guardada, para que editar outra parte do plano ou da entrada não falhe.
 - `QuantityJson` não muda: a medida é um campo ao lado. Assim as três cópias da [ADR-010](010-shared-kernel-for-errors.md) continuam iguais.
 - Mudança de contrato de `POST/PUT /api/plans`, `GET /api/plans/{id}`, das rotas do diário que devolvem entradas e de `POST/PATCH` de entrada, refletida em `docs/api/openapi.json`. Pedidos antigos, sem `measure`, continuam válidos.
 

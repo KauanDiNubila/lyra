@@ -14,8 +14,8 @@ public interface FindMeasuresUseCase {
 
     Map<UUID, List<HouseholdMeasure>> findMeasures(UserId userId, Collection<UUID> foodIds);
 
-    default Measure findNamed(UserId userId, Food food, String name) {
+    default Measure findNamed(UserId userId, Food food, String name, List<Measure> kept) {
         List<HouseholdMeasure> measures = findMeasures(userId, List.of(food.getId())).getOrDefault(food.getId(), List.of());
-        return HouseholdMeasure.required(measures, food, name);
+        return HouseholdMeasure.required(measures, kept, food, name);
     }
 }

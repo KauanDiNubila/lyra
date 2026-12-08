@@ -271,7 +271,7 @@ public interface DiaryEntryRepositoryContract {
         DiaryEntry entry = planEntry(DATE, "Almoço", foodId, foodId, 1, "150");
         repository().save(owner(), entry);
 
-        repository().save(owner(), entry.withQuantity(grams("200")));
+        repository().save(owner(), entry.withQuantity(grams("200"), null));
 
         DiaryEntry found = repository().findById(owner(), entry.getId()).orElseThrow();
         assertThat(found.getQuantity().amount()).isEqualByComparingTo("200");
@@ -294,7 +294,7 @@ public interface DiaryEntryRepositoryContract {
         DiaryEntry entry = entry(DATE, "Almoço", "100", nutrients(null, null));
         repository().save(owner(), entry);
 
-        assertThatThrownBy(() -> repository().save(otherOwner(), entry.withQuantity(grams("200"))))
+        assertThatThrownBy(() -> repository().save(otherOwner(), entry.withQuantity(grams("200"), null)))
                 .isInstanceOf(IllegalStateException.class);
         assertThat(repository().findById(owner(), entry.getId()).orElseThrow().getQuantity().amount()).isEqualByComparingTo("100");
     }
