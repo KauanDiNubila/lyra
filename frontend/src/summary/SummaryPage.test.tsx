@@ -81,6 +81,25 @@ describe('summary page', () => {
     await waitFor(() => expect(calls('/api/diary/summary?from=2026-11-01&to=2026-11-30')).toHaveLength(1))
   })
 
+  it('keeps the last period on screen until the next one arrives, then slides it in', async () => {
+    let arrive: (response: Response) => void = () => {}
+    fetchMock.mockImplementation(async (url) =>
+      String(url) === WEEK ? jsonResponse(summary) : new Promise<Response>((resolve) => (arrive = resolve)),
+    )
+    render(<SummaryPage />)
+    const logged = await screen.findByText('2 de 7 dias registrados')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Período anterior' }))
+
+    expect(logged).toBeInTheDocument()
+    expect(logged.parentElement).toHaveAttribute('aria-busy', 'true')
+    await waitFor(() => expect(calls('/api/diary/summary?from=2026-11-30&to=2026-12-06')).toHaveLength(1))
+    arrive(jsonResponse(empty))
+    const next = await screen.findByText('Nenhum dia registrado')
+    expect(next.closest('.enter-from-left')).not.toBeNull()
+    expect(logged).not.toBeInTheDocument()
+  })
+
   it('opens the current month when switching from the current week', async () => {
     serve()
     render(<SummaryPage />)
@@ -90,7 +109,8 @@ describe('summary page', () => {
 
     expect(await screen.findByText('Dezembro de 2026')).toBeInTheDocument()
     await waitFor(() => expect(calls('/api/diary/summary?from=2026-12-01&to=2026-12-31')).toHaveLength(1))
-    expect(await screen.findByText('Nenhum dia registrado')).toBeInTheDocument()
+    const month = await screen.findByText('Nenhum dia registrado')
+    expect(month.closest('.enter-from-right')).not.toBeNull()
   })
 
   it('hides the comparison when the logged days followed no plan', async () => {

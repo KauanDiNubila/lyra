@@ -11,14 +11,25 @@ import { fetchSummary, type DiarySummary, type SummaryDay } from '../diary/diary
 import { MacroCard } from '../diary/MacroCard.tsx'
 import { formatKcal } from '../foods/formatNutrients.ts'
 import { useAsyncResource } from '../useAsyncResource.ts'
+import { ENTER_CLASS } from '../useDirection.ts'
+import { useShownResource } from '../useShownResource.ts'
 import { datesOf, includes, isPeriodKind, periodLabel, periodOf, shiftPeriod, type Period } from './periods.ts'
+
+type LoadedSummary = { totals: DiarySummary; period: Period }
+
+function positionOf({ period }: LoadedSummary): string {
+  return `${period.kind === 'week' ? 0 : 1}:${period.from}`
+}
 
 export function SummaryPage() {
   const [period, setPeriod] = useState<Period>(() => periodOf('week', todayIso()))
-  const { resource: summary, reload } = useAsyncResource(`summary:${period.from}:${period.to}`, (signal) =>
-    fetchSummary(period.from, period.to, signal),
-  )
+  const { resource: summary, reload } = useAsyncResource(`summary:${period.from}:${period.to}`, async (signal) => ({
+    totals: await fetchSummary(period.from, period.to, signal),
+    period,
+  }))
   const isCurrent = includes(period, todayIso())
+  const visible = useShownResource(summary, positionOf)
+  const isLoading = summary.status === 'loading'
 
   function changeKind(kind: string) {
     if (isPeriodKind(kind)) setPeriod(periodOf(kind, isCurrent ? todayIso() : period.from))
@@ -52,7 +63,7 @@ export function SummaryPage() {
           <span className="sr-only">Próximo período</span>
         </Button>
       </nav>
-      {summary.status === 'loading' && <Spinner className="mx-auto my-8 size-6 text-muted-foreground" aria-label="Carregando o resumo" />}
+      {isLoading && visible === null && <Spinner className="mx-auto my-8 size-6 text-muted-foreground" aria-label="Carregando o resumo" />}
       {summary.status === 'error' && (
         <div className="flex flex-col gap-2">
           <ErrorAlert title="Não foi possível carregar o resumo">{summary.message}</ErrorAlert>
@@ -61,7 +72,16 @@ export function SummaryPage() {
           </Button>
         </div>
       )}
-      {summary.status === 'success' && <SummaryContent summary={summary.data} period={period} />}
+      {visible && (
+        <div
+          key={visible.key}
+          aria-busy={isLoading}
+          inert={isLoading}
+          className={`flex flex-col gap-6 transition-opacity aria-busy:opacity-60 ${visible.direction ? ENTER_CLASS[visible.direction] : ''}`}
+        >
+          <SummaryContent summary={visible.data.totals} period={visible.data.period} />
+        </div>
+      )}
     </div>
   )
 }
@@ -139,7 +159,7 @@ function KcalByDay({ period, days }: { period: Period; days: SummaryDay[] }) {
                   />
                 )}
                 <div
-                  className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-8 rounded-t-sm bg-primary transition-[height] duration-300 motion-reduce:transition-none data-[over=true]:bg-over-target"
+                  className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-8 rounded-t-sm origin-bottom bg-primary transition-[height,scale] duration-500 ease-out motion-reduce:transition-none starting:scale-y-0 data-[over=true]:bg-over-target"
                   data-over={planned > 0 && eaten > planned}
                   style={{ height: `${(eaten / highest) * 100}%` }}
                 />
