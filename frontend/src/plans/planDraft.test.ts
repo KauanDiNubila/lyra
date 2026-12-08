@@ -27,11 +27,12 @@ describe('turning the form into a request', () => {
             {
               foodId: 'rice',
               quantity: { amount: 150, unit: 'GRAM' },
-              alternatives: [{ foodId: 'potato', quantity: { amount: 400, unit: 'GRAM' } }],
+              measure: null,
+              alternatives: [{ foodId: 'potato', quantity: { amount: 400, unit: 'GRAM' }, measure: null }],
             },
           ],
         },
-        { name: 'Jantar', time: null, items: [{ foodId: 'milkshake', quantity: { amount: 1, unit: 'PORTION' }, alternatives: [] }] },
+        { name: 'Jantar', time: null, items: [{ foodId: 'milkshake', quantity: { amount: 1, unit: 'PORTION' }, measure: null, alternatives: [] }] },
       ],
     })
   })

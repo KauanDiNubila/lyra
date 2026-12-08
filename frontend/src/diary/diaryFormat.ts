@@ -1,10 +1,10 @@
-import { formatReference } from '../foods/formatNutrients.ts'
+import { formatQuantity } from '../foods/formatNutrients.ts'
 import type { DiaryEntry, Macros } from './diaryApi.ts'
 
 export function planNote(entry: DiaryEntry): string | null {
   const { planned } = entry
   if (planned === null) return null
-  const plannedQuantity = formatReference(planned.quantity)
+  const plannedQuantity = formatQuantity(planned.quantity, planned.measure)
   switch (entry.origin) {
     case 'ADJUSTED':
       return `Ajustado (plano: ${plannedQuantity})`

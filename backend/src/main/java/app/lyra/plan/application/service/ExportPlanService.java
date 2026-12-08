@@ -40,9 +40,10 @@ class ExportPlanService implements ExportPlanUseCase {
 
     private static PlanFileItem fileItemOf(PlannedItem item, Map<UUID, Food> foods) {
         List<PlanFileAlternative> alternatives = item.alternatives().stream()
-                .map(alternative -> new PlanFileAlternative(fileFoodOf(foods.get(alternative.foodId())), alternative.quantity()))
+                .map(alternative -> new PlanFileAlternative(fileFoodOf(foods.get(alternative.foodId())), alternative.quantity(),
+                        alternative.measure()))
                 .toList();
-        return new PlanFileItem(fileFoodOf(foods.get(item.foodId())), item.quantity(), alternatives);
+        return new PlanFileItem(fileFoodOf(foods.get(item.foodId())), item.quantity(), item.measure(), alternatives);
     }
 
     private static PlanFileFood fileFoodOf(Food food) {

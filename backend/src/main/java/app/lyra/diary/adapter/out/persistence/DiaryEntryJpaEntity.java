@@ -44,11 +44,17 @@ class DiaryEntryJpaEntity {
     private BigDecimal quantityAmount;
     @Enumerated(EnumType.STRING)
     private MeasurementUnit quantityUnit;
+    private String measureName;
+    private String measurePluralName;
+    private BigDecimal measureAmount;
     private UUID plannedFoodId;
     private String plannedFoodName;
     private BigDecimal plannedQuantityAmount;
     @Enumerated(EnumType.STRING)
     private MeasurementUnit plannedQuantityUnit;
+    private String plannedMeasureName;
+    private String plannedMeasurePluralName;
+    private BigDecimal plannedMeasureAmount;
     private BigDecimal plannedKcal;
     private BigDecimal plannedProtein;
     private BigDecimal plannedCarbohydrate;

@@ -1,5 +1,6 @@
 package app.lyra.plan.adapter.out.persistence;
 
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.Quantity;
 import app.lyra.plan.application.port.out.PlanRepository;
 import app.lyra.plan.domain.DailyTargets;
@@ -14,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
@@ -132,6 +134,11 @@ class PlanPersistenceAdapter implements PlanRepository {
         entity.setFoodId(item.foodId());
         entity.setQuantityAmount(item.quantity().amount());
         entity.setQuantityUnit(item.quantity().unit());
+        if (item.measure() != null) {
+            entity.setMeasureName(item.measure().name());
+            entity.setMeasurePluralName(item.measure().pluralName());
+            entity.setMeasureAmount(item.measure().amount());
+        }
         List<PlannedAlternative> alternatives = item.alternatives();
         entity.setAlternatives(IntStream.range(0, alternatives.size())
                 .mapToObj(index -> toEntity(entity.getId(), alternatives.get(index), index)).toList());
@@ -145,6 +152,11 @@ class PlanPersistenceAdapter implements PlanRepository {
         entity.setFoodId(alternative.foodId());
         entity.setQuantityAmount(alternative.quantity().amount());
         entity.setQuantityUnit(alternative.quantity().unit());
+        if (alternative.measure() != null) {
+            entity.setMeasureName(alternative.measure().name());
+            entity.setMeasurePluralName(alternative.measure().pluralName());
+            entity.setMeasureAmount(alternative.measure().amount());
+        }
         return entity;
     }
 
@@ -174,10 +186,16 @@ class PlanPersistenceAdapter implements PlanRepository {
         return new PlannedItem(
                 entity.getFoodId(),
                 new Quantity(entity.getQuantityAmount(), entity.getQuantityUnit()),
+                measureOf(entity.getMeasureName(), entity.getMeasurePluralName(), entity.getMeasureAmount()),
                 entity.getAlternatives().stream().map(PlanPersistenceAdapter::toDomain).toList());
     }
 
     private static PlannedAlternative toDomain(PlannedAlternativeJpaEntity entity) {
-        return new PlannedAlternative(entity.getFoodId(), new Quantity(entity.getQuantityAmount(), entity.getQuantityUnit()));
+        return new PlannedAlternative(entity.getFoodId(), new Quantity(entity.getQuantityAmount(), entity.getQuantityUnit()),
+                measureOf(entity.getMeasureName(), entity.getMeasurePluralName(), entity.getMeasureAmount()));
+    }
+
+    private static Measure measureOf(String name, String pluralName, BigDecimal amount) {
+        return name == null ? null : new Measure(name, pluralName, amount);
     }
 }

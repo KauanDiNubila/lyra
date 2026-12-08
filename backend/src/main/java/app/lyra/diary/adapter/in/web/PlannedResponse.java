@@ -4,10 +4,10 @@ import app.lyra.diary.domain.Planned;
 
 import java.util.UUID;
 
-record PlannedResponse(UUID foodId, String foodName, QuantityJson quantity, MacrosJson macros) {
+record PlannedResponse(UUID foodId, String foodName, QuantityJson quantity, MeasureJson measure, MacrosJson macros) {
 
     static PlannedResponse from(Planned planned) {
         return new PlannedResponse(planned.foodId(), planned.foodName(), QuantityJson.from(planned.quantity()),
-                MacrosJson.from(planned.macros()));
+                MeasureJson.from(planned.measure()), MacrosJson.from(planned.macros()));
     }
 }

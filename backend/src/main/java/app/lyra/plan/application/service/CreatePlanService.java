@@ -21,8 +21,8 @@ class CreatePlanService implements CreatePlanUseCase {
 
     @Override
     public DietPlan create(UserId userId, String name, DailyTargets targets, List<PlannedMeal> meals, PlanPeriod period) {
-        DietPlan plan = DietPlan.create(name, targets, meals).withPeriod(period);
-        foodChecker.check(userId, plan);
+        DietPlan plan = foodChecker.checked(userId, DietPlan.create(name, targets, meals).withPeriod(period),
+                foodId -> List.of());
         planRepository.save(userId, plan);
         return plan;
     }

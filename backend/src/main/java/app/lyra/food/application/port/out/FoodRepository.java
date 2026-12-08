@@ -3,6 +3,7 @@ package app.lyra.food.application.port.out;
 import app.lyra.food.domain.Barcode;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodSearchQuery;
+import app.lyra.food.domain.HouseholdMeasure;
 import app.lyra.shared.domain.UserId;
 
 import java.util.Collection;
@@ -29,4 +30,12 @@ public interface FoodRepository {
     Optional<Food> findCatalog(String slug);
 
     Food saveProduct(Barcode barcode, Food product);
+
+    List<HouseholdMeasure> findMeasures(UserId user, Collection<UUID> foodIds);
+
+    List<HouseholdMeasure> findOwnMeasures(UserId owner);
+
+    void saveMeasure(UserId owner, HouseholdMeasure measure);
+
+    boolean deleteMeasure(UserId owner, UUID foodId, UUID measureId);
 }

@@ -2,6 +2,7 @@ package app.lyra.plan.application.service;
 
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodSource;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.Quantity;
@@ -69,6 +70,21 @@ class ExportPlanServiceTest {
                                 new PlanFileAlternative(new PlanFileFood.Catalog("bk-whopper", "Whopper (Burger King)"), oneWhopper))))),
                 new PlanFileMeal("Lanche", null, List.of(new PlanFileItem(
                         new PlanFileFood.Custom("Whey", WHEY.getReferenceAmount(), NUTRIENTS), whey, List.of()))));
+    }
+
+    @Test
+    void writesTheMeasureOfEachItemAndAlternative() {
+        Measure scoop = new Measure("escumadeira", "escumadeiras", new BigDecimal("85"));
+        Measure dose = new Measure("dosador", "dosadores", new BigDecimal("30"));
+        Quantity grams = new Quantity(new BigDecimal("170"), MeasurementUnit.GRAM);
+        DietPlan plan = DietPlan.create("Cutting", targets(), List.of(new PlannedMeal("Almoço", null, List.of(
+                new PlannedItem(RICE.getId(), grams, scoop, List.of(new PlannedAlternative(WHEY.getId(), grams, dose)))))));
+        repository.save(USER, plan);
+
+        PlanFileItem item = service.export(USER, plan.getId()).meals().getFirst().items().getFirst();
+
+        assertThat(item.measure()).isEqualTo(scoop);
+        assertThat(item.alternatives().getFirst().measure()).isEqualTo(dose);
     }
 
     @Test

@@ -4,6 +4,8 @@ import app.lyra.diary.domain.DiaryEntry;
 import app.lyra.diary.domain.Macros;
 import app.lyra.diary.domain.Planned;
 import app.lyra.food.domain.Food;
+import app.lyra.food.domain.HouseholdMeasure;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.identity.application.port.in.ExportAccountUseCase.AccountExport;
 import app.lyra.identity.domain.ProfilePicture;
@@ -29,6 +31,7 @@ record AccountExportResponse(
         Instant exportedAt,
         ExportAccountJson account,
         List<ExportFoodJson> customFoods,
+        List<ExportOwnMeasureJson> measures,
         List<ExportPlanJson> plans,
         List<ExportDiaryEntryJson> diaryEntries,
         List<ExportWeightJson> weights) {
@@ -41,6 +44,7 @@ record AccountExportResponse(
                 Instant.now(),
                 ExportAccountJson.from(export.user(), export.picture()),
                 export.customFoods().stream().map(ExportFoodJson::from).toList(),
+                export.measures().stream().map(ExportOwnMeasureJson::from).toList(),
                 export.plans().stream().map(ExportPlanJson::from).toList(),
                 export.diaryEntries().stream().map(ExportDiaryEntryJson::from).toList(),
                 export.weights().stream().map(ExportWeightJson::from).toList());
@@ -82,6 +86,21 @@ record AccountExportResponse(
         }
     }
 
+    record ExportOwnMeasureJson(UUID id, UUID foodId, String name, String pluralName, BigDecimal amount) {
+
+        static ExportOwnMeasureJson from(HouseholdMeasure measure) {
+            return new ExportOwnMeasureJson(measure.id(), measure.foodId(), measure.measure().name(),
+                    measure.measure().pluralName(), measure.measure().amount());
+        }
+    }
+
+    record ExportMeasureJson(String name, String pluralName, BigDecimal amount) {
+
+        static ExportMeasureJson from(Measure measure) {
+            return measure == null ? null : new ExportMeasureJson(measure.name(), measure.pluralName(), measure.amount());
+        }
+    }
+
     record ExportPlanJson(UUID id, String name, boolean active, ExportMacrosJson targets, List<ExportMealJson> meals) {
 
         static ExportPlanJson from(DietPlan plan) {
@@ -97,42 +116,44 @@ record AccountExportResponse(
         }
     }
 
-    record ExportItemJson(UUID foodId, BigDecimal quantityAmount, String quantityUnit,
+    record ExportItemJson(UUID foodId, BigDecimal quantityAmount, String quantityUnit, ExportMeasureJson measure,
                           List<ExportAlternativeJson> alternatives) {
 
         static ExportItemJson from(PlannedItem item) {
             return new ExportItemJson(item.foodId(), item.quantity().amount(), item.quantity().unit().name(),
-                    item.alternatives().stream().map(ExportAlternativeJson::from).toList());
+                    ExportMeasureJson.from(item.measure()), item.alternatives().stream().map(ExportAlternativeJson::from).toList());
         }
     }
 
-    record ExportAlternativeJson(UUID foodId, BigDecimal quantityAmount, String quantityUnit) {
+    record ExportAlternativeJson(UUID foodId, BigDecimal quantityAmount, String quantityUnit, ExportMeasureJson measure) {
 
         static ExportAlternativeJson from(PlannedAlternative alternative) {
             return new ExportAlternativeJson(alternative.foodId(), alternative.quantity().amount(),
-                    alternative.quantity().unit().name());
+                    alternative.quantity().unit().name(), ExportMeasureJson.from(alternative.measure()));
         }
     }
 
     record ExportDiaryEntryJson(UUID id, LocalDate date, String mealName, UUID foodId, String foodName,
                           BigDecimal referenceAmount, String referenceUnit, ExportNutrientsJson nutrients,
-                          BigDecimal quantityAmount, String quantityUnit, ExportPlannedJson planned, boolean eaten) {
+                          BigDecimal quantityAmount, String quantityUnit, ExportMeasureJson measure, ExportPlannedJson planned,
+                          boolean eaten) {
 
         static ExportDiaryEntryJson from(DiaryEntry entry) {
             return new ExportDiaryEntryJson(entry.getId(), entry.getDate(), entry.getMealName(), entry.getFoodId(),
                     entry.getFoodName(), entry.getFoodReference().amount(), entry.getFoodReference().unit().name(),
                     ExportNutrientsJson.from(entry.getNutrients()), entry.getQuantity().amount(),
-                    entry.getQuantity().unit().name(), entry.getPlanned().map(ExportPlannedJson::from).orElse(null),
+                    entry.getQuantity().unit().name(), ExportMeasureJson.from(entry.getMeasure()), entry.getPlanned().map(ExportPlannedJson::from).orElse(null),
                     entry.isEaten());
         }
     }
 
     record ExportPlannedJson(UUID foodId, String foodName, BigDecimal quantityAmount, String quantityUnit,
-                       ExportMacrosJson macros, int slot) {
+                       ExportMeasureJson measure, ExportMacrosJson macros, int slot) {
 
         static ExportPlannedJson from(Planned planned) {
             return new ExportPlannedJson(planned.foodId(), planned.foodName(), planned.quantity().amount(),
-                    planned.quantity().unit().name(), ExportMacrosJson.from(planned.macros()), planned.slot());
+                    planned.quantity().unit().name(), ExportMeasureJson.from(planned.measure()), ExportMacrosJson.from(planned.macros()),
+                    planned.slot());
         }
     }
 

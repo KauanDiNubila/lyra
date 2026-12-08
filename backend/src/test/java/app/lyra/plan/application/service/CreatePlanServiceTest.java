@@ -2,6 +2,7 @@ package app.lyra.plan.application.service;
 
 import app.lyra.food.application.port.in.FindFoodsByIdsUseCase;
 import app.lyra.food.domain.Food;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.FoodNotFoundException;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Quantity;
@@ -23,6 +24,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static app.lyra.plan.application.service.PlanTestData.RICE;
+import static app.lyra.plan.application.service.PlanTestData.SPOON;
 import static app.lyra.plan.application.service.PlanTestData.lunchAndDinner;
 import static app.lyra.plan.application.service.PlanTestData.meal;
 import static app.lyra.plan.application.service.PlanTestData.riceInGrams;
@@ -38,7 +40,7 @@ class CreatePlanServiceTest {
     private final InMemoryPlanRepository repository = new InMemoryPlanRepository();
 
     private CreatePlanService serviceFinding(FindFoodsByIdsUseCase findFoods) {
-        return new CreatePlanService(repository, new PlanFoodChecker(findFoods));
+        return new CreatePlanService(repository, new PlanFoodChecker(findFoods, PlanTestData.RICE_SPOON));
     }
 
     @Test
@@ -107,6 +109,35 @@ class CreatePlanServiceTest {
 
         assertThat(repository.findById(USER, plan.getId()).orElseThrow().getMeals().getFirst().items().getFirst().alternatives())
                 .containsExactly(alternative);
+    }
+
+    @Test
+    void savesTheStoredValueOfTheMeasureChosenByName() {
+        Measure outdated = new Measure("Colher de Sopa", "colheres", new BigDecimal("99"));
+        Food potato = Food.custom("Batata", new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM), RICE.getNutrients());
+        PlannedAlternative noMeasure = new PlannedAlternative(potato.getId(), new Quantity(new BigDecimal("400"), MeasurementUnit.GRAM));
+        PlannedItem rice = new PlannedItem(RICE.getId(), riceInGrams("75").quantity(), outdated, List.of(noMeasure));
+        CreatePlanService service = serviceFinding((userId, ids) -> Map.of(RICE.getId(), RICE, potato.getId(), potato));
+
+        DietPlan plan = service.create(USER, "Cutting", targets(), List.of(meal("Almoço", rice)), null);
+
+        PlannedItem saved = repository.findById(USER, plan.getId()).orElseThrow().getMeals().getFirst().items().getFirst();
+        assertThat(saved.measure()).isEqualTo(SPOON);
+        assertThat(saved.alternatives().getFirst().measure()).isNull();
+    }
+
+    @Test
+    void savesNothingWhenTheFoodHasNoMeasureWithThatName() {
+        Food potato = Food.custom("Batata", new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM), RICE.getNutrients());
+        PlannedAlternative inSlices = new PlannedAlternative(potato.getId(), new Quantity(new BigDecimal("400"), MeasurementUnit.GRAM), SPOON);
+        PlannedItem rice = new PlannedItem(RICE.getId(), riceInGrams("75").quantity(), SPOON, List.of(inSlices));
+        CreatePlanService service = serviceFinding((userId, ids) -> Map.of(RICE.getId(), RICE, potato.getId(), potato));
+        List<PlannedMeal> meals = List.of(meal("Almoço", rice));
+
+        assertThatThrownBy(() -> service.create(USER, "Cutting", targets(), meals, null))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("Batata has no measure named colher de sopa");
+        assertThat(repository.findAll(USER)).isEmpty();
     }
 
     @Test

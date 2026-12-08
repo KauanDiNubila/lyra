@@ -5,6 +5,7 @@ import app.lyra.food.application.port.in.FindFoodsByIdsUseCase;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodNotFoundException;
 import app.lyra.food.domain.FoodSource;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.Quantity;
@@ -95,8 +96,10 @@ class PlanControllerTest extends SignedInControllerTest {
              "meals": [{"name": "Almoço", "time": "12:30",
                         "items": [{"food": {"taco": 3, "name": "Arroz"},
                                    "quantity": {"amount": 320, "unit": "GRAM"},
+                                   "measure": {"name": "escumadeira", "pluralName": "escumadeiras", "amount": 85},
                                    "alternatives": [{"food": {"barcode": "7891000100103"},
-                                                     "quantity": {"amount": 40, "unit": "GRAM"}},
+                                                     "quantity": {"amount": 40, "unit": "GRAM"},
+                                                     "measure": {"name": "pacote", "pluralName": "pacotes", "amount": 40}},
                                                     {"food": {"catalog": "bk-whopper"},
                                                      "quantity": {"amount": 1, "unit": "PORTION"}}]},
                                   {"food": {"name": "Whey", "referenceAmount": {"amount": 30, "unit": "GRAM"},
@@ -282,6 +285,33 @@ class PlanControllerTest extends SignedInControllerTest {
     }
 
     @Test
+    void createKeepsTheMeasureOfAnItemAndLeavesItOutWhenNotSent() throws Exception {
+        String inSpoons = VALID_PLAN.replace("\"quantity\": {\"amount\": 200, \"unit\": \"GRAM\"}",
+                "\"quantity\": {\"amount\": 200, \"unit\": \"GRAM\"}, "
+                        + "\"measure\": {\"name\": \"colher de sopa\", \"pluralName\": \"colheres de sopa\", \"amount\": 25}");
+
+        mvc.perform(post("/api/plans").contentType(MediaType.APPLICATION_JSON).content(inSpoons))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.meals[0].items[0].measure.name").value("colher de sopa"))
+                .andExpect(jsonPath("$.meals[0].items[0].measure.pluralName").value("colheres de sopa"))
+                .andExpect(jsonPath("$.meals[0].items[0].measure.amount").value(25));
+        mvc.perform(post("/api/plans").contentType(MediaType.APPLICATION_JSON).content(VALID_PLAN))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.meals[0].items[0].measure").doesNotExist());
+    }
+
+    @Test
+    void createWithAMeasureWorthZeroIsABadRequest() throws Exception {
+        String worthZero = VALID_PLAN.replace("\"quantity\": {\"amount\": 200, \"unit\": \"GRAM\"}",
+                "\"quantity\": {\"amount\": 200, \"unit\": \"GRAM\"}, "
+                        + "\"measure\": {\"name\": \"fatia\", \"pluralName\": \"fatias\", \"amount\": 0}");
+
+        mvc.perform(post("/api/plans").contentType(MediaType.APPLICATION_JSON).content(worthZero))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("A household measure must be worth more than zero"));
+    }
+
+    @Test
     void createKeepsThePeriodOfThePlanAndLeavesItEmptyWhenNotSent() throws Exception {
         String week = VALID_PLAN.replace("{\"name\": \"Bulking\",", "{\"name\": \"Bulking\", \"startsOn\": \"2026-12-07\", \"endsOn\": \"2026-12-13\",");
 
@@ -430,6 +460,9 @@ class PlanControllerTest extends SignedInControllerTest {
         assertThat(file.meals().getFirst().time()).isEqualTo(LocalTime.of(12, 30));
         PlanFileItem rice = file.meals().getFirst().items().getFirst();
         assertThat(rice.food()).isEqualTo(new PlanFileFood.Taco(3, "Arroz"));
+        assertThat(rice.measure()).isEqualTo(new Measure("escumadeira", "escumadeiras", new BigDecimal("85")));
+        assertThat(rice.alternatives().getFirst().measure().name()).isEqualTo("pacote");
+        assertThat(rice.alternatives().get(1).measure()).isNull();
         assertThat(rice.alternatives().getFirst().food()).isEqualTo(new PlanFileFood.Product("7891000100103", null));
         assertThat(rice.alternatives().get(1).food()).isEqualTo(new PlanFileFood.Catalog("bk-whopper", null));
         PlanFileItem whey = file.meals().getFirst().items().get(1);

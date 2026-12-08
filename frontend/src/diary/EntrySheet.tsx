@@ -18,7 +18,10 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Spinner } from '@/components/ui/spinner'
 import { usePanelSide } from '../useIsDesktop.ts'
 import { FoodPicker } from '../foods/FoodPicker.tsx'
-import { formatGrams, formatGramsDifference, formatKcal, formatKcalDifference, formatReference, quantityLabel } from '../foods/formatNutrients.ts'
+import type { Measure } from '../foods/foodApi.ts'
+import { MeasurePicker } from '../foods/MeasurePicker.tsx'
+import { formatGrams, formatGramsDifference, formatKcal, formatKcalDifference, formatQuantity, unitLabels } from '../foods/formatNutrients.ts'
+import { toAmount, toCount } from '../foods/measures.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { changeEntry, removeEntry, type DiaryEntry } from './diaryApi.ts'
 import { MACRO_LABELS, planNote } from './diaryFormat.ts'
@@ -46,25 +49,45 @@ export function EntrySheet({ entry, isOpen, onClose, onChanged }: Props) {
 }
 
 function EntryForm({ entry, onChanged }: { entry: DiaryEntry; onChanged: () => void }) {
-  const [amountText, setAmountText] = useState(String(entry.quantity.amount))
+  const entryMeasure = entry.measure ?? null
+  const [measure, setMeasure] = useState<Measure | null>(entryMeasure)
+  const [amount, setAmount] = useState<number | null>(entry.quantity.amount)
+  const [countText, setCountText] = useState(String(toCount(entry.quantity.amount, entryMeasure)))
   const [swapFor, setSwapFor] = useState<SwapFood | null>(null)
   const [isPicking, setIsPicking] = useState(false)
   const { run, isRunning, error } = useSubmit()
-  const amount = parseNumber(amountText)
-  const change = buildChange(entry, amount, swapFor)
+  const change = buildChange(entry, amount, swapFor, measure)
   const preview = previewChange(entry, amount, swapFor)
   const unit = swapFor?.referenceAmount.unit ?? entry.quantity.unit
   const options = planOptionsOf(entry)
 
   function pick(food: SwapFood) {
     setSwapFor(food)
-    setAmountText(String(food.referenceAmount.amount))
+    setMeasure(food.measure)
+    showAmount(food.referenceAmount.amount, food.measure)
     setIsPicking(false)
   }
 
   function undoSwap() {
     setSwapFor(null)
-    setAmountText(String(entry.quantity.amount))
+    setMeasure(entryMeasure)
+    showAmount(entry.quantity.amount, entryMeasure)
+  }
+
+  function showAmount(nextAmount: number, nextMeasure: Measure | null) {
+    setAmount(nextAmount)
+    setCountText(String(toCount(nextAmount, nextMeasure)))
+  }
+
+  function typeCount(text: string) {
+    const count = parseNumber(text)
+    setCountText(text)
+    setAmount(count === null ? null : toAmount(count, measure))
+  }
+
+  function changeMeasure(next: Measure | null) {
+    if (amount !== null) setCountText(String(toCount(amount, next)))
+    setMeasure(next)
   }
 
   function save(event: FormEvent) {
@@ -98,7 +121,7 @@ function EntryForm({ entry, onChanged }: { entry: DiaryEntry; onChanged: () => v
         </SheetHeader>
         <div className="flex flex-col gap-3 px-4">
           <FoodPicker
-            onSelect={pick}
+            onSelect={(food) => pick({ ...food, measure: null })}
             whenEmpty={
               <p className="text-sm text-muted-foreground">
                 Nenhum alimento encontrado. Para um alimento novo, use Adicionar no card da refeição e depois exclua esta entrada.
@@ -122,8 +145,24 @@ function EntryForm({ entry, onChanged }: { entry: DiaryEntry; onChanged: () => v
         {error && <ErrorAlert title="Não foi possível salvar">{error}</ErrorAlert>}
         {options.length > 0 && <PlanOptions options={options} chosen={swapFor} onChoose={pick} />}
         <Field>
-          <FieldLabel htmlFor="entry-amount">{quantityLabel(unit)}</FieldLabel>
-          <QuantityStepper id="entry-amount" amountText={amountText} unit={unit} onChange={setAmountText} />
+          <FieldLabel htmlFor="entry-amount">Quantidade ({measure ? measure.pluralName : unitLabels[unit]})</FieldLabel>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <QuantityStepper
+                id="entry-amount"
+                amountText={countText}
+                unitLabel={measure ? measure.name : unitLabels[unit]}
+                onChange={typeCount}
+              />
+            </div>
+            <MeasurePicker
+              foodId={swapFor?.id ?? entry.foodId}
+              foodName={swapFor?.name ?? entry.foodName}
+              unit={unit}
+              value={measure}
+              onChange={changeMeasure}
+            />
+          </div>
         </Field>
         <PreviewBox preview={preview} comparedTo={referenceOf(entry)} />
         <Button type="submit" size="lg" disabled={!change || isRunning}>
@@ -156,7 +195,7 @@ function EntryForm({ entry, onChanged }: { entry: DiaryEntry; onChanged: () => v
                 <AlertDialogHeader>
                   <AlertDialogTitle>Excluir do diário?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    {entry.foodName} ({formatReference(entry.quantity)}) sai de {entry.mealName}.
+                    {entry.foodName} ({formatQuantity(entry.quantity, entry.measure)}) sai de {entry.mealName}.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -190,7 +229,7 @@ function PlanOptions({ options, chosen, onChoose }: { options: SwapFood[]; chose
               <span className="min-w-0 flex-1 truncate">{option.name}</span>
               <span className="flex shrink-0 flex-col items-end tabular-nums">
                 <span>{formatKcal(option.nutrients.kcal)}</span>
-                <span className="text-xs text-muted-foreground">{formatReference(option.referenceAmount)}</span>
+                <span className="text-xs text-muted-foreground">{formatQuantity(option.referenceAmount, option.measure)}</span>
               </span>
             </button>
           </li>

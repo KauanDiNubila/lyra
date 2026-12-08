@@ -3,18 +3,16 @@ import { Minus, Plus } from 'lucide-react'
 import { RollingNumber } from '@/components/RollingNumber'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import type { MeasurementUnit } from '../foods/foodApi.ts'
-import { unitLabels } from '../foods/formatNutrients.ts'
 import { parseNumber } from '../numbers.ts'
 
 type Props = {
   id: string
   amountText: string
-  unit: MeasurementUnit
+  unitLabel: string
   onChange: (amountText: string) => void
 }
 
-export function QuantityStepper({ id, amountText, unit, onChange }: Props) {
+export function QuantityStepper({ id, amountText, unitLabel, onChange }: Props) {
   const [isTyping, setIsTyping] = useState(false)
   const amount = parseNumber(amountText)
   const showsRolling = !isTyping && amount !== null
@@ -32,7 +30,7 @@ export function QuantityStepper({ id, amountText, unit, onChange }: Props) {
         variant="outline"
         size="icon"
         className="shrink-0"
-        aria-label={`Menos 1 ${unitLabels[unit]}`}
+        aria-label={`Menos 1 ${unitLabel}`}
         disabled={amount === null || amount <= 0}
         onClick={() => shift(-1)}
       >
@@ -62,7 +60,7 @@ export function QuantityStepper({ id, amountText, unit, onChange }: Props) {
         variant="outline"
         size="icon"
         className="shrink-0"
-        aria-label={`Mais 1 ${unitLabels[unit]}`}
+        aria-label={`Mais 1 ${unitLabel}`}
         onClick={() => shift(1)}
       >
         <Plus aria-hidden />

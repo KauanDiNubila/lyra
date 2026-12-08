@@ -1,6 +1,7 @@
 package app.lyra.diary.domain;
 
 import app.lyra.food.domain.Food;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.Quantity;
@@ -142,7 +143,7 @@ class DiaryEntryTest {
     void withQuantityChangesOnlyTheQuantity() {
         DiaryEntry entry = riceEntry("150");
 
-        DiaryEntry changed = entry.withQuantity(grams("250"));
+        DiaryEntry changed = entry.withQuantity(grams("250"), null);
 
         assertThat(changed.getQuantity()).isEqualTo(grams("250"));
         assertThat(changed.getId()).isEqualTo(entry.getId());
@@ -159,10 +160,10 @@ class DiaryEntryTest {
         DiaryEntry entry = riceEntry("150");
         Quantity milliliters = new Quantity(new BigDecimal("150"), MeasurementUnit.MILLILITER);
 
-        assertThatThrownBy(() -> entry.withQuantity(grams("0")))
+        assertThatThrownBy(() -> entry.withQuantity(grams("0"), null))
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Quantity must be positive");
-        assertThatThrownBy(() -> entry.withQuantity(milliliters))
+        assertThatThrownBy(() -> entry.withQuantity(milliliters, null))
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Quantity must be in GRAM");
     }
@@ -197,7 +198,7 @@ class DiaryEntryTest {
     void eatingADifferentAmountIsAnAdjustmentAndKeepsThePlannedMacros() {
         DiaryEntry entry = planEntry("150");
 
-        DiaryEntry adjusted = entry.withQuantity(grams("250"));
+        DiaryEntry adjusted = entry.withQuantity(grams("250"), null);
 
         assertThat(adjusted.origin()).isEqualTo(Origin.ADJUSTED);
         assertThat(adjusted.getPlanned()).isEqualTo(entry.getPlanned());
@@ -207,14 +208,14 @@ class DiaryEntryTest {
 
     @Test
     void theSameAmountWrittenWithAnotherScaleIsStillThePlan() {
-        assertThat(planEntry("150").withQuantity(grams("150.0")).origin()).isEqualTo(Origin.PLANNED);
+        assertThat(planEntry("150").withQuantity(grams("150.0"), null).origin()).isEqualTo(Origin.PLANNED);
     }
 
     @Test
     void aQuantityOfZeroSkipsAnEntryOfThePlan() {
         DiaryEntry entry = planEntry("150");
 
-        DiaryEntry skipped = entry.withQuantity(grams("0"));
+        DiaryEntry skipped = entry.withQuantity(grams("0"), null);
 
         assertThat(skipped.origin()).isEqualTo(Origin.SKIPPED);
         assertThat(skipped.macros().kcal()).isEqualByComparingTo("0");
@@ -225,7 +226,7 @@ class DiaryEntryTest {
     void anotherFoodInThePlaceOfThePlannedOneIsASwap() {
         DiaryEntry entry = planEntry("150");
 
-        DiaryEntry swapped = entry.withFood(chicken(), grams("120"));
+        DiaryEntry swapped = entry.withFood(chicken(), grams("120"), null);
 
         assertThat(swapped.origin()).isEqualTo(Origin.SWAPPED);
         assertThat(swapped.getFoodName()).isEqualTo("Frango");
@@ -238,14 +239,14 @@ class DiaryEntryTest {
         Food rice = Food.custom("Arroz", HUNDRED_GRAMS, RICE);
         DiaryEntry entry = DiaryEntry.fromPlan(rice, DATE, "Almoço", grams("150"), 0, false);
 
-        DiaryEntry back = entry.withFood(chicken(), grams("120")).withFood(rice, grams("150"));
+        DiaryEntry back = entry.withFood(chicken(), grams("120"), null).withFood(rice, grams("150"), null);
 
         assertThat(back.origin()).isEqualTo(Origin.PLANNED);
     }
 
     @Test
     void skippingASwappedEntryCountsAsSkipped() {
-        DiaryEntry skipped = planEntry("150").withFood(chicken(), grams("0"));
+        DiaryEntry skipped = planEntry("150").withFood(chicken(), grams("0"), null);
 
         assertThat(skipped.origin()).isEqualTo(Origin.SKIPPED);
     }
@@ -255,7 +256,7 @@ class DiaryEntryTest {
         DiaryEntry entry = planEntry("150");
         Food chicken = chicken();
 
-        DiaryEntry swapped = entry.withFood(chicken, grams("120"));
+        DiaryEntry swapped = entry.withFood(chicken, grams("120"), null);
 
         assertThat(swapped.getFoodId()).isEqualTo(chicken.getId());
         assertThat(swapped.getFoodName()).isEqualTo("Frango");
@@ -274,7 +275,7 @@ class DiaryEntryTest {
         DiaryEntry entry = planEntry("150");
         Food milkshake = Food.custom("Milkshake", new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION), ONES);
 
-        assertThatThrownBy(() -> entry.withFood(milkshake, grams("1")))
+        assertThatThrownBy(() -> entry.withFood(milkshake, grams("1"), null))
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Quantity must be in PORTION");
     }
@@ -283,7 +284,7 @@ class DiaryEntryTest {
     void anExtraEntryStillRejectsZeroWhenItsFoodChanges() {
         DiaryEntry entry = riceEntry("150");
 
-        assertThatThrownBy(() -> entry.withFood(chicken(), grams("0")))
+        assertThatThrownBy(() -> entry.withFood(chicken(), grams("0"), null))
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Quantity must be positive");
     }
@@ -336,9 +337,24 @@ class DiaryEntryTest {
     void everyChangeKeepsTheMark() {
         DiaryEntry eaten = planEntry("150").withEaten(true);
 
-        assertThat(eaten.withQuantity(grams("200")).isEaten()).isTrue();
-        assertThat(eaten.withFood(chicken(), grams("120")).isEaten()).isTrue();
+        assertThat(eaten.withQuantity(grams("200"), null).isEaten()).isTrue();
+        assertThat(eaten.withFood(chicken(), grams("120"), null).isEaten()).isTrue();
         assertThat(eaten.withMealName("Jantar").isEaten()).isTrue();
+    }
+
+    @Test
+    void knowsTheMeasuresItKeepsForAFood() {
+        Food rice = Food.custom("Arroz", HUNDRED_GRAMS, RICE);
+        Measure spoon = new Measure("colher", "colheres", new BigDecimal("25"));
+        Measure cup = new Measure("xícara", "xícaras", new BigDecimal("120"));
+        DiaryEntry planned = DiaryEntry.fromPlan(rice, DATE, "Almoço", grams("100"), spoon, 0, false);
+        DiaryEntry swapped = planned.withFood(chicken(), grams("120"), cup);
+
+        assertThat(planned.storedMeasuresOf(rice.getId())).containsExactly(spoon, spoon);
+        assertThat(swapped.storedMeasuresOf(rice.getId())).containsExactly(spoon);
+        assertThat(swapped.storedMeasuresOf(swapped.getFoodId())).containsExactly(cup);
+        assertThat(riceEntry("100").storedMeasuresOf(UUID.randomUUID())).isEmpty();
+        assertThat(planEntry("100").storedMeasuresOf(planEntry("100").getFoodId())).isEmpty();
     }
 
     private static DiaryEntry planEntry(String grams) {

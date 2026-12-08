@@ -43,29 +43,35 @@ record PlanFileJson(Integer version, String name, TargetsJson targets, List<Plan
         }
     }
 
-    record PlanFileItemJson(PlanFileFoodJson food, QuantityJson quantity, List<PlanFileAlternativeJson> alternatives) {
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record PlanFileItemJson(PlanFileFoodJson food, QuantityJson quantity, MeasureJson measure,
+                            List<PlanFileAlternativeJson> alternatives) {
 
         static PlanFileItemJson from(PlanFileItem item) {
             return new PlanFileItemJson(PlanFileFoodJson.from(item.food()), QuantityJson.from(item.quantity()),
-                    item.alternatives().stream().map(PlanFileAlternativeJson::from).toList());
+                    MeasureJson.from(item.measure()), item.alternatives().stream().map(PlanFileAlternativeJson::from).toList());
         }
 
         PlanFileItem toDomain() {
             List<PlanFileAlternative> fileAlternatives = alternatives == null
                     ? List.of()
                     : alternatives.stream().map(alternative -> required(alternative, "every alternative needs its data").toDomain()).toList();
-            return new PlanFileItem(food == null ? null : food.toDomain(), quantity == null ? null : quantity.toDomain(), fileAlternatives);
+            return new PlanFileItem(food == null ? null : food.toDomain(), quantity == null ? null : quantity.toDomain(),
+                    MeasureJson.toDomain(measure), fileAlternatives);
         }
     }
 
-    record PlanFileAlternativeJson(PlanFileFoodJson food, QuantityJson quantity) {
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record PlanFileAlternativeJson(PlanFileFoodJson food, QuantityJson quantity, MeasureJson measure) {
 
         static PlanFileAlternativeJson from(PlanFileAlternative alternative) {
-            return new PlanFileAlternativeJson(PlanFileFoodJson.from(alternative.food()), QuantityJson.from(alternative.quantity()));
+            return new PlanFileAlternativeJson(PlanFileFoodJson.from(alternative.food()), QuantityJson.from(alternative.quantity()),
+                    MeasureJson.from(alternative.measure()));
         }
 
         PlanFileAlternative toDomain() {
-            return new PlanFileAlternative(food == null ? null : food.toDomain(), quantity == null ? null : quantity.toDomain());
+            return new PlanFileAlternative(food == null ? null : food.toDomain(), quantity == null ? null : quantity.toDomain(),
+                    MeasureJson.toDomain(measure));
         }
     }
 

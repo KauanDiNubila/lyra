@@ -35,9 +35,42 @@ describe('buildChange', () => {
   })
 })
 
+describe('the household measure of an entry', () => {
+  const spoon = { name: 'colher de sopa', pluralName: 'colheres de sopa', amount: 25 }
+
+  it('sends the measure together with the quantity', () => {
+    expect(buildChange(lunchRice, 150, null, spoon)).toEqual({ quantity: { amount: 150, unit: 'GRAM' }, measure: spoon })
+  })
+
+  it('goes back to the unit of the food by sending the quantity without a measure', () => {
+    const inSpoons = { ...lunchRice, measure: spoon }
+
+    expect(buildChange(inSpoons, 150, null, null)).toEqual({ quantity: { amount: 150, unit: 'GRAM' } })
+    expect(buildChange(inSpoons, 150, null, { ...spoon, name: 'Colher de Sopa' })).toBeNull()
+  })
+
+  it('takes the measure of the plan option when swapping', () => {
+    const option = { ...milkshake, measure: { name: 'copo', pluralName: 'copos', amount: 1 } }
+
+    expect(buildChange(adjustedRice, 2, option, option.measure)).toEqual({
+      foodId: 'milkshake',
+      quantity: { amount: 2, unit: 'PORTION' },
+      measure: option.measure,
+    })
+  })
+
+  it('lists the plan options with their measures', () => {
+    const scoop = { name: 'escumadeira', pluralName: 'escumadeiras', amount: 85 }
+    const pasta = { foodId: 'pasta', foodName: 'Macarrão', quantity: { amount: 170, unit: 'GRAM' as const }, measure: scoop, macros: macros(200) }
+    const withMeasure = { ...skippedBeans, alternatives: [pasta] }
+
+    expect(planOptionsOf(withMeasure).at(-1)?.measure).toEqual(scoop)
+  })
+})
+
 describe('swapping the food of an entry', () => {
   it('sends the new food with the quantity in its unit', () => {
-    expect(buildChange(adjustedRice, 1, milkshake)).toEqual({ foodId: 'milkshake', quantity: { amount: 1, unit: 'PORTION' } })
+    expect(buildChange(adjustedRice, 1, { ...milkshake, measure: null })).toEqual({ foodId: 'milkshake', quantity: { amount: 1, unit: 'PORTION' } })
   })
 })
 
@@ -92,8 +125,8 @@ describe('previewChange', () => {
 
   it('uses the plan to price a skipped food and the new food of a swap', () => {
     expect(previewChange(skippedBeans, 50)?.macros).toEqual(macros(38))
-    expect(previewChange(skippedBeans, 50, nutella)?.macros.kcal).toBeCloseTo(269.5)
-    expect(previewChange(adjustedRice, 100, rice)?.difference.kcal).toBeCloseTo(128.2585 - 192)
+    expect(previewChange(skippedBeans, 50, { ...nutella, measure: null })?.macros.kcal).toBeCloseTo(269.5)
+    expect(previewChange(adjustedRice, 100, { ...rice, measure: null })?.difference.kcal).toBeCloseTo(128.2585 - 192)
   })
 
   it('shows nothing without a valid quantity', () => {
@@ -109,7 +142,7 @@ describe('the options of the plan for an entry', () => {
     const swappedToPotato = { ...adjustedRice, foodId: 'potato', origin: 'SWAPPED' as const, alternatives: [potato] }
 
     expect(planOptionsOf(swappedToPotato)).toEqual([
-      { id: 'rice', name: 'Arroz, tipo 1, cozido', referenceAmount: { amount: 150, unit: 'GRAM' }, nutrients: macros(192) },
+      { id: 'rice', name: 'Arroz, tipo 1, cozido', referenceAmount: { amount: 150, unit: 'GRAM' }, nutrients: macros(192), measure: null },
     ])
     expect(planOptionsOf({ ...adjustedRice, alternatives: [potato] }).map((option) => option.id)).toEqual(['potato'])
   })

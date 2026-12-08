@@ -1,7 +1,7 @@
 import { shiftDay, todayIso } from '../diary/dates.ts'
 import type { DayStatus, DayStatusOfDate, DiaryDay, DiaryEntry, EntryChange, Macros, Meal, NewEntry, NewQuickEntry, Origin } from '../diary/diaryApi.ts'
 import { markState } from '../diary/diaryFormat.ts'
-import type { Food, Quantity } from '../foods/foodApi.ts'
+import type { Food, HouseholdMeasure, Measure, Quantity } from '../foods/foodApi.ts'
 import { activePlan, MOCK_PLAN, planCovers, type MockPlan, type PlanItem } from './mockPlans.ts'
 
 export type StoredEntry = {
@@ -10,6 +10,7 @@ export type StoredEntry = {
   mealName: string
   foodId: string
   quantity: Quantity
+  measure?: Measure | null
   planned: PlanItem | null
   eaten: boolean
 }
@@ -18,6 +19,16 @@ export type DiaryState = {
   foods: Food[]
   plans: MockPlan[]
   entries: StoredEntry[]
+  measures?: Record<string, HouseholdMeasure[]>
+}
+
+export const MOCK_MEASURES: Record<string, HouseholdMeasure[]> = {
+  banana: [{ id: 'banana-unit', name: 'unidade', pluralName: 'unidades', amount: 75, own: false }],
+  egg: [{ id: 'egg-unit', name: 'unidade', pluralName: 'unidades', amount: 50, own: false }],
+  rice: [
+    { id: 'rice-spoon', name: 'colher de sopa', pluralName: 'colheres de sopa', amount: 25, own: false },
+    { id: 'rice-scoop', name: 'escumadeira', pluralName: 'escumadeiras', amount: 85, own: false },
+  ],
 }
 
 function food(id: string, name: string, unit: Quantity['unit'], kcal: number, protein: number, carbohydrate: number, fat: number): Food {
@@ -44,7 +55,16 @@ let nextId = 1
 
 function fromPlan(date: string, plan: MockPlan, eaten: boolean): StoredEntry[] {
   return plan.meals.flatMap((meal) =>
-    meal.items.map((item) => ({ id: `entry-${nextId++}`, date, mealName: meal.name, foodId: item.foodId, quantity: item.quantity, planned: item, eaten })),
+    meal.items.map((item) => ({
+      id: `entry-${nextId++}`,
+      date,
+      mealName: meal.name,
+      foodId: item.foodId,
+      quantity: item.quantity,
+      measure: item.measure ?? null,
+      planned: item,
+      eaten,
+    })),
   )
 }
 
@@ -99,16 +119,29 @@ function toEntry(state: DiaryState, entry: StoredEntry): DiaryEntry {
     foodId: entry.foodId,
     foodName: eaten.name,
     quantity: entry.quantity,
+    measure: entry.measure ?? null,
     macros: macrosOf(eaten, entry.quantity),
     origin: originOf(entry),
     eaten: entry.eaten,
     planned:
       entry.planned && plannedFood
-        ? { foodId: plannedFood.id, foodName: plannedFood.name, quantity: entry.planned.quantity, macros: macrosOf(plannedFood, entry.planned.quantity) }
+        ? {
+            foodId: plannedFood.id,
+            foodName: plannedFood.name,
+            quantity: entry.planned.quantity,
+            measure: entry.planned.measure ?? null,
+            macros: macrosOf(plannedFood, entry.planned.quantity),
+          }
         : null,
     alternatives: (entry.planned?.alternatives ?? []).map((alternative) => {
       const option = findFood(alternative.foodId)
-      return { foodId: option.id, foodName: option.name, quantity: alternative.quantity, macros: macrosOf(option, alternative.quantity) }
+      return {
+        foodId: option.id,
+        foodName: option.name,
+        quantity: alternative.quantity,
+        measure: alternative.measure ?? null,
+        macros: macrosOf(option, alternative.quantity),
+      }
     }),
   }
 }
@@ -173,6 +206,7 @@ export function changeStored(state: DiaryState, id: string, change: EntryChange)
     ...stored,
     foodId: change.foodId ?? stored.foodId,
     quantity: change.quantity ?? stored.quantity,
+    measure: change.quantity ? (change.measure ?? null) : stored.measure,
     mealName: change.mealName ?? stored.mealName,
     eaten: change.eaten ?? stored.eaten,
   }

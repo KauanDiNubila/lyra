@@ -1,4 +1,5 @@
-import type { Food, Quantity } from '../foods/foodApi.ts'
+import type { Food, Measure, Quantity } from '../foods/foodApi.ts'
+import { sameMeasure } from '../foods/measures.ts'
 import { parseNumber } from '../numbers.ts'
 import type { DiaryEntry, EntryChange, Macros, NewEntry, NewQuickEntry } from './diaryApi.ts'
 
@@ -7,13 +8,20 @@ export type SwapFood = {
   name: string
   referenceAmount: Quantity
   nutrients: Macros
+  measure: Measure | null
 }
 
 export function planOptionsOf(entry: DiaryEntry): SwapFood[] {
   const options = entry.planned ? [entry.planned, ...entry.alternatives] : entry.alternatives
   return options
     .filter((option) => option.foodId !== entry.foodId)
-    .map((option) => ({ id: option.foodId, name: option.foodName, referenceAmount: option.quantity, nutrients: option.macros }))
+    .map((option) => ({
+      id: option.foodId,
+      name: option.foodName,
+      referenceAmount: option.quantity,
+      nutrients: option.macros,
+      measure: option.measure ?? null,
+    }))
 }
 
 export function isFromPlan(entry: DiaryEntry): boolean {
@@ -28,16 +36,22 @@ export function canRemove(entry: DiaryEntry): boolean {
   return !isFromPlan(entry)
 }
 
-export function buildChange(entry: DiaryEntry, amount: number | null, swapFor: SwapFood | null = null): EntryChange | null {
+export function buildChange(
+  entry: DiaryEntry,
+  amount: number | null,
+  swapFor: SwapFood | null = null,
+  measure: Measure | null = entry.measure ?? null,
+): EntryChange | null {
   if (amount === null) return null
   if (amount < 0 || (amount === 0 && !isFromPlan(entry))) return null
   const change: EntryChange = {}
   if (swapFor) {
     change.foodId = swapFor.id
     change.quantity = { amount, unit: swapFor.referenceAmount.unit }
-  } else if (amount !== entry.quantity.amount) {
+  } else if (amount !== entry.quantity.amount || !sameMeasure(measure, entry.measure)) {
     change.quantity = { amount, unit: entry.quantity.unit }
   }
+  if (change.quantity && measure) change.measure = measure
   return Object.keys(change).length === 0 ? null : change
 }
 

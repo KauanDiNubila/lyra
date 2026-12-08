@@ -1,10 +1,12 @@
 package app.lyra.plan.domain;
 
+import app.lyra.food.domain.Measure;
 import app.lyra.shared.domain.InvalidInputException;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -69,6 +71,23 @@ public class DietPlan {
                 .flatMap(meal -> meal.items().stream())
                 .flatMap(item -> Stream.concat(Stream.of(item.foodId()), item.alternatives().stream().map(PlannedAlternative::foodId)))
                 .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    public List<Measure> storedMeasuresOf(UUID foodId) {
+        List<Measure> stored = new ArrayList<>();
+        for (PlannedMeal meal : meals) {
+            for (PlannedItem item : meal.items()) {
+                if (item.foodId().equals(foodId) && item.measure() != null) {
+                    stored.add(item.measure());
+                }
+                for (PlannedAlternative alternative : item.alternatives()) {
+                    if (alternative.foodId().equals(foodId) && alternative.measure() != null) {
+                        stored.add(alternative.measure());
+                    }
+                }
+            }
+        }
+        return stored;
     }
 
     public DietPlan activated() {
