@@ -132,7 +132,7 @@ describe('the profile page', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Excluir para sempre' }))
 
-    expect(await screen.findByRole('link', { name: 'Entrar com Google' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Continuar com Google' })).toBeInTheDocument()
     expect(calls('/api/me', 'DELETE')).toHaveLength(1)
   })
 

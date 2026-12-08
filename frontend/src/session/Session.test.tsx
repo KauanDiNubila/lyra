@@ -48,7 +48,7 @@ describe('opening the app', () => {
 
     expect(await screen.findByLabelText('Carregando a sessão')).toBeInTheDocument()
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Entrar com Google' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Continuar com Google' })).not.toBeInTheDocument()
   })
 
   it('shows the app with the name of the user when there is a session', async () => {
@@ -57,14 +57,14 @@ describe('opening the app', () => {
 
     expect(await screen.findByRole('link', { name: 'Peso' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Perfil' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Entrar com Google' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Continuar com Google' })).not.toBeInTheDocument()
   })
 
   it('shows the sign in page, and no navigation, when there is no session', async () => {
     serve({ me: () => Promise.resolve(unauthorized()) })
     render(<App />)
 
-    expect(await screen.findByRole('link', { name: 'Entrar com Google' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Continuar com Google' })).toBeInTheDocument()
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
     expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual(['/api/me'])
   })
@@ -87,7 +87,7 @@ describe('the sign in page', () => {
     serve({ me: () => Promise.resolve(unauthorized()) })
     render(<App />)
 
-    const link = await screen.findByRole('link', { name: 'Entrar com Google' })
+    const link = await screen.findByRole('link', { name: 'Continuar com Google' })
 
     expect(link).toHaveAttribute('href', '/oauth2/authorization/google')
   })
@@ -96,7 +96,7 @@ describe('the sign in page', () => {
     serve({ me: () => Promise.resolve(unauthorized()) })
     render(<App />)
 
-    await screen.findByRole('link', { name: 'Entrar com Google' })
+    await screen.findByRole('link', { name: 'Continuar com Google' })
 
     expect(screen.queryByText('Não foi possível entrar')).not.toBeInTheDocument()
   })
@@ -122,7 +122,7 @@ describe('signing out', () => {
     openAccount()
     fireEvent.click(screen.getByRole('button', { name: 'Sair' }))
 
-    expect(await screen.findByRole('link', { name: 'Entrar com Google' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Continuar com Google' })).toBeInTheDocument()
     expect(calls('/api/logout')).toHaveLength(1)
     expect(calls('/api/logout')[0][1]?.method).toBe('POST')
     expect(new Headers(calls('/api/logout')[0][1]?.headers).get('X-XSRF-TOKEN')).toBe('token-123')
@@ -143,7 +143,7 @@ describe('signing out', () => {
 
     expect(calls('/api/logout')).toHaveLength(1)
     await act(async () => answer(new Response(null, { status: 204 })))
-    expect(await screen.findByRole('link', { name: 'Entrar com Google' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Continuar com Google' })).toBeInTheDocument()
     expect(calls('/api/logout')).toHaveLength(1)
   })
 
@@ -157,7 +157,7 @@ describe('signing out', () => {
 
     expect(await screen.findByText('Não foi possível sair')).toBeInTheDocument()
     expect(screen.getByText('Invalid CSRF token')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Entrar com Google' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Continuar com Google' })).not.toBeInTheDocument()
   })
 })
 
@@ -178,7 +178,7 @@ describe('a session that ends while the user is in the app', () => {
     fireEvent.change(screen.getByLabelText(/^Peso/), { target: { value: '82.4' } })
     fireEvent.click(screen.getByRole('button', { name: 'Salvar peso' }))
 
-    expect(await screen.findByRole('link', { name: 'Entrar com Google' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Continuar com Google' })).toBeInTheDocument()
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
   })
 
@@ -192,7 +192,7 @@ describe('a session that ends while the user is in the app', () => {
     openAccount()
     fireEvent.click(screen.getByRole('button', { name: 'Sair' }))
 
-    await screen.findByRole('link', { name: 'Entrar com Google' })
+    await screen.findByRole('link', { name: 'Continuar com Google' })
     expect(screen.queryByRole('heading', { name: 'Peso' })).not.toBeInTheDocument()
   })
 })
