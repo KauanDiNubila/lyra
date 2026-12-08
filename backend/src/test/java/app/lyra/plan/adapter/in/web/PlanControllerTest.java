@@ -5,6 +5,7 @@ import app.lyra.food.application.port.in.FindFoodsByIdsUseCase;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodNotFoundException;
 import app.lyra.food.domain.FoodSource;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.Quantity;
@@ -95,8 +96,10 @@ class PlanControllerTest extends SignedInControllerTest {
              "meals": [{"name": "Almoço", "time": "12:30",
                         "items": [{"food": {"taco": 3, "name": "Arroz"},
                                    "quantity": {"amount": 320, "unit": "GRAM"},
+                                   "measure": {"name": "escumadeira", "pluralName": "escumadeiras", "amount": 85},
                                    "alternatives": [{"food": {"barcode": "7891000100103"},
-                                                     "quantity": {"amount": 40, "unit": "GRAM"}},
+                                                     "quantity": {"amount": 40, "unit": "GRAM"},
+                                                     "measure": {"name": "pacote", "pluralName": "pacotes", "amount": 40}},
                                                     {"food": {"catalog": "bk-whopper"},
                                                      "quantity": {"amount": 1, "unit": "PORTION"}}]},
                                   {"food": {"name": "Whey", "referenceAmount": {"amount": 30, "unit": "GRAM"},
@@ -457,6 +460,9 @@ class PlanControllerTest extends SignedInControllerTest {
         assertThat(file.meals().getFirst().time()).isEqualTo(LocalTime.of(12, 30));
         PlanFileItem rice = file.meals().getFirst().items().getFirst();
         assertThat(rice.food()).isEqualTo(new PlanFileFood.Taco(3, "Arroz"));
+        assertThat(rice.measure()).isEqualTo(new Measure("escumadeira", "escumadeiras", new BigDecimal("85")));
+        assertThat(rice.alternatives().getFirst().measure().name()).isEqualTo("pacote");
+        assertThat(rice.alternatives().get(1).measure()).isNull();
         assertThat(rice.alternatives().getFirst().food()).isEqualTo(new PlanFileFood.Product("7891000100103", null));
         assertThat(rice.alternatives().get(1).food()).isEqualTo(new PlanFileFood.Catalog("bk-whopper", null));
         PlanFileItem whey = file.meals().getFirst().items().get(1);

@@ -179,6 +179,18 @@ class FoodPersistenceAdapter implements FoodRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<HouseholdMeasure> findOwnMeasures(UserId owner) {
+        return entityManager
+                .createQuery("select m from HouseholdMeasureJpaEntity m where m.userId = :user order by m.foodId, m.name",
+                        HouseholdMeasureJpaEntity.class)
+                .setParameter("user", owner.value())
+                .getResultList().stream()
+                .map(entity -> toDomain(entity, owner))
+                .toList();
+    }
+
+    @Override
     @Transactional
     public void saveMeasure(UserId owner, HouseholdMeasure measure) {
         HouseholdMeasureJpaEntity entity = new HouseholdMeasureJpaEntity();

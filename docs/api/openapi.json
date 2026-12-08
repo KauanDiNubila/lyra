@@ -2254,6 +2254,9 @@
           },
           "quantity" : {
             "$ref" : "#/components/schemas/QuantityJson"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -2295,6 +2298,9 @@
             "items" : {
               "$ref" : "#/components/schemas/PlanFileAlternativeJson"
             }
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -2735,6 +2741,12 @@
             "items" : {
               "$ref" : "#/components/schemas/ExportWeightJson"
             }
+          },
+          "measures" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExportOwnMeasureJson"
+            }
           }
         }
       },
@@ -2772,6 +2784,9 @@
           },
           "quantityUnit" : {
             "type" : "string"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/ExportMeasureJson"
           }
         }
       },
@@ -2816,6 +2831,9 @@
           },
           "eaten" : {
             "type" : "boolean"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/ExportMeasureJson"
           }
         }
       },
@@ -2858,6 +2876,9 @@
             "items" : {
               "$ref" : "#/components/schemas/ExportAlternativeJson"
             }
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/ExportMeasureJson"
           }
         }
       },
@@ -2965,6 +2986,9 @@
           "slot" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/ExportMeasureJson"
           }
         }
       },
@@ -3031,6 +3055,42 @@
       "MeasureJson" : {
         "type" : "object",
         "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "pluralName" : {
+            "type" : "string"
+          },
+          "amount" : {
+            "type" : "number"
+          }
+        }
+      },
+      "ExportMeasureJson" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "pluralName" : {
+            "type" : "string"
+          },
+          "amount" : {
+            "type" : "number"
+          }
+        }
+      },
+      "ExportOwnMeasureJson" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "foodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "name" : {
             "type" : "string"
           },

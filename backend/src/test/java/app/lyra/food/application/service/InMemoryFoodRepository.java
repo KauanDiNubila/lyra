@@ -124,6 +124,16 @@ class InMemoryFoodRepository implements FoodRepository {
     }
 
     @Override
+    public List<HouseholdMeasure> findOwnMeasures(UserId owner) {
+        return measures.stream()
+                .filter(stored -> owner.equals(stored.owner()))
+                .map(StoredMeasure::measure)
+                .sorted(Comparator.comparing((HouseholdMeasure measure) -> measure.foodId())
+                        .thenComparing(measure -> measure.measure().name()))
+                .toList();
+    }
+
+    @Override
     public void saveMeasure(UserId owner, HouseholdMeasure measure) {
         measures.add(new StoredMeasure(owner, measure));
     }

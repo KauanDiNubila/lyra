@@ -88,6 +88,7 @@ class MeApiTest {
                 .andExpect(jsonPath("$.account.email").value("ana@example.com"))
                 .andExpect(jsonPath("$.account.name").value("Ana Souza"))
                 .andExpect(jsonPath("$.customFoods", hasSize(0)))
+                .andExpect(jsonPath("$.measures", hasSize(0)))
                 .andExpect(jsonPath("$.plans", hasSize(0)))
                 .andExpect(jsonPath("$.diaryEntries", hasSize(0)))
                 .andExpect(jsonPath("$.weights", hasSize(0)));

@@ -2,6 +2,7 @@ package app.lyra.identity.application.service;
 
 import app.lyra.diary.application.port.in.ListDiaryEntriesUseCase;
 import app.lyra.food.application.port.in.ListCustomFoodsUseCase;
+import app.lyra.food.application.port.in.ListOwnMeasuresUseCase;
 import app.lyra.identity.application.port.in.ExportAccountUseCase;
 import app.lyra.identity.application.port.out.ProfilePictureRepository;
 import app.lyra.identity.application.port.out.UserRepository;
@@ -20,6 +21,7 @@ class ExportAccountService implements ExportAccountUseCase {
     private final UserRepository userRepository;
     private final ProfilePictureRepository pictureRepository;
     private final ListCustomFoodsUseCase listCustomFoods;
+    private final ListOwnMeasuresUseCase listOwnMeasures;
     private final ListPlansUseCase listPlans;
     private final ListDiaryEntriesUseCase listDiaryEntries;
     private final ListWeightsUseCase listWeights;
@@ -31,6 +33,7 @@ class ExportAccountService implements ExportAccountUseCase {
                 user,
                 pictureRepository.find(userId),
                 listCustomFoods.listCustomFoods(userId),
+                listOwnMeasures.listOwnMeasures(userId),
                 listPlans.listPlans(userId),
                 listDiaryEntries.listEntries(userId),
                 listWeights.listWeights(userId));

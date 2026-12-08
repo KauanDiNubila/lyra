@@ -1,9 +1,13 @@
 package app.lyra.plan.application.service;
 
+import app.lyra.food.application.port.in.AddMeasureUseCase;
+import app.lyra.food.application.port.in.FindMeasuresUseCase;
 import app.lyra.food.domain.Barcode;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodNotFoundException;
 import app.lyra.food.domain.FoodSource;
+import app.lyra.food.domain.HouseholdMeasure;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.ProductNotFoundException;
@@ -27,10 +31,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static app.lyra.plan.application.service.PlanTestData.targets;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 class ImportPlanServiceTest {
 
@@ -55,6 +61,17 @@ class ImportPlanServiceTest {
             WHOPPER.getId(), WHOPPER));
     private final List<String> customFoodsAskedFor = new ArrayList<>();
 
+    private final List<HouseholdMeasure> storedMeasures = new ArrayList<>(List.of(
+            new HouseholdMeasure(UUID.randomUUID(), RICE.getId(), new Measure("escumadeira", "escumadeiras", new BigDecimal("85")), false)));
+    private final FindMeasuresUseCase findMeasures = (userId, ids) -> storedMeasures.stream()
+            .filter(measure -> ids.contains(measure.foodId()))
+            .collect(Collectors.groupingBy(HouseholdMeasure::foodId));
+    private final AddMeasureUseCase addMeasure = (userId, foodId, measure) -> {
+        HouseholdMeasure created = HouseholdMeasure.create(foodId, measure);
+        storedMeasures.add(created);
+        return created;
+    };
+
     private final ImportPlanService service = new ImportPlanService(
             number -> number == 3 ? Optional.of(RICE) : Optional.empty(),
             slug -> slug.equals("bk-whopper") ? Optional.of(WHOPPER) : Optional.empty(),
@@ -68,13 +85,15 @@ class ImportPlanServiceTest {
                 customFoodsAskedFor.add(name);
                 return WHEY;
             },
+            findMeasures,
+            addMeasure,
             new CreatePlanService(repository, new PlanFoodChecker((userId, ids) -> {
                 Map<UUID, Food> found = new HashMap<>();
                 for (UUID id : ids) {
                     found.put(id, Optional.ofNullable(knownFoods.get(id)).orElseThrow(() -> new FoodNotFoundException(id)));
                 }
                 return found;
-            }, PlanTestData.NO_MEASURES)));
+            }, findMeasures)));
 
     @Test
     void createsAnInactivePlanFindingEveryKindOfFoodOnce() {
@@ -142,8 +161,25 @@ class ImportPlanServiceTest {
         assertThat(repository.findAll(USER)).isEmpty();
     }
 
+    @Test
+    void addsTheMeasuresTheFoodsDoNotHaveAndKeepsTheOnesThatExist() {
+        Measure scoopInFile = new Measure("Escumadeira", "escumadeiras", new BigDecimal("999"));
+        Measure dose = new Measure("dosador", "dosadores", new BigDecimal("30"));
+        PlanFileAlternative wheyInDoses = new PlanFileAlternative(WHEY_IN_FILE, THIRTY_GRAMS, dose);
+        PlanFileItem riceInScoops = new PlanFileItem(RICE_IN_FILE, new Quantity(new BigDecimal("170"), MeasurementUnit.GRAM),
+                scoopInFile, List.of(wheyInDoses));
+
+        DietPlan plan = service.importPlan(USER, file(new PlanFileMeal("Almoço", null, List.of(riceInScoops))));
+
+        PlannedItem saved = repository.findById(USER, plan.getId()).orElseThrow().getMeals().getFirst().items().getFirst();
+        assertThat(saved.measure().amount()).isEqualByComparingTo("85");
+        assertThat(saved.alternatives().getFirst().measure()).isEqualTo(dose);
+        assertThat(storedMeasures).extracting(HouseholdMeasure::foodId, HouseholdMeasure::own)
+                .containsExactly(tuple(RICE.getId(), false), tuple(WHEY.getId(), true));
+    }
+
     private static PlanFileMeal meal(String name, PlanFileFood food) {
-        return new PlanFileMeal(name, null, List.of(new PlanFileItem(food, THIRTY_GRAMS, null)));
+        return new PlanFileMeal(name, null, List.of(new PlanFileItem(food, THIRTY_GRAMS, List.of())));
     }
 
     private static PlanFile file(PlanFileMeal... meals) {

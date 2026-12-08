@@ -309,6 +309,20 @@ public interface FoodRepositoryContract {
     }
 
     @Test
+    default void listsOnlyTheMeasuresTheUserCreated() {
+        Food bread = food("Quimera pão", FoodSource.TACO);
+        seedTaco(bread);
+        seedMeasure(new HouseholdMeasure(UUID.randomUUID(), bread.getId(), measure("fatia", "25"), false));
+        HouseholdMeasure loaf = HouseholdMeasure.create(bread.getId(), measure("pão", "500"));
+        HouseholdMeasure crumb = HouseholdMeasure.create(bread.getId(), measure("migalha", "1"));
+        repository().saveMeasure(owner(), loaf);
+        repository().saveMeasure(owner(), crumb);
+        repository().saveMeasure(otherOwner(), HouseholdMeasure.create(bread.getId(), measure("casca", "10")));
+
+        assertThat(repository().findOwnMeasures(owner())).containsExactly(crumb, loaf);
+    }
+
+    @Test
     default void findsNoMeasureWithoutFoods() {
         assertThat(repository().findMeasures(owner(), List.of())).isEmpty();
     }

@@ -33,6 +33,8 @@ public interface FoodRepository {
 
     List<HouseholdMeasure> findMeasures(UserId user, Collection<UUID> foodIds);
 
+    List<HouseholdMeasure> findOwnMeasures(UserId owner);
+
     void saveMeasure(UserId owner, HouseholdMeasure measure);
 
     boolean deleteMeasure(UserId owner, UUID foodId, UUID measureId);

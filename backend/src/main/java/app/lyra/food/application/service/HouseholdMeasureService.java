@@ -2,6 +2,7 @@ package app.lyra.food.application.service;
 
 import app.lyra.food.application.port.in.AddMeasureUseCase;
 import app.lyra.food.application.port.in.FindMeasuresUseCase;
+import app.lyra.food.application.port.in.ListOwnMeasuresUseCase;
 import app.lyra.food.application.port.in.RemoveMeasureUseCase;
 import app.lyra.food.application.port.out.FoodRepository;
 import app.lyra.food.domain.Food;
@@ -23,7 +24,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-class HouseholdMeasureService implements FindMeasuresUseCase, AddMeasureUseCase, RemoveMeasureUseCase {
+class HouseholdMeasureService implements FindMeasuresUseCase, ListOwnMeasuresUseCase, AddMeasureUseCase, RemoveMeasureUseCase {
 
     private final FoodRepository foodRepository;
 
@@ -31,6 +32,11 @@ class HouseholdMeasureService implements FindMeasuresUseCase, AddMeasureUseCase,
     public Map<UUID, List<HouseholdMeasure>> findMeasures(UserId userId, Collection<UUID> foodIds) {
         return foodRepository.findMeasures(userId, foodIds).stream()
                 .collect(Collectors.groupingBy(HouseholdMeasure::foodId));
+    }
+
+    @Override
+    public List<HouseholdMeasure> listOwnMeasures(UserId userId) {
+        return foodRepository.findOwnMeasures(userId);
     }
 
     @Override
