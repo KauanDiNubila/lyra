@@ -35,9 +35,10 @@ export type Food = {
   source: 'TACO' | 'CUSTOM' | 'OPEN_FOOD_FACTS' | 'CATALOG'
   referenceAmount: Quantity
   nutrients: Nutrients
+  measures?: HouseholdMeasure[]
 }
 
-export type NewFood = Omit<Food, 'id' | 'source'>
+export type NewFood = Omit<Food, 'id' | 'source' | 'measures'>
 
 export async function searchFoods(query: string, signal: AbortSignal): Promise<Food[]> {
   const response = await send(`/api/foods?query=${encodeURIComponent(query)}`, { signal })

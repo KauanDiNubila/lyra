@@ -44,7 +44,10 @@ export function QuantityStepper({ id, amountText, unitLabel, onChange }: Props) 
           min={0}
           step="any"
           value={amountText}
-          onFocus={() => setIsTyping(true)}
+          onFocus={(event) => {
+            setIsTyping(true)
+            event.target.select()
+          }}
           onBlur={() => setIsTyping(false)}
           onChange={(event) => onChange(event.target.value)}
           className={`text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${showsRolling ? 'text-transparent' : ''}`}

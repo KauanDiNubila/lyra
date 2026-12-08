@@ -8,14 +8,19 @@ function problem(status: number) {
   return jsonResponse({ status, title: 'Problem', detail: `Answered ${status}` }, status)
 }
 
+const unit = { name: 'unidade', pluralName: 'unidades', amount: 45 }
+const egg = { ...rice, id: 'egg', name: 'Ovo cozido', measures: [{ id: 'egg-unit', own: false, ...unit }] }
+
 function serve(barcode: () => Response = () => jsonResponse(nutella)) {
   fetchMock.mockImplementation(async (url, init) => {
     const path = String(url)
     const method = init?.method ?? 'GET'
     if (path.startsWith('/api/diary/days?')) return jsonResponse([])
-    if (path.endsWith('/measures')) return jsonResponse([])
+    if (path.endsWith('/measures') && method === 'GET') return jsonResponse(path === '/api/foods/egg/measures' ? egg.measures : [])
+    if (path.endsWith('/measures')) return jsonResponse({ id: 'egg-half', own: true, name: 'metade', pluralName: 'metades', amount: 22 }, 201)
     if (path.startsWith('/api/foods?query=nada')) return jsonResponse([])
     if (path.startsWith('/api/foods?query=whopper')) return jsonResponse([whopper])
+    if (path.startsWith('/api/foods?query=ovo')) return jsonResponse([egg])
     if (path.startsWith('/api/foods?query=')) return jsonResponse([rice, milkshake])
     if (path.startsWith('/api/foods/barcode/')) return barcode()
     if (method === 'POST' || method === 'PATCH') return jsonResponse({}, 201)
@@ -102,6 +107,52 @@ describe('adding a food to a meal', () => {
       quantity: { amount: 120, unit: 'GRAM' },
     })
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('opens a food with a unit in one unit and rounds when switching back to it', async () => {
+    serve()
+    const sheet = await openAddTo('Jantar')
+
+    fireEvent.change(within(sheet).getByRole('searchbox', { name: 'Buscar alimento' }), { target: { value: 'ovo' } })
+    fireEvent.click(await within(sheet).findByRole('button', { name: /^Ovo cozido/ }))
+    expect(within(sheet).getByLabelText('Quantidade (unidades)')).toHaveValue(1)
+
+    fireEvent.keyDown(within(sheet).getByRole('combobox', { name: 'Medida de Ovo cozido' }), { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('option', { name: 'g' }))
+    expect(within(sheet).getByLabelText('Quantidade (g)')).toHaveValue(45)
+    fireEvent.change(within(sheet).getByLabelText('Quantidade (g)'), { target: { value: '100' } })
+    fireEvent.keyDown(within(sheet).getByRole('combobox', { name: 'Medida de Ovo cozido' }), { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('option', { name: 'unidade (45 g)' }))
+    expect(within(sheet).getByLabelText('Quantidade (unidades)')).toHaveValue(2)
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Adicionar ao dia' }))
+
+    await waitFor(() => expect(calls('/api/diary/2026-11-19/entries', 'POST')).toHaveLength(1))
+    expect(body('/api/diary/2026-11-19/entries', 'POST')).toEqual({
+      foodId: 'egg',
+      mealName: 'Jantar',
+      quantity: { amount: 90, unit: 'GRAM' },
+      measure: unit,
+    })
+  })
+
+  it('shows the weight and creates a new measure on Enter without adding the food', async () => {
+    serve()
+    const sheet = await openAddTo('Jantar')
+
+    fireEvent.change(within(sheet).getByRole('searchbox', { name: 'Buscar alimento' }), { target: { value: 'ovo' } })
+    fireEvent.click(await within(sheet).findByRole('button', { name: /^Ovo cozido/ }))
+    expect(within(sheet).getByText('= 45g')).toBeInTheDocument()
+    fireEvent.keyDown(within(sheet).getByRole('combobox', { name: 'Medida de Ovo cozido' }), { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('option', { name: 'Nova medida' }))
+    fireEvent.change(within(sheet).getByLabelText('Nome'), { target: { value: 'metade' } })
+    fireEvent.change(within(sheet).getByLabelText('Plural'), { target: { value: 'metades' } })
+    fireEvent.change(within(sheet).getByLabelText('Quanto vale (g)'), { target: { value: '22' } })
+
+    const notPrevented = fireEvent.keyDown(within(sheet).getByLabelText('Nome'), { key: 'Enter' })
+
+    expect(notPrevented).toBe(false)
+    await waitFor(() => expect(calls('/api/foods/egg/measures', 'POST')).toHaveLength(1))
+    expect(calls('/api/diary/2026-11-19/entries', 'POST')).toHaveLength(0)
   })
 
   it('offers the quick add with the searched name when nothing is found', async () => {

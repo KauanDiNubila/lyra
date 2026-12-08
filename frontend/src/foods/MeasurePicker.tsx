@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { Trash2 } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,7 @@ import { useAsyncResource } from '../useAsyncResource.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { addMeasure, fetchMeasures, removeMeasure, type HouseholdMeasure, type Measure, type MeasurementUnit } from './foodApi.ts'
 import { unitLabels } from './formatNutrients.ts'
-import { sameMeasure } from './measures.ts'
+import { measureValue, sameMeasure } from './measures.ts'
 
 const UNIT_VALUE = '__unit'
 const NEW_VALUE = '__new'
@@ -22,10 +22,6 @@ type Props = {
   unit: MeasurementUnit
   value: Measure | null
   onChange: (measure: Measure | null) => void
-}
-
-function valueOf({ name, pluralName, amount }: Measure): Measure {
-  return { name, pluralName, amount }
 }
 
 export function MeasurePicker({ foodId, foodName, unit, value, onChange }: Props) {
@@ -47,7 +43,7 @@ export function MeasurePicker({ foodId, foodName, unit, value, onChange }: Props
       return
     }
     const measure = options.find((option) => option.name === next)
-    onChange(measure ? valueOf(measure) : null)
+    onChange(measure ? measureValue(measure) : null)
   }
 
   function remove(measure: HouseholdMeasure) {
@@ -99,7 +95,7 @@ export function MeasurePicker({ foodId, foodName, unit, value, onChange }: Props
           unit={unit}
           onCreated={(measure) => {
             setIsCreating(false)
-            onChange(valueOf(measure))
+            onChange(measureValue(measure))
             reload()
           }}
           onCancel={() => setIsCreating(false)}
@@ -132,8 +128,18 @@ function NewMeasureForm({ foodId, foodName, unit, onCreated, onCancel }: NewMeas
     })
   }
 
+  function createOnEnter(event: KeyboardEvent) {
+    if (event.key !== 'Enter' || !(event.target instanceof HTMLInputElement)) return
+    event.preventDefault()
+    create()
+  }
+
   return (
-    <section aria-label={`Nova medida de ${foodName}`} className="flex basis-full flex-col gap-3 rounded-lg border bg-card/60 p-3">
+    <section
+      aria-label={`Nova medida de ${foodName}`}
+      className="flex basis-full flex-col gap-3 rounded-lg border bg-card/60 p-3"
+      onKeyDown={createOnEnter}
+    >
       {error && <ErrorAlert title="Não foi possível criar">{error}</ErrorAlert>}
       <div className="grid grid-cols-2 gap-3">
         <Field>

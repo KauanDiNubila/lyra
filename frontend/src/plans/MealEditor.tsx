@@ -4,12 +4,13 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import type { Food, Measure } from '../foods/foodApi.ts'
+import type { Food } from '../foods/foodApi.ts'
 import { FoodPicker } from '../foods/FoodPicker.tsx'
 import { MeasurePicker } from '../foods/MeasurePicker.tsx'
-import { toAmount, toCount } from '../foods/measures.ts'
+import { defaultQuantity } from '../foods/measures.ts'
+import { MeasureWeight } from '../foods/MeasureWeight.tsx'
+import { useMeasuredAmount } from '../foods/useMeasuredAmount.ts'
 import { unitLabels } from '../foods/formatNutrients.ts'
-import { parseNumber } from '../numbers.ts'
 import { newKey, type AlternativeDraft, type ItemDraft, type MealDraft } from './planDraft.ts'
 import { TimeSelect } from './TimeSelect.tsx'
 
@@ -27,8 +28,7 @@ function draftOf(food: Food): AlternativeDraft {
     foodId: food.id,
     foodName: food.name,
     unit: food.referenceAmount.unit,
-    amount: food.referenceAmount.amount,
-    measure: null,
+    ...defaultQuantity(food),
   }
 }
 
@@ -160,9 +160,10 @@ type AmountRowProps = {
 }
 
 function AmountRow({ draft, prefix, onChange, onRemove }: AmountRowProps) {
-  const { measure } = draft
+  const { amount, measure, countText, typeCount, changeMeasure } = useMeasuredAmount(draft.amount, draft.measure, (amount, measure) =>
+    onChange({ amount, measure }),
+  )
   const label = measure ? measure.pluralName : unitLabels[draft.unit]
-  const [countText, setCountText] = useState(textOf(draft.amount, measure))
   return (
     <div className="flex flex-wrap items-center gap-2">
       {prefix && <span className="text-xs text-muted-foreground">{prefix}</span>}
@@ -175,29 +176,20 @@ function AmountRow({ draft, prefix, onChange, onRemove }: AmountRowProps) {
         step="any"
         className="w-20"
         value={countText}
-        onChange={(event) => {
-          const count = parseNumber(event.target.value)
-          setCountText(event.target.value)
-          onChange({ amount: count === null ? null : toAmount(count, measure) })
-        }}
+        onFocus={(event) => event.target.select()}
+        onChange={(event) => typeCount(event.target.value)}
       />
       <MeasurePicker
         foodId={draft.foodId}
         foodName={draft.foodName}
         unit={draft.unit}
         value={measure}
-        onChange={(next) => {
-          setCountText(textOf(draft.amount, next))
-          onChange({ measure: next })
-        }}
+        onChange={changeMeasure}
       />
       <Button type="button" variant="ghost" size="icon-lg" aria-label={`Remover ${draft.foodName}`} onClick={onRemove}>
         <X aria-hidden />
       </Button>
+      <MeasureWeight amount={amount} unit={draft.unit} measure={measure} />
     </div>
   )
-}
-
-function textOf(amount: number | null, measure: Measure | null): string {
-  return amount === null ? '' : String(toCount(amount, measure))
 }

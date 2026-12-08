@@ -66,6 +66,7 @@ export type NewEntry = {
   foodId: string
   mealName: string
   quantity: Quantity
+  measure?: Measure
 }
 
 export type EntryChange = {
