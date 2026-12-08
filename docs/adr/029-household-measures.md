@@ -52,7 +52,7 @@ Opção 1.
 ### API
 
 - A resposta de alimento ganha `measures: [{id, name, pluralName, amount, own}]`.
-- `POST /api/foods/{id}/measures` cria uma medida do usuário; `DELETE /api/foods/{id}/measures/{measureId}` apaga uma dele.
+- `GET /api/foods/{id}/measures` lista as medidas visíveis do alimento, para a tela montar o seletor de um item que já está no plano ou no diário. `POST /api/foods/{id}/measures` cria uma medida do usuário; `DELETE /api/foods/{id}/measures/{measureId}` apaga uma dele.
 - Itens e substituições do plano, entradas do diário e o planejado ganham `measure: {name, pluralName, amount}` opcional na resposta. Os pedidos mandam o mesmo objeto, mas o servidor só usa o nome: procura a medida do alimento com esse nome e guarda o valor dela, não o que veio no pedido. A quantidade continua em `quantity`, na unidade do alimento, e o servidor recusa uma medida que o alimento não tem.
 - `QuantityJson` não muda: a medida é um campo ao lado. Assim as três cópias da [ADR-010](010-shared-kernel-for-errors.md) continuam iguais.
 - Mudança de contrato de `POST/PUT /api/plans`, `GET /api/plans/{id}`, das rotas do diário que devolvem entradas e de `POST/PATCH` de entrada, refletida em `docs/api/openapi.json`. Pedidos antigos, sem `measure`, continuam válidos.

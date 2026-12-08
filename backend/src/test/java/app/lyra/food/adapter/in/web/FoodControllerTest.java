@@ -262,6 +262,18 @@ class FoodControllerTest extends SignedInControllerTest {
     }
 
     @Test
+    void listsTheMeasuresOfAFood() throws Exception {
+        mvc.perform(get("/api/foods/" + RICE_ID + "/measures"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("""
+                        [{"id": "00000000-0000-0000-0000-000000000010", "name": "colher de sopa", "amount": 25, "own": false}]
+                        """));
+        mvc.perform(get("/api/foods/00000000-0000-0000-0000-000000000099/measures"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+    }
+
+    @Test
     void removesAMeasureOfTheUser() throws Exception {
         mvc.perform(delete("/api/foods/" + RICE_ID + "/measures/" + OWN_MEASURE_ID))
                 .andExpect(status().isNoContent());

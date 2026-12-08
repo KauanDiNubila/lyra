@@ -54,6 +54,13 @@ class FoodController {
                 request.name(), request.toReferenceAmount(), request.toNutrients()), List.of());
     }
 
+    @GetMapping("/{foodId}/measures")
+    List<MeasureResponse> measures(UserId userId, @PathVariable UUID foodId) {
+        return findMeasures.findMeasures(userId, List.of(foodId)).getOrDefault(foodId, List.of()).stream()
+                .map(MeasureResponse::from)
+                .toList();
+    }
+
     @PostMapping("/{foodId}/measures")
     @ResponseStatus(HttpStatus.CREATED)
     MeasureResponse addMeasure(UserId userId, @PathVariable UUID foodId, @RequestBody MeasureRequest request) {

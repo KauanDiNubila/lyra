@@ -1,5 +1,5 @@
 import { ApiError, ensureOk, readJson, send } from '../http.ts'
-import type { Quantity } from '../foods/foodApi.ts'
+import type { Measure, Quantity } from '../foods/foodApi.ts'
 
 export type Macros = {
   kcal: number
@@ -14,6 +14,7 @@ export type Planned = {
   foodId: string
   foodName: string
   quantity: Quantity
+  measure?: Measure | null
   macros: Macros
 }
 
@@ -21,6 +22,7 @@ export type Alternative = {
   foodId: string
   foodName: string
   quantity: Quantity
+  measure?: Measure | null
   macros: Macros
 }
 
@@ -31,6 +33,7 @@ export type DiaryEntry = {
   foodId: string
   foodName: string
   quantity: Quantity
+  measure?: Measure | null
   macros: Macros
   origin: Origin
   planned: Planned | null
@@ -68,6 +71,7 @@ export type NewEntry = {
 export type EntryChange = {
   foodId?: string
   quantity?: Quantity
+  measure?: Measure | null
   mealName?: string
   eaten?: boolean
 }

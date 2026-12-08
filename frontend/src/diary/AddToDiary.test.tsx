@@ -13,6 +13,7 @@ function serve(barcode: () => Response = () => jsonResponse(nutella)) {
     const path = String(url)
     const method = init?.method ?? 'GET'
     if (path.startsWith('/api/diary/days?')) return jsonResponse([])
+    if (path.endsWith('/measures')) return jsonResponse([])
     if (path.startsWith('/api/foods?query=nada')) return jsonResponse([])
     if (path.startsWith('/api/foods?query=whopper')) return jsonResponse([whopper])
     if (path.startsWith('/api/foods?query=')) return jsonResponse([rice, milkshake])

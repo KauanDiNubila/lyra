@@ -1,4 +1,4 @@
-import type { Food, MeasurementUnit } from './foodApi.ts'
+import type { Food, Measure, MeasurementUnit, Quantity } from './foodApi.ts'
 
 const oneDecimal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
 
@@ -16,6 +16,20 @@ export function formatReference({ amount, unit }: Food['referenceAmount']): stri
   const separator = unit === 'PORTION' ? ' ' : ''
   const label = unit === 'PORTION' && amount > 1 ? 'porções' : unitLabels[unit]
   return `${oneDecimal.format(amount)}${separator}${label}`
+}
+
+export function measureCount(quantity: Quantity, measure: Measure): number {
+  return quantity.amount / measure.amount
+}
+
+export function measureLabel(count: number, measure: Measure): string {
+  return count > 1 ? measure.pluralName : measure.name
+}
+
+export function formatQuantity(quantity: Quantity, measure: Measure | null | undefined): string {
+  if (!measure) return formatReference(quantity)
+  const count = measureCount(quantity, measure)
+  return `${oneDecimal.format(count)} ${measureLabel(count, measure)} (${formatReference(quantity)})`
 }
 
 export type MacroValues = {

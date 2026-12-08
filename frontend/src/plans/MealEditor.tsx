@@ -6,6 +6,8 @@ import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import type { Food } from '../foods/foodApi.ts'
 import { FoodPicker } from '../foods/FoodPicker.tsx'
+import { MeasurePicker } from '../foods/MeasurePicker.tsx'
+import { toAmount, toCount } from '../foods/measures.ts'
 import { unitLabels } from '../foods/formatNutrients.ts'
 import { parseNumber } from '../numbers.ts'
 import { newKey, type AlternativeDraft, type ItemDraft, type MealDraft } from './planDraft.ts'
@@ -20,7 +22,14 @@ type Props = {
 }
 
 function draftOf(food: Food): AlternativeDraft {
-  return { key: newKey(), foodId: food.id, foodName: food.name, unit: food.referenceAmount.unit, amount: food.referenceAmount.amount }
+  return {
+    key: newKey(),
+    foodId: food.id,
+    foodName: food.name,
+    unit: food.referenceAmount.unit,
+    amount: food.referenceAmount.amount,
+    measure: null,
+  }
 }
 
 export function MealEditor({ meal, position, canRemove, onChange, onRemove }: Props) {
@@ -45,10 +54,10 @@ export function MealEditor({ meal, position, canRemove, onChange, onRemove }: Pr
     onChange((current) => ({ ...current, items: current.items.filter((item) => item.key !== key) }))
   }
 
-  function updateAlternative(itemKey: number, key: number, amount: number | null) {
+  function updateAlternative(itemKey: number, key: number, change: Partial<AlternativeDraft>) {
     updateItem(itemKey, (item) => ({
       ...item,
-      alternatives: item.alternatives.map((alternative) => (alternative.key === key ? { ...alternative, amount } : alternative)),
+      alternatives: item.alternatives.map((alternative) => (alternative.key === key ? { ...alternative, ...change } : alternative)),
     }))
   }
 
@@ -82,7 +91,7 @@ export function MealEditor({ meal, position, canRemove, onChange, onRemove }: Pr
             <li key={item.key} className="flex flex-col py-1.5 pr-1 pl-3">
               <AmountRow
                 draft={item}
-                onAmount={(amount) => updateItem(item.key, (current) => ({ ...current, amount }))}
+                onChange={(change) => updateItem(item.key, (current) => ({ ...current, ...change }))}
                 onRemove={() => removeItem(item.key)}
               />
               {item.alternatives.length > 0 && (
@@ -92,7 +101,7 @@ export function MealEditor({ meal, position, canRemove, onChange, onRemove }: Pr
                       <AmountRow
                         draft={alternative}
                         prefix="ou"
-                        onAmount={(amount) => updateAlternative(item.key, alternative.key, amount)}
+                        onChange={(change) => updateAlternative(item.key, alternative.key, change)}
                         onRemove={() => removeAlternative(item.key, alternative.key)}
                       />
                     </li>
@@ -146,26 +155,37 @@ export function MealEditor({ meal, position, canRemove, onChange, onRemove }: Pr
 type AmountRowProps = {
   draft: AlternativeDraft
   prefix?: string
-  onAmount: (amount: number | null) => void
+  onChange: (change: Partial<AlternativeDraft>) => void
   onRemove: () => void
 }
 
-function AmountRow({ draft, prefix, onAmount, onRemove }: AmountRowProps) {
+function AmountRow({ draft, prefix, onChange, onRemove }: AmountRowProps) {
+  const { measure } = draft
+  const label = measure ? measure.pluralName : unitLabels[draft.unit]
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {prefix && <span className="text-xs text-muted-foreground">{prefix}</span>}
       <span className="min-w-0 flex-1 truncate text-sm">{draft.foodName}</span>
       <Input
-        aria-label={`Quantidade de ${draft.foodName} (${unitLabels[draft.unit]})`}
+        aria-label={`Quantidade de ${draft.foodName} (${label})`}
         type="number"
         inputMode="decimal"
         min={0}
         step="any"
         className="w-20"
-        value={draft.amount ?? ''}
-        onChange={(event) => onAmount(parseNumber(event.target.value))}
+        value={draft.amount === null ? '' : toCount(draft.amount, measure)}
+        onChange={(event) => {
+          const count = parseNumber(event.target.value)
+          onChange({ amount: count === null ? null : toAmount(count, measure) })
+        }}
       />
-      <span className="w-10 text-xs text-muted-foreground">{unitLabels[draft.unit]}</span>
+      <MeasurePicker
+        foodId={draft.foodId}
+        foodName={draft.foodName}
+        unit={draft.unit}
+        value={measure}
+        onChange={(next) => onChange({ measure: next })}
+      />
       <Button type="button" variant="ghost" size="icon-lg" aria-label={`Remover ${draft.foodName}`} onClick={onRemove}>
         <X aria-hidden />
       </Button>

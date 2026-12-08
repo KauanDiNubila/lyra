@@ -1,4 +1,4 @@
-import { readJson, send } from '../http.ts'
+import { ensureOk, readJson, send } from '../http.ts'
 
 export const MEASUREMENT_UNITS = ['GRAM', 'MILLILITER', 'PORTION'] as const
 
@@ -16,6 +16,17 @@ export type Nutrients = {
   fat: number
   fiber: number | null
   sodium: number | null
+}
+
+export type Measure = {
+  name: string
+  pluralName: string
+  amount: number
+}
+
+export type HouseholdMeasure = Measure & {
+  id: string
+  own: boolean
 }
 
 export type Food = {
@@ -45,4 +56,23 @@ export async function createFood(food: NewFood): Promise<Food> {
     body: JSON.stringify(food),
   })
   return readJson<Food>(response)
+}
+
+export async function fetchMeasures(foodId: string, signal: AbortSignal): Promise<HouseholdMeasure[]> {
+  const response = await send(`/api/foods/${foodId}/measures`, { signal })
+  return readJson<HouseholdMeasure[]>(response)
+}
+
+export async function addMeasure(foodId: string, measure: Measure): Promise<HouseholdMeasure> {
+  const response = await send(`/api/foods/${foodId}/measures`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(measure),
+  })
+  return readJson<HouseholdMeasure>(response)
+}
+
+export async function removeMeasure(foodId: string, measureId: string): Promise<void> {
+  const response = await send(`/api/foods/${foodId}/measures/${measureId}`, { method: 'DELETE' })
+  await ensureOk(response)
 }
