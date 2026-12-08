@@ -11,6 +11,7 @@ const summary: DiarySummary = {
   from: '2026-12-07',
   to: '2026-12-13',
   loggedDays: 2,
+  plannedDays: 2,
   eatenTotal: macros(4000),
   plannedTotal: macros(3800),
   eatenAverage: macros(2000),
@@ -24,6 +25,7 @@ const summary: DiarySummary = {
 const empty: DiarySummary = {
   ...summary,
   loggedDays: 0,
+  plannedDays: 0,
   eatenTotal: zeroMacros,
   plannedTotal: zeroMacros,
   eatenAverage: zeroMacros,
@@ -59,8 +61,8 @@ describe('summary page', () => {
     expect(screen.getByText('4.000 kcal')).toBeInTheDocument()
     const chart = screen.getByRole('list', { name: 'Calorias por dia' })
     expect(within(chart).getAllByRole('listitem')).toHaveLength(7)
-    expect(within(chart).getByLabelText('segunda-feira, 7 de dezembro, 2.100 kcal, plano 1.900 kcal')).toBeInTheDocument()
-    expect(within(chart).getByLabelText('quarta-feira, 9 de dezembro, sem registro')).toBeInTheDocument()
+    expect(within(chart).getByText('segunda-feira, 7 de dezembro, 2.100 kcal, plano 1.900 kcal')).toBeInTheDocument()
+    expect(within(chart).getByText('quarta-feira, 9 de dezembro, sem registro')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Próximo período' })).toBeDisabled()
   })
 
@@ -92,11 +94,20 @@ describe('summary page', () => {
   })
 
   it('hides the comparison when the logged days followed no plan', async () => {
-    serve((path) => jsonResponse(path === WEEK ? { ...summary, plannedTotal: zeroMacros, plannedAverage: zeroMacros } : empty))
+    serve((path) => jsonResponse(path === WEEK ? { ...summary, plannedDays: 0, plannedTotal: zeroMacros, plannedAverage: zeroMacros } : empty))
     render(<SummaryPage />)
 
     await screen.findByText('2 de 7 dias registrados')
     expect(screen.queryByText(/^plano/)).not.toBeInTheDocument()
+  })
+
+  it('does not compare the total when a logged day had no plan', async () => {
+    serve(() => jsonResponse({ ...summary, plannedDays: 1 }))
+    render(<SummaryPage />)
+
+    expect(await screen.findByText('Sem comparação com o plano: há dias registrados sem plano.')).toBeInTheDocument()
+    expect(screen.getByText('plano 1.900 kcal')).toBeInTheDocument()
+    expect(screen.queryByText('plano 3.800 kcal')).not.toBeInTheDocument()
   })
 
   it('offers to try again when the summary fails', async () => {

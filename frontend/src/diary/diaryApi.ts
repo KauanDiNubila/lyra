@@ -99,6 +99,7 @@ export type DiarySummary = {
   from: string
   to: string
   loggedDays: number
+  plannedDays: number
   eatenTotal: Macros
   plannedTotal: Macros
   eatenAverage: Macros

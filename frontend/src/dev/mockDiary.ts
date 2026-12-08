@@ -194,14 +194,16 @@ export function summaryOf(state: DiaryState, from: string, to: string): DiarySum
   const logged = days.filter((day) => day.status !== 'NOT_MARKED')
   const eatenTotal = sum(logged.map((day) => day.eatenTotal))
   const plannedTotal = sum(logged.map((day) => day.plannedTotal))
+  const plannedDays = logged.filter((day) => day.meals.some((meal) => meal.entries.some((entry) => entry.planned !== null))).length
   return {
     from,
     to,
     loggedDays: logged.length,
+    plannedDays,
     eatenTotal,
     plannedTotal,
     eatenAverage: divide(eatenTotal, logged.length),
-    plannedAverage: divide(plannedTotal, logged.length),
+    plannedAverage: divide(plannedTotal, plannedDays),
     days: days.map((day) => ({ date: day.date, status: day.status, eaten: day.eatenTotal, planned: day.plannedTotal })),
   }
 }

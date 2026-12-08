@@ -68,6 +68,7 @@ describe('the mock diary', () => {
     const summary = await (await mockFetch('/api/diary/summary?from=2026-11-24&to=2026-11-30')).json()
 
     expect(summary.loggedDays).toBe(1)
+    expect(summary.plannedDays).toBe(1)
     expect(summary.eatenTotal.kcal).toBeCloseTo(full.eatenTotal.kcal)
     expect(summary.eatenAverage.kcal).toBeCloseTo(full.eatenTotal.kcal)
     expect(summary.plannedAverage.kcal).toBeCloseTo(full.plannedTotal.kcal)

@@ -4,13 +4,12 @@ import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
-import { Progress } from '@/components/ui/progress'
 import { Spinner } from '@/components/ui/spinner'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatDayOfMonth, formatFullDate, formatWeekday, todayIso } from '../diary/dates.ts'
-import { fetchSummary, type DiarySummary, type Macros, type SummaryDay } from '../diary/diaryApi.ts'
-import { MACRO_LABELS, progressOf } from '../diary/diaryFormat.ts'
-import { formatGrams, formatKcal } from '../foods/formatNutrients.ts'
+import { fetchSummary, type DiarySummary, type SummaryDay } from '../diary/diaryApi.ts'
+import { MacroCard } from '../diary/MacroCard.tsx'
+import { formatKcal } from '../foods/formatNutrients.ts'
 import { useAsyncResource } from '../useAsyncResource.ts'
 import { datesOf, includes, isPeriodKind, periodLabel, periodOf, shiftPeriod, type Period } from './periods.ts'
 
@@ -86,49 +85,26 @@ function SummaryContent({ summary, period }: { summary: DiarySummary; period: Pe
       <p className="text-sm text-muted-foreground">
         {summary.loggedDays} de {dayCount} {dayCount === 1 ? 'dia registrado' : 'dias registrados'}
       </p>
-      <Comparison title="Média por dia" eaten={summary.eatenAverage} planned={summary.plannedAverage} />
+      <MacroCard
+        title="Média por dia"
+        eaten={summary.eatenAverage}
+        target={summary.plannedDays > 0 ? summary.plannedAverage : null}
+        targetWord="plano"
+        barSuffix="do plano: Média por dia"
+      />
       <KcalByDay period={period} days={summary.days} />
-      <Comparison title="Total do período" eaten={summary.eatenTotal} planned={summary.plannedTotal} />
+      <MacroCard
+        title="Total do período"
+        eaten={summary.eatenTotal}
+        target={summary.plannedDays === summary.loggedDays ? summary.plannedTotal : null}
+        targetWord="plano"
+        barSuffix="do plano: Total do período"
+      >
+        {summary.plannedDays > 0 && summary.plannedDays < summary.loggedDays && (
+          <p className="text-sm text-muted-foreground">Sem comparação com o plano: há dias registrados sem plano.</p>
+        )}
+      </MacroCard>
     </>
-  )
-}
-
-function Bar({ label, value, target }: { label: string; value: number; target: number }) {
-  const { percent, isOver } = progressOf(value, target)
-  return <Progress aria-label={label} value={percent} className="h-2" indicatorClassName={isOver ? 'bg-over-target' : undefined} />
-}
-
-function Comparison({ title, eaten, planned }: { title: string; eaten: Macros; planned: Macros }) {
-  const hasPlan = planned.kcal > 0
-
-  return (
-    <Card className="gap-5 px-5">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h2 className="text-sm text-muted-foreground">{title}</h2>
-          <p
-            className="text-3xl font-semibold tracking-tight data-[over=true]:text-over-target"
-            data-over={hasPlan && eaten.kcal > planned.kcal}
-          >
-            {formatKcal(eaten.kcal)}
-          </p>
-        </div>
-        {hasPlan && <p className="text-sm text-muted-foreground">plano {formatKcal(planned.kcal)}</p>}
-      </div>
-      {hasPlan && <Bar label={`Calorias do plano: ${title}`} value={eaten.kcal} target={planned.kcal} />}
-      <dl className="grid grid-cols-3 gap-3">
-        {MACRO_LABELS.map(({ key, label }) => (
-          <div key={key} className="flex flex-col gap-1.5">
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="flex flex-col">
-              <span className="text-sm font-medium">{formatGrams(eaten[key])}</span>
-              {hasPlan && <span className="text-xs text-muted-foreground">plano {formatGrams(planned[key])}</span>}
-            </dd>
-            {hasPlan && <Bar label={`${label} do plano: ${title}`} value={eaten[key]} target={planned[key]} />}
-          </div>
-        ))}
-      </dl>
-    </Card>
   )
 }
 
@@ -153,7 +129,8 @@ function KcalByDay({ period, days }: { period: Period; days: SummaryDay[] }) {
             .filter(Boolean)
             .join(', ')
           return (
-            <li key={date} aria-label={description} className="flex h-full min-w-0 flex-1 flex-col items-center gap-1">
+            <li key={date} className="relative flex h-full min-w-0 flex-1 flex-col items-center gap-1">
+              <span className="sr-only">{description}</span>
               <div aria-hidden className="relative w-full flex-1">
                 {planned > 0 && (
                   <div
