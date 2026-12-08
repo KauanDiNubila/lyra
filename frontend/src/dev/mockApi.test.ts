@@ -60,6 +60,23 @@ describe('the mock diary', () => {
     ])
   })
 
+  it('summarizes only the logged days of a range', async () => {
+    const mockFetch = createMockFetch({ ...emptyState, entries: [] })
+    const full = await (await mockFetch('/api/diary/2026-11-29/plan?eaten=true', { method: 'POST' })).json()
+    await mockFetch('/api/diary/2026-11-30/plan', { method: 'POST' })
+
+    const summary = await (await mockFetch('/api/diary/summary?from=2026-11-24&to=2026-11-30')).json()
+
+    expect(summary.loggedDays).toBe(1)
+    expect(summary.eatenTotal.kcal).toBeCloseTo(full.eatenTotal.kcal)
+    expect(summary.eatenAverage.kcal).toBeCloseTo(full.eatenTotal.kcal)
+    expect(summary.plannedAverage.kcal).toBeCloseTo(full.plannedTotal.kcal)
+    expect(summary.days.map((day: { date: string; status: string }) => [day.date, day.status])).toEqual([
+      ['2026-11-29', 'COMPLETE'],
+      ['2026-11-30', 'NOT_MARKED'],
+    ])
+  })
+
   it('answers 404 when there is no plan to fill from', async () => {
     const mockFetch = createMockFetch({ ...emptyState, plans: [], entries: [] })
 

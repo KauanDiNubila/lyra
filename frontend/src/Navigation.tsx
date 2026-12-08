@@ -1,5 +1,5 @@
 import { MotionConfig, motion } from 'motion/react'
-import { CalendarIcon, PlanIcon, ProfileIcon, WeightIcon } from './NavIcons.tsx'
+import { CalendarIcon, PlanIcon, ProfileIcon, SummaryIcon, WeightIcon } from './NavIcons.tsx'
 import { AccountMenu } from './session/AccountMenu.tsx'
 import type { User } from './session/sessionApi.ts'
 import type { ThemeChoice } from './theme.ts'
@@ -7,6 +7,7 @@ import type { Tab } from './useHashTab.ts'
 
 const NAV: { tab: Tab; label: string; icon: typeof PlanIcon; onlyOnPhone?: boolean }[] = [
   { tab: 'hoje', label: 'Hoje', icon: CalendarIcon },
+  { tab: 'resumo', label: 'Resumo', icon: SummaryIcon },
   { tab: 'plano', label: 'Plano', icon: PlanIcon },
   { tab: 'peso', label: 'Peso', icon: WeightIcon },
   { tab: 'perfil', label: 'Perfil', icon: ProfileIcon, onlyOnPhone: true },

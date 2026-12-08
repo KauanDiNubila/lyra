@@ -88,6 +88,29 @@ export async function fetchDayStatuses(from: string, to: string, signal: AbortSi
   return readJson<DayStatusOfDate[]>(response)
 }
 
+export type SummaryDay = {
+  date: string
+  status: DayStatus
+  eaten: Macros
+  planned: Macros
+}
+
+export type DiarySummary = {
+  from: string
+  to: string
+  loggedDays: number
+  eatenTotal: Macros
+  plannedTotal: Macros
+  eatenAverage: Macros
+  plannedAverage: Macros
+  days: SummaryDay[]
+}
+
+export async function fetchSummary(from: string, to: string, signal: AbortSignal): Promise<DiarySummary> {
+  const response = await send(`/api/diary/summary?from=${from}&to=${to}`, { signal })
+  return readJson<DiarySummary>(response)
+}
+
 export async function fetchDay(date: string, signal: AbortSignal): Promise<DiaryDay> {
   const response = await send(`/api/diary/${date}`, { signal })
   return readJson<DiaryDay>(response)

@@ -82,3 +82,22 @@ export function ProfileIcon({ weight = 'regular', ...props }: NavIconProps) {
     </svg>
   )
 }
+
+export function SummaryIcon({ weight = 'regular', ...props }: NavIconProps) {
+  if (weight === 'fill') {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+        <rect x="3" y="12" width="5" height="9" rx="1.75" />
+        <rect x="9.5" y="3" width="5" height="18" rx="1.75" />
+        <rect x="16" y="8" width="5" height="13" rx="1.75" />
+      </svg>
+    )
+  }
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" {...props}>
+      <rect x="3.75" y="12.75" width="3.5" height="7.5" rx="1.25" />
+      <rect x="10.25" y="3.75" width="3.5" height="16.5" rx="1.25" />
+      <rect x="16.75" y="8.75" width="3.5" height="11.5" rx="1.25" />
+    </svg>
+  )
+}
