@@ -1,4 +1,4 @@
-import { monthBounds, shiftDay, toDate, toIsoDate, weekOf, type ISODateString } from '../diary/dates.ts'
+import { formatMonth, monthBounds, shiftDay, toDate, toIsoDate, weekOf, type ISODateString } from '../diary/dates.ts'
 
 export type PeriodKind = 'week' | 'month'
 
@@ -35,15 +35,11 @@ export function includes(period: Period, isoDate: string): boolean {
 
 const dayOnly = new Intl.DateTimeFormat('pt-BR', { day: 'numeric' })
 const dayAndMonth = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' })
-const monthAndYear = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
 
 export function periodLabel(period: Period): string {
   const from = toDate(period.from)
   const to = toDate(period.to)
-  if (period.kind === 'month') {
-    const text = monthAndYear.format(from)
-    return text.charAt(0).toUpperCase() + text.slice(1)
-  }
+  if (period.kind === 'month') return formatMonth(from)
   const start = from.getMonth() === to.getMonth() ? dayOnly.format(from) : dayAndMonth.format(from)
   return `${start} a ${dayAndMonth.format(to)}`
 }
