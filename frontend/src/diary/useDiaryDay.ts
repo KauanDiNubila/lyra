@@ -11,6 +11,10 @@ export type LoadedDay = {
   fillFailure: string | null
 }
 
+export function revealKeyOf({ day }: LoadedDay): string {
+  return `${day.date}:${day.meals.length > 0}`
+}
+
 async function loadDay(date: string, isFillAsked: boolean, signal: AbortSignal): Promise<LoadedDay> {
   const day = withPendingMarks(await fetchDay(date, signal))
   const today = todayIso()

@@ -15,11 +15,11 @@ import type { DiaryEntry } from './diaryApi.ts'
 import { MealCard, type Marking } from './MealCard.tsx'
 import { mealForHour } from './meals.ts'
 import { EntrySheet } from './EntrySheet.tsx'
-import { useDiaryDay, type LoadedDay } from './useDiaryDay.ts'
-import { useShownDay } from './useShownDay.ts'
+import { revealKeyOf, useDiaryDay, type LoadedDay } from './useDiaryDay.ts'
 import { writeOrQueue } from '../offline/pendingWrites.ts'
 import { ENTER_CLASS } from '../useDirection.ts'
 import { useIsWide } from '../useIsDesktop.ts'
+import { useShownResource } from '../useShownResource.ts'
 import { useSubmit } from '../useSubmit.ts'
 
 export function TodayPage() {
@@ -35,8 +35,8 @@ export function TodayPage() {
   const isLoading = day.status === 'loading'
   const mealNames = day.status === 'success' ? day.data.day.meals.map((meal) => meal.name) : []
 
-  const visible = useShownDay(day)
-  const statusOfDate = visible?.loaded.day.date === date ? visible.loaded.day.status : null
+  const visible = useShownResource(day, revealKeyOf)
+  const statusOfDate = visible?.data.day.date === date ? visible.data.day.status : null
 
   function edit(entry: DiaryEntry) {
     setSelected(entry)
@@ -120,13 +120,13 @@ export function TodayPage() {
           {marking.error && <ErrorAlert title="Não foi possível marcar">{marking.error}</ErrorAlert>}
           {visible && (
             <div
-              key={visible.revealKey}
+              key={visible.key}
               aria-busy={isLoading}
               inert={isLoading}
-              className={`flex flex-col gap-4 transition-opacity aria-busy:opacity-60 ${ENTER_CLASS[visible.direction]}`}
+              className={`flex flex-col gap-4 transition-opacity aria-busy:opacity-60 ${visible.direction ? ENTER_CLASS[visible.direction] : ''}`}
             >
               <DayContent
-                loaded={visible.loaded}
+                loaded={visible.data}
                 isWide={isWide}
                 onFill={fill}
                 onSelect={edit}
@@ -140,7 +140,7 @@ export function TodayPage() {
         {isWide && (
           <aside aria-busy={isLoading} className="sticky top-6 flex flex-col gap-4 transition-opacity aria-busy:opacity-60">
             <DayCalendar date={date} statusOfDate={statusOfDate} onChange={setDate} />
-            {visible && visible.loaded.day.meals.length > 0 && <DayPanel day={visible.loaded.day} />}
+            {visible && visible.data.day.meals.length > 0 && <DayPanel day={visible.data.day} />}
           </aside>
         )}
       </div>
