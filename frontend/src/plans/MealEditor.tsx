@@ -166,8 +166,10 @@ function AmountRow({ draft, prefix, onChange, onRemove }: AmountRowProps) {
   const label = measure ? measure.pluralName : unitLabels[draft.unit]
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {prefix && <span className="text-xs text-muted-foreground">{prefix}</span>}
-      <span className="min-w-0 flex-1 truncate text-sm">{draft.foodName}</span>
+      <p className="basis-full pt-1.5 pr-2 text-sm">
+        {prefix && <span className="mr-2 text-xs text-muted-foreground">{prefix}</span>}
+        {draft.foodName}
+      </p>
       <Input
         aria-label={`Quantidade de ${draft.foodName} (${label})`}
         type="number"
