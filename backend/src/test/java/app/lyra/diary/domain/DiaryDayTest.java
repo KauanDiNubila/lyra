@@ -27,7 +27,7 @@ class DiaryDayTest {
     @Test
     void offersTheAlternativesOfThePlanSlotOfAnEntry() {
         DiaryEntry rice = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 3, false);
-        Alternative beans = Alternative.of(BEANS, grams("200"));
+        Alternative beans = Alternative.of(BEANS, grams("200"), null);
         DiaryDay day = new DiaryDay(DATE, List.of(rice), Optional.empty(), Map.of(3, new PlanSlot(RICE.getId(), List.of(beans))));
 
         assertThat(day.alternativesOf(rice)).containsExactly(beans);
@@ -39,7 +39,7 @@ class DiaryDayTest {
         DiaryEntry extra = DiaryEntry.log(RICE, DATE, "Almoço", grams("100"));
         DiaryEntry otherSlot = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 1, false);
         DiaryEntry otherFood = DiaryEntry.fromPlan(BEANS, DATE, "Almoço", grams("150"), 3, false);
-        PlanSlot slot = new PlanSlot(RICE.getId(), List.of(Alternative.of(BEANS, grams("200"))));
+        PlanSlot slot = new PlanSlot(RICE.getId(), List.of(Alternative.of(BEANS, grams("200"), null)));
         DiaryDay day = new DiaryDay(DATE, List.of(extra, otherSlot, otherFood), Optional.empty(), Map.of(3, slot));
 
         assertThat(day.alternativesOf(extra)).isEmpty();

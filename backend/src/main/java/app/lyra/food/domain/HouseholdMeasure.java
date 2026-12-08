@@ -21,4 +21,9 @@ public record HouseholdMeasure(UUID id, UUID foodId, Measure measure, boolean ow
     public static Optional<Measure> named(List<HouseholdMeasure> measures, String name) {
         return measures.stream().map(HouseholdMeasure::measure).filter(measure -> measure.hasName(name)).findFirst();
     }
+
+    public static Measure required(List<HouseholdMeasure> measures, Food food, String name) {
+        return named(measures, name)
+                .orElseThrow(() -> new InvalidInputException(food.getName() + " has no measure named " + name));
+    }
 }

@@ -2501,6 +2501,9 @@
             "items" : {
               "$ref" : "#/components/schemas/AlternativeResponse"
             }
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -2519,6 +2522,9 @@
           },
           "macros" : {
             "$ref" : "#/components/schemas/MacrosJson"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -2537,6 +2543,9 @@
           },
           "macros" : {
             "$ref" : "#/components/schemas/MacrosJson"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -2626,6 +2635,9 @@
           },
           "quantity" : {
             "$ref" : "#/components/schemas/QuantityJson"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -2644,6 +2656,9 @@
           },
           "eaten" : {
             "type" : "boolean"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },

@@ -62,7 +62,6 @@ class PlanFoodChecker {
         if (requested == null) {
             return null;
         }
-        return HouseholdMeasure.named(measures.getOrDefault(food.getId(), List.of()), requested.name())
-                .orElseThrow(() -> new InvalidInputException(food.getName() + " has no measure named " + requested.name()));
+        return HouseholdMeasure.required(measures.getOrDefault(food.getId(), List.of()), food, requested.name());
     }
 }

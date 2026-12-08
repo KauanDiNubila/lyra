@@ -225,7 +225,7 @@ class DiaryEntryTest {
     void anotherFoodInThePlaceOfThePlannedOneIsASwap() {
         DiaryEntry entry = planEntry("150");
 
-        DiaryEntry swapped = entry.withFood(chicken(), grams("120"));
+        DiaryEntry swapped = entry.withFood(chicken(), grams("120"), null);
 
         assertThat(swapped.origin()).isEqualTo(Origin.SWAPPED);
         assertThat(swapped.getFoodName()).isEqualTo("Frango");
@@ -238,14 +238,14 @@ class DiaryEntryTest {
         Food rice = Food.custom("Arroz", HUNDRED_GRAMS, RICE);
         DiaryEntry entry = DiaryEntry.fromPlan(rice, DATE, "Almoço", grams("150"), 0, false);
 
-        DiaryEntry back = entry.withFood(chicken(), grams("120")).withFood(rice, grams("150"));
+        DiaryEntry back = entry.withFood(chicken(), grams("120"), null).withFood(rice, grams("150"), null);
 
         assertThat(back.origin()).isEqualTo(Origin.PLANNED);
     }
 
     @Test
     void skippingASwappedEntryCountsAsSkipped() {
-        DiaryEntry skipped = planEntry("150").withFood(chicken(), grams("0"));
+        DiaryEntry skipped = planEntry("150").withFood(chicken(), grams("0"), null);
 
         assertThat(skipped.origin()).isEqualTo(Origin.SKIPPED);
     }
@@ -255,7 +255,7 @@ class DiaryEntryTest {
         DiaryEntry entry = planEntry("150");
         Food chicken = chicken();
 
-        DiaryEntry swapped = entry.withFood(chicken, grams("120"));
+        DiaryEntry swapped = entry.withFood(chicken, grams("120"), null);
 
         assertThat(swapped.getFoodId()).isEqualTo(chicken.getId());
         assertThat(swapped.getFoodName()).isEqualTo("Frango");
@@ -274,7 +274,7 @@ class DiaryEntryTest {
         DiaryEntry entry = planEntry("150");
         Food milkshake = Food.custom("Milkshake", new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION), ONES);
 
-        assertThatThrownBy(() -> entry.withFood(milkshake, grams("1")))
+        assertThatThrownBy(() -> entry.withFood(milkshake, grams("1"), null))
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Quantity must be in PORTION");
     }
@@ -283,7 +283,7 @@ class DiaryEntryTest {
     void anExtraEntryStillRejectsZeroWhenItsFoodChanges() {
         DiaryEntry entry = riceEntry("150");
 
-        assertThatThrownBy(() -> entry.withFood(chicken(), grams("0")))
+        assertThatThrownBy(() -> entry.withFood(chicken(), grams("0"), null))
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Quantity must be positive");
     }
@@ -337,7 +337,7 @@ class DiaryEntryTest {
         DiaryEntry eaten = planEntry("150").withEaten(true);
 
         assertThat(eaten.withQuantity(grams("200")).isEaten()).isTrue();
-        assertThat(eaten.withFood(chicken(), grams("120")).isEaten()).isTrue();
+        assertThat(eaten.withFood(chicken(), grams("120"), null).isEaten()).isTrue();
         assertThat(eaten.withMealName("Jantar").isEaten()).isTrue();
     }
 

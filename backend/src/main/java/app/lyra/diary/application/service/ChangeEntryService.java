@@ -5,7 +5,9 @@ import app.lyra.diary.application.port.out.DiaryEntryRepository;
 import app.lyra.diary.domain.DiaryEntry;
 import app.lyra.diary.domain.DiaryEntryNotFoundException;
 import app.lyra.food.application.port.in.FindFoodUseCase;
+import app.lyra.food.application.port.in.FindMeasuresUseCase;
 import app.lyra.food.domain.Food;
+import app.lyra.food.domain.Measure;
 import app.lyra.shared.domain.UserId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,7 @@ import java.util.UUID;
 class ChangeEntryService implements ChangeEntryUseCase {
 
     private final FindFoodUseCase findFood;
+    private final FindMeasuresUseCase findMeasures;
     private final DiaryEntryRepository diaryEntryRepository;
 
     @Override
@@ -25,9 +28,12 @@ class ChangeEntryService implements ChangeEntryUseCase {
         DiaryEntry changed = entry;
         if (command.foodId() != null) {
             Food food = findFood.findById(userId, command.foodId());
-            changed = changed.withFood(food, command.quantity());
+            changed = changed.withFood(food, command.quantity(), measureOf(userId, food, command.measureName()));
         } else if (command.quantity() != null) {
-            changed = changed.withQuantity(command.quantity());
+            Measure measure = command.measureName() == null
+                    ? null
+                    : measureOf(userId, findFood.findById(userId, entry.getFoodId()), command.measureName());
+            changed = changed.withQuantity(command.quantity(), measure);
         }
         if (command.mealName() != null) {
             changed = changed.withMealName(command.mealName());
@@ -37,5 +43,9 @@ class ChangeEntryService implements ChangeEntryUseCase {
         }
         diaryEntryRepository.save(userId, changed);
         return changed;
+    }
+
+    private Measure measureOf(UserId userId, Food food, String measureName) {
+        return measureName == null ? null : findMeasures.findNamed(userId, food, measureName);
     }
 }

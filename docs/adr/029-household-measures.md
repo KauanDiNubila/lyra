@@ -41,7 +41,7 @@ Opção 1.
 ### Onde a medida fica
 
 - **Plano**: `PlannedItem` e `PlannedAlternative` ganham uma medida opcional. Ao salvar, o serviço do plano confere que a medida existe para aquele alimento e guarda o snapshot.
-- **Diário**: `DiaryEntry` ganha uma medida opcional. Ao preencher pelo plano, ela vem do item; ao trocar por uma substituição, vem da substituição; ao registrar ou editar, vem do que o usuário escolheu. `Planned` guarda a medida planejada, para a tela dizer "planejado 3 fatias, comeu 2".
+- **Diário**: `DiaryEntry` ganha uma medida opcional. Ao preencher pelo plano, ela vem do item; ao trocar por uma substituição, vem da substituição; ao registrar ou editar, vem do que o usuário escolheu. Na edição, a medida acompanha a quantidade: mudar a quantidade sem mandar medida volta para a unidade do alimento, e mandar medida sem quantidade é recusado. Mudar só a refeição ou o "comido" mantém a medida. `Planned` guarda a medida planejada, para a tela dizer "planejado 3 fatias, comeu 2".
 - Sem medida, tudo funciona como hoje, em gramas.
 
 ### Fonte das medidas

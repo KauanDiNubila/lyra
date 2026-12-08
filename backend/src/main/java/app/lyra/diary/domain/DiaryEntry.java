@@ -1,6 +1,7 @@
 package app.lyra.diary.domain;
 
 import app.lyra.food.domain.Food;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.Quantity;
 import app.lyra.shared.domain.InvalidInputException;
@@ -30,17 +31,23 @@ public class DiaryEntry {
     private final Quantity foodReference;
     private final Nutrients nutrients;
     private final Quantity quantity;
+    private final Measure measure;
     @Getter(AccessLevel.NONE)
     private final Planned planned;
     private final boolean eaten;
 
     public DiaryEntry(UUID id, LocalDate date, String mealName, UUID foodId, String foodName,
                       Quantity foodReference, Nutrients nutrients, Quantity quantity) {
-        this(id, date, mealName, foodId, foodName, foodReference, nutrients, quantity, null, true);
+        this(id, date, mealName, foodId, foodName, foodReference, nutrients, quantity, null, null, true);
     }
 
     public DiaryEntry(UUID id, LocalDate date, String mealName, UUID foodId, String foodName,
                       Quantity foodReference, Nutrients nutrients, Quantity quantity, Planned planned, boolean eaten) {
+        this(id, date, mealName, foodId, foodName, foodReference, nutrients, quantity, null, planned, eaten);
+    }
+
+    public DiaryEntry(UUID id, LocalDate date, String mealName, UUID foodId, String foodName, Quantity foodReference,
+                      Nutrients nutrients, Quantity quantity, Measure measure, Planned planned, boolean eaten) {
         if (id == null || date == null || foodId == null || foodName == null || foodName.isBlank()
                 || foodReference == null || nutrients == null || quantity == null) {
             throw new InvalidInputException("id, date, food and quantity are required");
@@ -62,38 +69,55 @@ public class DiaryEntry {
         this.foodReference = foodReference;
         this.nutrients = nutrients;
         this.quantity = quantity;
+        this.measure = measure;
         this.planned = planned;
         this.eaten = eaten;
     }
 
     public static DiaryEntry log(Food food, LocalDate date, String mealName, Quantity quantity) {
+        return log(food, date, mealName, quantity, null);
+    }
+
+    public static DiaryEntry log(Food food, LocalDate date, String mealName, Quantity quantity, Measure measure) {
         return new DiaryEntry(UUID.randomUUID(), date, mealName, food.getId(), food.getName(),
-                food.getReferenceAmount(), food.getNutrients(), quantity);
+                food.getReferenceAmount(), food.getNutrients(), quantity, measure, null, true);
     }
 
     public static DiaryEntry fromPlan(Food food, LocalDate date, String mealName, Quantity quantity, int slot,
                                       boolean eaten) {
+        return fromPlan(food, date, mealName, quantity, null, slot, eaten);
+    }
+
+    public static DiaryEntry fromPlan(Food food, LocalDate date, String mealName, Quantity quantity, Measure measure,
+                                      int slot, boolean eaten) {
         Macros macros = macrosOf(food.getNutrients(), food.getReferenceAmount(), quantity);
         return new DiaryEntry(UUID.randomUUID(), date, mealName, food.getId(), food.getName(),
-                food.getReferenceAmount(), food.getNutrients(), quantity,
-                new Planned(food.getId(), food.getName(), quantity, macros, slot), eaten);
+                food.getReferenceAmount(), food.getNutrients(), quantity, measure,
+                new Planned(food.getId(), food.getName(), quantity, measure, macros, slot), eaten);
     }
 
     public DiaryEntry withQuantity(Quantity newQuantity) {
-        return new DiaryEntry(id, date, mealName, foodId, foodName, foodReference, nutrients, newQuantity, planned, eaten);
+        return withQuantity(newQuantity, measure);
     }
 
-    public DiaryEntry withFood(Food food, Quantity newQuantity) {
+    public DiaryEntry withQuantity(Quantity newQuantity, Measure newMeasure) {
+        return new DiaryEntry(id, date, mealName, foodId, foodName, foodReference, nutrients, newQuantity, newMeasure,
+                planned, eaten);
+    }
+
+    public DiaryEntry withFood(Food food, Quantity newQuantity, Measure newMeasure) {
         return new DiaryEntry(id, date, mealName, food.getId(), food.getName(), food.getReferenceAmount(),
-                food.getNutrients(), newQuantity, planned, eaten);
+                food.getNutrients(), newQuantity, newMeasure, planned, eaten);
     }
 
     public DiaryEntry withMealName(String newMealName) {
-        return new DiaryEntry(id, date, newMealName, foodId, foodName, foodReference, nutrients, quantity, planned, eaten);
+        return new DiaryEntry(id, date, newMealName, foodId, foodName, foodReference, nutrients, quantity, measure,
+                planned, eaten);
     }
 
     public DiaryEntry withEaten(boolean newEaten) {
-        return new DiaryEntry(id, date, mealName, foodId, foodName, foodReference, nutrients, quantity, planned, newEaten);
+        return new DiaryEntry(id, date, mealName, foodId, foodName, foodReference, nutrients, quantity, measure,
+                planned, newEaten);
     }
 
     public Optional<Planned> getPlanned() {

@@ -5,7 +5,10 @@ import app.lyra.diary.domain.DiaryEntry;
 import app.lyra.diary.domain.DiaryEntryNotFoundException;
 import app.lyra.diary.domain.Origin;
 import app.lyra.food.application.port.in.FindFoodUseCase;
+import app.lyra.food.application.port.in.FindMeasuresUseCase;
 import app.lyra.food.domain.Food;
+import app.lyra.food.domain.HouseholdMeasure;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.FoodNotFoundException;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
@@ -16,6 +19,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,14 +39,17 @@ class ChangeEntryServiceTest {
     private static final Food MILKSHAKE = Food.custom("Milkshake", new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION),
             new Nutrients(new BigDecimal("590"), new BigDecimal("13"), new BigDecimal("98"), new BigDecimal("16"), null, null));
 
+    private static final FindMeasuresUseCase RICE_SPOON = (userId, ids) -> Map.of(RICE.getId(), List.of(
+            new HouseholdMeasure(UUID.randomUUID(), RICE.getId(), new Measure("colher de sopa", "colheres de sopa", new BigDecimal("25")), false)));
+
     private final InMemoryDiaryEntryRepository repository = new InMemoryDiaryEntryRepository();
-    private final ChangeEntryService service = new ChangeEntryService(foods(), repository);
+    private final ChangeEntryService service = new ChangeEntryService(foods(), RICE_SPOON, repository);
 
     @Test
     void changesTheQuantityAndSavesIt() {
         DiaryEntry entry = saved(DiaryEntry.log(RICE, DATE, "Almoço", grams("150")));
 
-        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(null, grams("200"), null, null));
+        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(null, grams("200"), null, null, null));
 
         assertThat(changed.macros().kcal()).isEqualByComparingTo("256.517");
         assertThat(changed.getFoodId()).isEqualTo(RICE.getId());
@@ -55,7 +62,7 @@ class ChangeEntryServiceTest {
     void changesOnlyTheMeal() {
         DiaryEntry entry = saved(DiaryEntry.log(RICE, DATE, "Almoço", grams("150")));
 
-        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(null, null, "  Pós-treino ", null));
+        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(null, null, null, "  Pós-treino ", null));
 
         assertThat(changed.getMealName()).isEqualTo("Pós-treino");
         assertThat(changed.getQuantity()).isEqualTo(grams("150"));
@@ -66,7 +73,7 @@ class ChangeEntryServiceTest {
     void swapsTheFoodWithANewSnapshotAndTheNewQuantity() {
         DiaryEntry entry = saved(DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 0, false));
 
-        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(CHICKEN.getId(), grams("120"), null, null));
+        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(CHICKEN.getId(), grams("120"), null, null, null));
 
         assertThat(changed.getFoodId()).isEqualTo(CHICKEN.getId());
         assertThat(changed.getFoodName()).isEqualTo("Frango");
@@ -82,7 +89,7 @@ class ChangeEntryServiceTest {
         DiaryEntry entry = saved(DiaryEntry.log(RICE, DATE, "Lanche", grams("150")));
         Quantity onePortion = new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION);
 
-        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(MILKSHAKE.getId(), onePortion, null, null));
+        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(MILKSHAKE.getId(), onePortion, null, null, null));
 
         assertThat(changed.getQuantity()).isEqualTo(onePortion);
         assertThat(changed.getFoodReference().unit()).isEqualTo(MeasurementUnit.PORTION);
@@ -92,7 +99,7 @@ class ChangeEntryServiceTest {
     void changesTheFoodTheQuantityAndTheMealTogether() {
         DiaryEntry entry = saved(DiaryEntry.log(RICE, DATE, "Almoço", grams("150")));
 
-        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(CHICKEN.getId(), grams("80"), "Jantar", null));
+        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(CHICKEN.getId(), grams("80"), null, "Jantar", null));
 
         assertThat(changed.getFoodName()).isEqualTo("Frango");
         assertThat(changed.getQuantity()).isEqualTo(grams("80"));
@@ -103,7 +110,7 @@ class ChangeEntryServiceTest {
     void skipsAnEntryOfThePlanWithAQuantityOfZero() {
         DiaryEntry entry = saved(DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 0, false));
 
-        DiaryEntry skipped = service.change(USER, entry.getId(), new ChangeEntryCommand(null, grams("0"), null, null));
+        DiaryEntry skipped = service.change(USER, entry.getId(), new ChangeEntryCommand(null, grams("0"), null, null, null));
 
         assertThat(skipped.origin()).isEqualTo(Origin.SKIPPED);
         assertThat(repository.findById(USER, entry.getId()).orElseThrow().origin()).isEqualTo(Origin.SKIPPED);
@@ -113,7 +120,7 @@ class ChangeEntryServiceTest {
     void marksOnlyOneEntryAsEatenAndSavesIt() {
         DiaryEntry entry = saved(DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 0, false));
 
-        DiaryEntry eaten = service.change(USER, entry.getId(), new ChangeEntryCommand(null, null, null, true));
+        DiaryEntry eaten = service.change(USER, entry.getId(), new ChangeEntryCommand(null, null, null, null, true));
 
         assertThat(eaten.isEaten()).isTrue();
         assertThat(eaten.getQuantity()).isEqualTo(entry.getQuantity());
@@ -123,7 +130,7 @@ class ChangeEntryServiceTest {
     @Test
     void failsWhenThereIsNoEntryWithThatId() {
         UUID unknown = UUID.randomUUID();
-        ChangeEntryCommand command = new ChangeEntryCommand(null, grams("200"), null, null);
+        ChangeEntryCommand command = new ChangeEntryCommand(null, grams("200"), null, null, null);
 
         assertThatThrownBy(() -> service.change(USER, unknown, command))
                 .isInstanceOf(DiaryEntryNotFoundException.class)
@@ -134,7 +141,7 @@ class ChangeEntryServiceTest {
     void keepsTheEntryWhenTheFoodDoesNotExist() {
         DiaryEntry entry = saved(DiaryEntry.log(RICE, DATE, "Almoço", grams("150")));
         UUID id = entry.getId();
-        ChangeEntryCommand command = new ChangeEntryCommand(UUID.randomUUID(), grams("100"), "Jantar", null);
+        ChangeEntryCommand command = new ChangeEntryCommand(UUID.randomUUID(), grams("100"), null, "Jantar", null);
 
         assertThatThrownBy(() -> service.change(USER, id, command)).isInstanceOf(FoodNotFoundException.class);
         assertThat(repository.findById(USER, id)).contains(entry);
@@ -146,11 +153,11 @@ class ChangeEntryServiceTest {
         DiaryEntry entry = saved(DiaryEntry.log(RICE, DATE, "Almoço", grams("150")));
         UUID id = entry.getId();
 
-        assertThatThrownBy(() -> service.change(USER, id, new ChangeEntryCommand(null, grams("0"), "Jantar", null)))
+        assertThatThrownBy(() -> service.change(USER, id, new ChangeEntryCommand(null, grams("0"), null, "Jantar", null)))
                 .isInstanceOf(InvalidInputException.class);
-        assertThatThrownBy(() -> service.change(USER, id, new ChangeEntryCommand(null, grams("100"), "  ", null)))
+        assertThatThrownBy(() -> service.change(USER, id, new ChangeEntryCommand(null, grams("100"), null, "  ", null)))
                 .isInstanceOf(InvalidInputException.class);
-        assertThatThrownBy(() -> service.change(USER, id, new ChangeEntryCommand(MILKSHAKE.getId(), grams("1"), null, null)))
+        assertThatThrownBy(() -> service.change(USER, id, new ChangeEntryCommand(MILKSHAKE.getId(), grams("1"), null, null, null)))
                 .isInstanceOf(InvalidInputException.class);
 
         DiaryEntry kept = repository.findById(USER, id).orElseThrow();
@@ -161,7 +168,7 @@ class ChangeEntryServiceTest {
 
     @Test
     void refusesACommandWithNothingToChange() {
-        assertThatThrownBy(() -> new ChangeEntryCommand(null, null, null, null))
+        assertThatThrownBy(() -> new ChangeEntryCommand(null, null, null, null, null))
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Nothing to change: send a quantity, a food, a meal or eaten");
     }
@@ -170,9 +177,50 @@ class ChangeEntryServiceTest {
     void refusesToChangeTheFoodWithoutTheQuantity() {
         UUID foodId = CHICKEN.getId();
 
-        assertThatThrownBy(() -> new ChangeEntryCommand(foodId, null, "Jantar", null))
+        assertThatThrownBy(() -> new ChangeEntryCommand(foodId, null, null, "Jantar", null))
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Changing the food needs the quantity");
+    }
+
+    @Test
+    void changesTheQuantityTogetherWithTheMeasure() {
+        DiaryEntry entry = saved(DiaryEntry.log(RICE, DATE, "Almoço", grams("150")));
+
+        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(null, grams("50"), "colher de sopa", null, null));
+
+        assertThat(changed.getMeasure().amount()).isEqualByComparingTo("25");
+        assertThat(repository.findById(USER, entry.getId()).orElseThrow().getMeasure()).isEqualTo(changed.getMeasure());
+    }
+
+    @Test
+    void aQuantityWithoutMeasureGoesBackToTheUnitOfTheFoodAndOtherChangesKeepTheMeasure() {
+        Measure spoon = new Measure("colher de sopa", "colheres de sopa", new BigDecimal("25"));
+        DiaryEntry entry = saved(DiaryEntry.log(RICE, DATE, "Almoço", grams("50"), spoon));
+
+        DiaryEntry renamed = service.change(USER, entry.getId(), new ChangeEntryCommand(null, null, null, "Jantar", false));
+        DiaryEntry inGrams = service.change(USER, entry.getId(), new ChangeEntryCommand(null, grams("60"), null, null, null));
+
+        assertThat(renamed.getMeasure()).isEqualTo(spoon);
+        assertThat(inGrams.getMeasure()).isNull();
+    }
+
+    @Test
+    void swappingTheFoodLooksTheMeasureUpOnTheNewFood() {
+        DiaryEntry entry = saved(DiaryEntry.log(RICE, DATE, "Almoço", grams("150")));
+        UUID id = entry.getId();
+        ChangeEntryCommand toChickenInSpoons = new ChangeEntryCommand(CHICKEN.getId(), grams("50"), "colher de sopa", null, null);
+
+        assertThatThrownBy(() -> service.change(USER, id, toChickenInSpoons))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("Frango has no measure named colher de sopa");
+        assertThat(repository.findById(USER, id).orElseThrow().getFoodId()).isEqualTo(RICE.getId());
+    }
+
+    @Test
+    void aMeasureWithoutTheQuantityIsRefused() {
+        assertThatThrownBy(() -> new ChangeEntryCommand(null, null, "colher de sopa", null, null))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("Changing the measure needs the quantity");
     }
 
     private DiaryEntry saved(DiaryEntry entry) {
