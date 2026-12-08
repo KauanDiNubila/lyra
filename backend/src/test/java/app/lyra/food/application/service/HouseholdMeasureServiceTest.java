@@ -80,6 +80,15 @@ class HouseholdMeasureServiceTest {
     }
 
     @Test
+    void theMeasureOfTheUserReplacesASeededOneWithTheSameName() {
+        HouseholdMeasure own = service.add(USER, BREAD.getId(), SLICE);
+        repository.seedMeasure(new HouseholdMeasure(UUID.randomUUID(), BREAD.getId(),
+                new Measure("Fatia", "Fatias", BigDecimal.TEN), false));
+
+        assertThat(service.findMeasures(USER, List.of(BREAD.getId()))).containsEntry(BREAD.getId(), List.of(own));
+    }
+
+    @Test
     void anotherUserCanUseTheSameNameForTheirOwnMeasure() {
         service.add(UserId.random(), BREAD.getId(), SLICE);
 
