@@ -4,6 +4,7 @@ import app.lyra.diary.application.port.in.ChangeEntryUseCase;
 import app.lyra.diary.application.port.in.DeleteEntryUseCase;
 import app.lyra.diary.application.port.in.FillDayFromPlanUseCase;
 import app.lyra.diary.application.port.in.GetDiaryDayUseCase;
+import app.lyra.diary.application.port.in.GetDiarySummaryUseCase;
 import app.lyra.diary.application.port.in.ListDiaryDaysUseCase;
 import app.lyra.diary.application.port.in.LogEntryUseCase;
 import app.lyra.diary.application.port.in.MarkMealEatenUseCase;
@@ -40,12 +41,20 @@ class DiaryController {
     private final DeleteEntryUseCase deleteEntry;
     private final MarkMealEatenUseCase markMealEaten;
     private final ListDiaryDaysUseCase listDiaryDays;
+    private final GetDiarySummaryUseCase getDiarySummary;
 
     @GetMapping("/days")
     List<DayStatusResponse> listDays(UserId userId,
                                      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return listDiaryDays.listDays(userId, from, to).stream().map(DayStatusResponse::from).toList();
+    }
+
+    @GetMapping("/summary")
+    DiarySummaryResponse getSummary(UserId userId,
+                                    @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                                    @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return DiarySummaryResponse.from(getDiarySummary.getSummary(userId, from, to));
     }
 
     @GetMapping("/{date}")

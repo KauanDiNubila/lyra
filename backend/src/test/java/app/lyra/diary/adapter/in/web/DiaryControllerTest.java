@@ -6,6 +6,7 @@ import app.lyra.diary.application.port.in.ChangeEntryUseCase.ChangeEntryCommand;
 import app.lyra.diary.application.port.in.DeleteEntryUseCase;
 import app.lyra.diary.application.port.in.FillDayFromPlanUseCase;
 import app.lyra.diary.application.port.in.GetDiaryDayUseCase;
+import app.lyra.diary.application.port.in.GetDiarySummaryUseCase;
 import app.lyra.diary.application.port.in.ListDiaryDaysUseCase;
 import app.lyra.diary.application.port.in.LogEntryUseCase;
 import app.lyra.diary.application.port.in.MarkMealEatenUseCase;
@@ -13,6 +14,7 @@ import app.lyra.diary.application.port.in.QuickAddUseCase;
 import app.lyra.diary.domain.DiaryDay;
 import app.lyra.diary.domain.DiaryEntry;
 import app.lyra.diary.domain.DiaryEntryNotFoundException;
+import app.lyra.diary.domain.DiarySummary;
 import app.lyra.diary.domain.Macros;
 import app.lyra.diary.domain.MealNotFoundException;
 import app.lyra.diary.domain.NoActivePlanException;
@@ -178,6 +180,14 @@ class DiaryControllerTest extends SignedInControllerTest {
         }
 
         @Bean
+        GetDiarySummaryUseCase getDiarySummary() {
+            return (userId, from, to) -> {
+                CALLERS.add(userId);
+                return new DiarySummary(from, to, List.of(new DiaryDay(DATE, List.of(LUNCH, DINNER)), planDay(PLAN_DATE)));
+            };
+        }
+
+        @Bean
         DeleteEntryUseCase deleteEntry() {
             return (userId, id) -> {
                 CALLERS.add(userId);
@@ -207,8 +217,9 @@ class DiaryControllerTest extends SignedInControllerTest {
         mvc.perform(post("/api/diary/2026-11-25/meals/eaten").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"mealName\": \"Almoço\", \"eaten\": true}"));
         mvc.perform(get("/api/diary/days?from=2026-11-01&to=2026-11-30"));
+        mvc.perform(get("/api/diary/summary?from=2026-11-01&to=2026-11-30"));
 
-        assertThat(CALLERS).hasSize(8).containsOnly(SIGNED_IN);
+        assertThat(CALLERS).hasSize(9).containsOnly(SIGNED_IN);
     }
 
     @Test
@@ -546,6 +557,32 @@ class DiaryControllerTest extends SignedInControllerTest {
                 .andExpect(jsonPath("$[0].status").value("COMPLETE"))
                 .andExpect(jsonPath("$[1].date").value("2026-11-25"))
                 .andExpect(jsonPath("$[1].status").value("PARTIAL"));
+    }
+
+    @Test
+    void summarizesTheLoggedDaysOfTheRange() throws Exception {
+        mvc.perform(get("/api/diary/summary?from=2026-11-01&to=2026-11-30"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.from").value("2026-11-01"))
+                .andExpect(jsonPath("$.to").value("2026-11-30"))
+                .andExpect(jsonPath("$.loggedDays").value(2))
+                .andExpect(jsonPath("$.plannedDays").value(1))
+                .andExpect(jsonPath("$.eatenTotal.kcal").value(256))
+                .andExpect(jsonPath("$.plannedTotal.kcal").value(320))
+                .andExpect(jsonPath("$.eatenAverage.kcal").value(128))
+                .andExpect(jsonPath("$.plannedAverage.kcal").value(320))
+                .andExpect(jsonPath("$.days[0].date").value("2026-11-19"))
+                .andExpect(jsonPath("$.days[0].status").value("COMPLETE"))
+                .andExpect(jsonPath("$.days[0].eaten.kcal").value(192))
+                .andExpect(jsonPath("$.days[1].planned.kcal").value(320));
+    }
+
+    @Test
+    void refusesASummaryThatEndsBeforeItStarts() throws Exception {
+        mvc.perform(get("/api/diary/summary?from=2026-11-30&to=2026-11-01"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("from must be on or before to"));
+        mvc.perform(get("/api/diary/summary?to=2026-11-01")).andExpect(status().isBadRequest());
     }
 
     @Test

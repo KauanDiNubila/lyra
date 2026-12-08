@@ -1,5 +1,5 @@
 import { shiftDay, todayIso } from '../diary/dates.ts'
-import type { DayStatus, DayStatusOfDate, DiaryDay, DiaryEntry, EntryChange, Macros, Meal, NewEntry, NewQuickEntry, Origin } from '../diary/diaryApi.ts'
+import type { DayStatus, DayStatusOfDate, DiaryDay, DiaryEntry, DiarySummary, EntryChange, Macros, Meal, NewEntry, NewQuickEntry, Origin } from '../diary/diaryApi.ts'
 import { markState } from '../diary/diaryFormat.ts'
 import type { Food, HouseholdMeasure, Measure, Quantity } from '../foods/foodApi.ts'
 import { activePlan, MOCK_PLAN, planCovers, type MockPlan, type PlanItem } from './mockPlans.ts'
@@ -182,6 +182,30 @@ export function dayOf(state: DiaryState, date: string): DiaryDay {
 export function dayStatuses(state: DiaryState, from: string, to: string): DayStatusOfDate[] {
   const dates = [...new Set(state.entries.map((entry) => entry.date))].filter((date) => date >= from && date <= to).sort()
   return dates.map((date) => ({ date, status: dayOf(state, date).status }))
+}
+
+function divide(macros: Macros, count: number): Macros {
+  if (count === 0) return zero
+  return { kcal: macros.kcal / count, protein: macros.protein / count, carbohydrate: macros.carbohydrate / count, fat: macros.fat / count }
+}
+
+export function summaryOf(state: DiaryState, from: string, to: string): DiarySummary {
+  const days = dayStatuses(state, from, to).map(({ date }) => dayOf(state, date))
+  const logged = days.filter((day) => day.status !== 'NOT_MARKED')
+  const eatenTotal = sum(logged.map((day) => day.eatenTotal))
+  const plannedTotal = sum(logged.map((day) => day.plannedTotal))
+  const plannedDays = logged.filter((day) => day.meals.some((meal) => meal.entries.some((entry) => entry.planned !== null))).length
+  return {
+    from,
+    to,
+    loggedDays: logged.length,
+    plannedDays,
+    eatenTotal,
+    plannedTotal,
+    eatenAverage: divide(eatenTotal, logged.length),
+    plannedAverage: divide(plannedTotal, plannedDays),
+    days: days.map((day) => ({ date: day.date, status: day.status, eaten: day.eatenTotal, planned: day.plannedTotal })),
+  }
 }
 
 export function fillFromPlan(state: DiaryState, date: string, eaten: boolean, inPeriodOnly: boolean): DiaryDay | null {

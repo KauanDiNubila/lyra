@@ -8,6 +8,7 @@ import { PlansPage } from './plans/PlansPage.tsx'
 import { LoginPage } from './session/LoginPage.tsx'
 import { ProfilePage } from './session/ProfilePage.tsx'
 import { useSession } from './session/useSession.ts'
+import { SummaryPage } from './summary/SummaryPage.tsx'
 import { useTheme } from './theme.ts'
 import { useIsDesktop } from './useIsDesktop.ts'
 import { ENTER_CLASS, useDirection } from './useDirection.ts'
@@ -63,6 +64,7 @@ function App() {
         )}
         <div key={tab} className={direction ? ENTER_CLASS[direction] : undefined}>
           {tab === 'hoje' && <TodayPage />}
+          {tab === 'resumo' && <SummaryPage />}
           {tab === 'plano' && <PlansPage />}
           {tab === 'peso' && <WeightPage />}
           {tab === 'perfil' && (
