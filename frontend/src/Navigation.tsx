@@ -15,7 +15,7 @@ const NAV: { tab: Tab; label: string; icon: typeof PlanIcon; onlyOnPhone?: boole
 
 const LINK =
   'relative isolate flex items-center font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-(--glass-pill-foreground)'
-const PHONE_LINK = `${LINK} flex-1 flex-col gap-0.5 rounded-full px-4 py-2 text-xs`
+const PHONE_LINK = `${LINK} min-w-0 flex-1 flex-col gap-0.5 rounded-full px-1 py-2 text-xs`
 const SIDEBAR_LINK = `${LINK} gap-3 rounded-xl px-3 py-2.5 text-sm hover:bg-muted`
 
 function NavLinks({ tab, isSidebar }: { tab: Tab; isSidebar: boolean }) {
