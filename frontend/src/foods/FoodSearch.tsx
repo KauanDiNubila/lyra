@@ -17,6 +17,8 @@ const SOURCE_LABELS: Record<Food['source'], string | null> = {
   CATALOG: 'Marca',
 }
 
+const NO_FOODS: Food[] = []
+
 type Props = {
   query: string
   onQueryChange: (query: string) => void
@@ -26,10 +28,10 @@ type Props = {
 
 export function FoodSearch({ query, onQueryChange, onSelect, whenEmpty }: Props) {
   const { search, reload } = useFoodSearch(query)
-  const [lastFoods, setLastFoods] = useState<Food[]>([])
-  if (search.status === 'success' && search.data !== lastFoods) setLastFoods(search.data)
-  const foods = search.status === 'success' ? search.data : search.status === 'loading' ? lastFoods : []
   const isLoading = search.status === 'loading'
+  const [lastFoods, setLastFoods] = useState(NO_FOODS)
+  const foods = search.status === 'success' ? search.data : isLoading ? lastFoods : NO_FOODS
+  if (foods !== lastFoods) setLastFoods(foods)
 
   return (
     <div className="flex flex-col gap-3">
