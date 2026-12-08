@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import type { Food } from '../foods/foodApi.ts'
+import type { Food, Measure } from '../foods/foodApi.ts'
 import { FoodPicker } from '../foods/FoodPicker.tsx'
 import { MeasurePicker } from '../foods/MeasurePicker.tsx'
 import { toAmount, toCount } from '../foods/measures.ts'
@@ -162,6 +162,7 @@ type AmountRowProps = {
 function AmountRow({ draft, prefix, onChange, onRemove }: AmountRowProps) {
   const { measure } = draft
   const label = measure ? measure.pluralName : unitLabels[draft.unit]
+  const [countText, setCountText] = useState(textOf(draft.amount, measure))
   return (
     <div className="flex flex-wrap items-center gap-2">
       {prefix && <span className="text-xs text-muted-foreground">{prefix}</span>}
@@ -173,9 +174,10 @@ function AmountRow({ draft, prefix, onChange, onRemove }: AmountRowProps) {
         min={0}
         step="any"
         className="w-20"
-        value={draft.amount === null ? '' : toCount(draft.amount, measure)}
+        value={countText}
         onChange={(event) => {
           const count = parseNumber(event.target.value)
+          setCountText(event.target.value)
           onChange({ amount: count === null ? null : toAmount(count, measure) })
         }}
       />
@@ -184,11 +186,18 @@ function AmountRow({ draft, prefix, onChange, onRemove }: AmountRowProps) {
         foodName={draft.foodName}
         unit={draft.unit}
         value={measure}
-        onChange={(next) => onChange({ measure: next })}
+        onChange={(next) => {
+          setCountText(textOf(draft.amount, next))
+          onChange({ measure: next })
+        }}
       />
       <Button type="button" variant="ghost" size="icon-lg" aria-label={`Remover ${draft.foodName}`} onClick={onRemove}>
         <X aria-hidden />
       </Button>
     </div>
   )
+}
+
+function textOf(amount: number | null, measure: Measure | null): string {
+  return amount === null ? '' : String(toCount(amount, measure))
 }

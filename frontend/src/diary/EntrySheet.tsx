@@ -51,12 +51,11 @@ export function EntrySheet({ entry, isOpen, onClose, onChanged }: Props) {
 function EntryForm({ entry, onChanged }: { entry: DiaryEntry; onChanged: () => void }) {
   const entryMeasure = entry.measure ?? null
   const [measure, setMeasure] = useState<Measure | null>(entryMeasure)
+  const [amount, setAmount] = useState<number | null>(entry.quantity.amount)
   const [countText, setCountText] = useState(String(toCount(entry.quantity.amount, entryMeasure)))
   const [swapFor, setSwapFor] = useState<SwapFood | null>(null)
   const [isPicking, setIsPicking] = useState(false)
   const { run, isRunning, error } = useSubmit()
-  const count = parseNumber(countText)
-  const amount = count === null ? null : toAmount(count, measure)
   const change = buildChange(entry, amount, swapFor, measure)
   const preview = previewChange(entry, amount, swapFor)
   const unit = swapFor?.referenceAmount.unit ?? entry.quantity.unit
@@ -65,14 +64,25 @@ function EntryForm({ entry, onChanged }: { entry: DiaryEntry; onChanged: () => v
   function pick(food: SwapFood) {
     setSwapFor(food)
     setMeasure(food.measure)
-    setCountText(String(toCount(food.referenceAmount.amount, food.measure)))
+    showAmount(food.referenceAmount.amount, food.measure)
     setIsPicking(false)
   }
 
   function undoSwap() {
     setSwapFor(null)
     setMeasure(entryMeasure)
-    setCountText(String(toCount(entry.quantity.amount, entryMeasure)))
+    showAmount(entry.quantity.amount, entryMeasure)
+  }
+
+  function showAmount(nextAmount: number, nextMeasure: Measure | null) {
+    setAmount(nextAmount)
+    setCountText(String(toCount(nextAmount, nextMeasure)))
+  }
+
+  function typeCount(text: string) {
+    const count = parseNumber(text)
+    setCountText(text)
+    setAmount(count === null ? null : toAmount(count, measure))
   }
 
   function changeMeasure(next: Measure | null) {
@@ -142,7 +152,7 @@ function EntryForm({ entry, onChanged }: { entry: DiaryEntry; onChanged: () => v
                 id="entry-amount"
                 amountText={countText}
                 unitLabel={measure ? measure.name : unitLabels[unit]}
-                onChange={setCountText}
+                onChange={typeCount}
               />
             </div>
             <MeasurePicker

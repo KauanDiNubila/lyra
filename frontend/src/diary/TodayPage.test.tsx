@@ -325,6 +325,24 @@ describe('changing an entry', () => {
     })
   })
 
+  it('keeps the grams of an entry when its measure does not divide them evenly', async () => {
+    const slice = { name: 'fatia', pluralName: 'fatias', amount: 30 }
+    const bread = { ...adjustedRice, quantity: { amount: 80, unit: 'GRAM' as const }, measure: slice }
+    serve({ day: () => ({ ...planDay, meals: [{ ...planDay.meals[0], entries: [bread] }, ...planDay.meals.slice(1)] }) })
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    openEntry('Arroz')
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    expect(within(form).getByLabelText('Quantidade (fatias)')).toHaveValue(2.67)
+    expect(within(form).getByRole('button', { name: 'Salvar' })).toBeDisabled()
+
+    fireEvent.keyDown(within(form).getByRole('combobox', { name: 'Medida de Arroz, tipo 1, cozido' }), { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('option', { name: 'g' }))
+
+    expect(within(form).getByLabelText('Quantidade (g)')).toHaveValue(80)
+  })
+
   it('saves a new quantity and reloads the day', async () => {
     serve()
     render(<TodayPage />)

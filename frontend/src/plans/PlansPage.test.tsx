@@ -170,6 +170,8 @@ describe('the plan editor', () => {
 
     fireEvent.keyDown(within(form).getByRole('combobox', { name: 'Medida de Arroz, tipo 1, cozido' }), { key: 'Enter' })
     fireEvent.click(await screen.findByRole('option', { name: 'colher (25 g)' }))
+    type(form, 'Quantidade de Arroz, tipo 1, cozido (colheres)', '0.333')
+    expect(within(form).getByLabelText('Quantidade de Arroz, tipo 1, cozido (colheres)')).toHaveValue(0.333)
     type(form, 'Quantidade de Arroz, tipo 1, cozido (colheres)', '4')
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar plano' }))
 
