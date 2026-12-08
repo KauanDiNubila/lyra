@@ -7,6 +7,7 @@ import app.lyra.diary.domain.Origin;
 import app.lyra.food.application.port.in.FindFoodsByIdsUseCase;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodNotFoundException;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.Quantity;
@@ -175,6 +176,20 @@ class FillDayFromPlanServiceTest {
 
         assertThatThrownBy(() -> service.fillDay(USER, DATE, false, false)).isInstanceOf(FoodNotFoundException.class);
         assertThat(repository.findByDate(USER, DATE)).isEmpty();
+    }
+
+    @Test
+    void copiesTheMeasureOfThePlannedItemToTheEntryAndToWhatWasPlanned() {
+        Measure spoon = new Measure("colher de sopa", "colheres de sopa", new BigDecimal("25"));
+        DietPlan inSpoons = DietPlan.create("Cutting", PLAN.getTargets(),
+                List.of(new PlannedMeal("Almoço", null, List.of(new PlannedItem(RICE.getId(), grams("75"), spoon, List.of()),
+                        item(CHICKEN, "100"))))).activated();
+
+        DiaryDay day = service(Optional.of(inSpoons)).fillDay(USER, DATE, false, false);
+
+        assertThat(day.entries().get(0).getMeasure()).isEqualTo(spoon);
+        assertThat(day.entries().get(0).getPlanned().orElseThrow().measure()).isEqualTo(spoon);
+        assertThat(day.entries().get(1).getMeasure()).isNull();
     }
 
     private FillDayFromPlanService service(Optional<DietPlan> activePlan) {

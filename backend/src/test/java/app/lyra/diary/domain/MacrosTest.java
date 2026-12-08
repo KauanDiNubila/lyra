@@ -43,4 +43,16 @@ class MacrosTest {
         assertThat(sum.kcal()).isEqualByComparingTo("7");
         assertThat(sum.fat()).isEqualByComparingTo("10");
     }
+
+    @Test
+    void dividedBySplitsEachMacroWithoutRounding() {
+        Macros macros = new Macros(new BigDecimal("100"), new BigDecimal("10"), new BigDecimal("1"), new BigDecimal("0"));
+
+        Macros third = macros.dividedBy(3);
+
+        assertThat(third.kcal()).isEqualByComparingTo("33.33333333333333333333333333333333");
+        assertThat(third.protein()).isEqualByComparingTo("3.333333333333333333333333333333333");
+        assertThat(third.carbohydrate()).isEqualByComparingTo("0.3333333333333333333333333333333333");
+        assertThat(third.fat()).isEqualByComparingTo("0");
+    }
 }

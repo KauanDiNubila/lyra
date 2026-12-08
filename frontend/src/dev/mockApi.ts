@@ -1,4 +1,5 @@
 import type { EntryChange, NewEntry, NewQuickEntry } from '../diary/diaryApi.ts'
+import type { Measure } from '../foods/foodApi.ts'
 import type { PlanRequest } from '../plans/planApi.ts'
 import type { User } from '../session/sessionApi.ts'
 import type { Weight } from '../weight/weightApi.ts'
@@ -12,10 +13,12 @@ import {
   markMealStored,
   lookupMockBarcode,
   MOCK_FOODS,
+  MOCK_MEASURES,
   quickAddStored,
   removeStored,
   searchMockFoods,
   seedEntries,
+  summaryOf,
   type DiaryState,
 } from './mockDiary.ts'
 import { activate, importPlanFile, listPlans, MOCK_PLAN, planFileOf, planOf, removePlan, savePlan } from './mockPlans.ts'
@@ -114,6 +117,23 @@ export function createMockFetch(state: MockState): typeof fetch {
     if (path.startsWith('/api/foods?query=')) {
       return json(searchMockFoods(state, decodeURIComponent(path.slice('/api/foods?query='.length))))
     }
+    const measuresPath = path.match(/^\/api\/foods\/([^/]+)\/measures(?:\/([^/]+))?$/)
+    if (measuresPath) {
+      const [, foodId, measureId] = measuresPath
+      const measures = (state.measures ??= structuredClone(MOCK_MEASURES))
+      const ofFood = measures[foodId] ?? []
+      if (method === 'GET') return json(ofFood)
+      if (method === 'POST') {
+        const created = { ...(JSON.parse(String(init?.body)) as Measure), id: `measure-${Date.now()}`, own: true }
+        measures[foodId] = [...ofFood, created].sort((first, second) => first.amount - second.amount)
+        return json(created, 201)
+      }
+      if (method === 'DELETE') {
+        if (!ofFood.some((measure) => measure.id === measureId && measure.own)) return problem(404, 'Not found', 'Household measure not found')
+        measures[foodId] = ofFood.filter((measure) => measure.id !== measureId)
+        return new Response(null, { status: 204 })
+      }
+    }
     const barcode = path.match(/^\/api\/foods\/barcode\/(\d+)$/)?.[1]
     if (barcode === '9999999999999') return problem(503, 'Service unavailable', 'Open Food Facts is unavailable')
     if (barcode) {
@@ -130,6 +150,8 @@ export function createMockFetch(state: MockState): typeof fetch {
 
     const range = path.match(/^\/api\/diary\/days\?from=(\d{4}-\d{2}-\d{2})&to=(\d{4}-\d{2}-\d{2})$/)
     if (range && method === 'GET') return json(dayStatuses(state, range[1], range[2]))
+    const summaryRange = path.match(/^\/api\/diary\/summary\?from=(\d{4}-\d{2}-\d{2})&to=(\d{4}-\d{2}-\d{2})$/)
+    if (summaryRange && method === 'GET') return json(summaryOf(state, summaryRange[1], summaryRange[2]))
     const diaryDate = path.match(/^\/api\/diary\/(\d{4}-\d{2}-\d{2})(\/plan)?(?:\?(.*))?$/)
     if (diaryDate && !diaryDate[2] && method === 'GET') return json(dayOf(state, diaryDate[1]))
     if (diaryDate && diaryDate[2] && method === 'POST') {

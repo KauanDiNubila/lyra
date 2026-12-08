@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
-import { formatKcal, formatKcalDifference, formatReference } from '../foods/formatNutrients.ts'
+import { formatKcal, formatKcalDifference, formatQuantity } from '../foods/formatNutrients.ts'
 import type { DiaryEntry, Meal } from './diaryApi.ts'
 import { markState, planNote, showsPlanDifference } from './diaryFormat.ts'
 
@@ -104,7 +104,7 @@ function EntryRow({ entry, onSelect }: { entry: DiaryEntry; onSelect: () => void
       <OriginMark entry={entry} />
       <span className="flex shrink-0 flex-col items-end gap-0.5 tabular-nums">
         <span className="text-sm">{formatKcal(entry.macros.kcal)}</span>
-        <span className="text-xs text-muted-foreground">{formatReference(entry.quantity)}</span>
+        <span className="text-xs text-muted-foreground">{formatQuantity(entry.quantity, entry.measure)}</span>
       </span>
     </button>
   )

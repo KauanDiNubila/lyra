@@ -7,12 +7,14 @@ import { PlansPage } from './PlansPage.tsx'
 import { bulking, cutting, summary } from './testSupport.ts'
 
 const potato = { ...rice, id: 'potato', name: 'Batata, inglesa, cozida' }
+const spoon = { name: 'colher', pluralName: 'colheres', amount: 25 }
 
 function serve(plans: PlanSummary[] = [summary(bulking), summary(cutting)]) {
   fetchMock.mockImplementation(async (url, init) => {
     const path = String(url)
     const method = init?.method ?? 'GET'
     if (path === '/api/plans' && method === 'GET') return jsonResponse(plans)
+    if (path.endsWith('/measures')) return jsonResponse(path === '/api/foods/rice/measures' ? [{ id: 'm-spoon', own: false, ...spoon }] : [])
     if (path.startsWith('/api/foods?query=')) return jsonResponse(path.includes('batata') ? [potato] : [rice])
     if (method === 'DELETE') return new Response(null, { status: 204 })
     if (path === '/api/plans/plan-1') return jsonResponse(cutting)
@@ -118,7 +120,7 @@ describe('the plan editor', () => {
       startsOn: '2026-12-07',
       endsOn: null,
       targets: { kcal: 2200, protein: 150, carbohydrate: 250, fat: 70 },
-      meals: [{ name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 180, unit: 'GRAM' }, alternatives: [{ foodId: 'potato', quantity: { amount: 400, unit: 'GRAM' } }] }] }],
+      meals: [{ name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 180, unit: 'GRAM' }, measure: null, alternatives: [{ foodId: 'potato', quantity: { amount: 400, unit: 'GRAM' }, measure: null }] }] }],
     })
     await waitFor(() => expect(screen.queryByRole('form', { name: 'Plano' })).not.toBeInTheDocument())
   })
@@ -152,12 +154,39 @@ describe('the plan editor', () => {
     expect(body('/api/plans/plan-1', 'PUT').meals[0].items[0].alternatives).toEqual([])
   })
 
+  it('counts a food in its household measure and saves the amount in grams', async () => {
+    const measured = { ...cutting, meals: [{ ...cutting.meals[0], items: [{ ...cutting.meals[0].items[0], measure: spoon }] }] }
+    serve()
+    fetchMock.mockImplementationOnce(async () => jsonResponse([summary(measured)]))
+    fetchMock.mockImplementationOnce(async () => jsonResponse(measured))
+    render(<PlansPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar' }))
+    const form = await screen.findByRole('form', { name: 'Plano' })
+    expect(within(form).getByLabelText('Quantidade de Arroz, tipo 1, cozido (colheres)')).toHaveValue(6)
+
+    fireEvent.keyDown(within(form).getByRole('combobox', { name: 'Medida de Arroz, tipo 1, cozido' }), { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('option', { name: 'g' }))
+    expect(within(form).getByLabelText('Quantidade de Arroz, tipo 1, cozido (g)')).toHaveValue(150)
+
+    fireEvent.keyDown(within(form).getByRole('combobox', { name: 'Medida de Arroz, tipo 1, cozido' }), { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('option', { name: 'colher (25 g)' }))
+    type(form, 'Quantidade de Arroz, tipo 1, cozido (colheres)', '0.333')
+    expect(within(form).getByLabelText('Quantidade de Arroz, tipo 1, cozido (colheres)')).toHaveValue(0.333)
+    type(form, 'Quantidade de Arroz, tipo 1, cozido (colheres)', '4')
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar plano' }))
+
+    await waitFor(() => expect(calls('/api/plans/plan-1', 'PUT')).toHaveLength(1))
+    const item = body('/api/plans/plan-1', 'PUT').meals[0].items[0]
+    expect(item.quantity).toEqual({ amount: 100, unit: 'GRAM' })
+    expect(item.measure).toEqual(spoon)
+  })
+
   it('builds the time options only once a time select opens', async () => {
     serve()
     render(<PlansPage />)
     fireEvent.click((await screen.findAllByRole('button', { name: 'Editar' }))[0])
     const form = await screen.findByRole('form', { name: 'Plano' })
-    expect(screen.queryAllByRole('option', { hidden: true })).toHaveLength(0)
+    expect(screen.queryByRole('option', { name: '12:30', hidden: true })).not.toBeInTheDocument()
 
     fireEvent.keyDown(within(form).getAllByRole('combobox', { name: 'Horário' })[0], { key: 'Enter' })
 

@@ -1,5 +1,6 @@
 package app.lyra.plan.application.port.out;
 
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Quantity;
 import app.lyra.plan.domain.DailyTargets;
@@ -106,6 +107,26 @@ public interface PlanRepositoryContract {
 
         repository().save(owner(), plan.deactivated());
         assertThat(repository().findActive(owner())).isEmpty();
+    }
+
+    @Test
+    default void savesTheMeasureOfAnItemAndOfAnAlternative() {
+        Measure slice = new Measure("fatia", "fatias", new BigDecimal("25"));
+        Measure unit = new Measure("unidade", "unidades", new BigDecimal("75"));
+        PlannedAlternative banana = new PlannedAlternative(savedFoodId(), new Quantity(new BigDecimal("150"), MeasurementUnit.GRAM), unit);
+        PlannedAlternative apple = new PlannedAlternative(savedFoodId(), new Quantity(new BigDecimal("150"), MeasurementUnit.GRAM));
+        PlannedItem bread = new PlannedItem(savedFoodId(), new Quantity(new BigDecimal("75"), MeasurementUnit.GRAM), slice,
+                List.of(banana, apple));
+        DietPlan plan = DietPlan.create("Cutting", targets("2000"), List.of(new PlannedMeal("Café", null, List.of(bread))));
+        repository().save(owner(), plan);
+
+        PlannedItem found = repository().findById(owner(), plan.getId()).orElseThrow().getMeals().get(0).items().get(0);
+        assertThat(found.measure().name()).isEqualTo("fatia");
+        assertThat(found.measure().pluralName()).isEqualTo("fatias");
+        assertThat(found.measure().amount()).isEqualByComparingTo("25");
+        assertThat(found.alternatives().get(0).measure().name()).isEqualTo("unidade");
+        assertThat(found.alternatives().get(0).measure().amount()).isEqualByComparingTo("75");
+        assertThat(found.alternatives().get(1).measure()).isNull();
     }
 
     @Test

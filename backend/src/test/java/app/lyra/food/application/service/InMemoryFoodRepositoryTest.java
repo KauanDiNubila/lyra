@@ -3,6 +3,7 @@ package app.lyra.food.application.service;
 import app.lyra.food.application.port.out.FoodRepository;
 import app.lyra.food.application.port.out.FoodRepositoryContract;
 import app.lyra.food.domain.Food;
+import app.lyra.food.domain.HouseholdMeasure;
 import app.lyra.shared.domain.UserId;
 
 class InMemoryFoodRepositoryTest implements FoodRepositoryContract {
@@ -24,6 +25,11 @@ class InMemoryFoodRepositoryTest implements FoodRepositoryContract {
     @Override
     public void seedCatalog(Food food) {
         repository.seedCatalog(food);
+    }
+
+    @Override
+    public void seedMeasure(HouseholdMeasure measure) {
+        repository.seedMeasure(measure);
     }
 
     @Override

@@ -11,6 +11,6 @@ public interface LogEntryUseCase {
 
     DiaryEntry log(UserId userId, LogEntryCommand command);
 
-    record LogEntryCommand(LocalDate date, String mealName, UUID foodId, Quantity quantity) {
+    record LogEntryCommand(LocalDate date, String mealName, UUID foodId, Quantity quantity, String measureName) {
     }
 }

@@ -4,6 +4,7 @@ import app.lyra.diary.domain.DiaryEntry;
 import app.lyra.diary.domain.Macros;
 import app.lyra.diary.domain.Origin;
 import app.lyra.diary.domain.Planned;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.Quantity;
@@ -216,6 +217,27 @@ public interface DiaryEntryRepositoryContract {
     }
 
     @Test
+    default void savesTheMeasureOfTheEntryAndTheOneThatWasPlanned() {
+        UUID foodId = savedFoodId();
+        Measure spoon = new Measure("colher de sopa", "colheres de sopa", new BigDecimal("25"));
+        Measure scoop = new Measure("escumadeira", "escumadeiras", new BigDecimal("85"));
+        Macros plannedMacros = new Macros(new BigDecimal("192.38775"), new BigDecimal("3.7812"),
+                new BigDecimal("42.0897"), new BigDecimal("0.3405"));
+        DiaryEntry entry = new DiaryEntry(UUID.randomUUID(), DATE, "Almoço", foodId, "Arroz", grams("100"),
+                nutrients(null, null), grams("50"), spoon,
+                new Planned(foodId, "Arroz planejado", grams("170"), scoop, plannedMacros, 0), true);
+        repository().save(owner(), entry);
+
+        DiaryEntry found = repository().findById(owner(), entry.getId()).orElseThrow();
+
+        assertThat(found.getMeasure().name()).isEqualTo("colher de sopa");
+        assertThat(found.getMeasure().pluralName()).isEqualTo("colheres de sopa");
+        assertThat(found.getMeasure().amount()).isEqualByComparingTo("25");
+        assertThat(found.getPlanned().orElseThrow().measure().name()).isEqualTo("escumadeira");
+        assertThat(found.getPlanned().orElseThrow().measure().amount()).isEqualByComparingTo("85");
+    }
+
+    @Test
     default void keepsASkippedEntryWithAQuantityOfZero() {
         UUID foodId = savedFoodId();
         DiaryEntry skipped = planEntry(DATE, "Almoço", foodId, foodId, 0, "0");
@@ -249,7 +271,7 @@ public interface DiaryEntryRepositoryContract {
         DiaryEntry entry = planEntry(DATE, "Almoço", foodId, foodId, 1, "150");
         repository().save(owner(), entry);
 
-        repository().save(owner(), entry.withQuantity(grams("200")));
+        repository().save(owner(), entry.withQuantity(grams("200"), null));
 
         DiaryEntry found = repository().findById(owner(), entry.getId()).orElseThrow();
         assertThat(found.getQuantity().amount()).isEqualByComparingTo("200");
@@ -272,7 +294,7 @@ public interface DiaryEntryRepositoryContract {
         DiaryEntry entry = entry(DATE, "Almoço", "100", nutrients(null, null));
         repository().save(owner(), entry);
 
-        assertThatThrownBy(() -> repository().save(otherOwner(), entry.withQuantity(grams("200"))))
+        assertThatThrownBy(() -> repository().save(otherOwner(), entry.withQuantity(grams("200"), null)))
                 .isInstanceOf(IllegalStateException.class);
         assertThat(repository().findById(owner(), entry.getId()).orElseThrow().getQuantity().amount()).isEqualByComparingTo("100");
     }

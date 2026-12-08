@@ -1,5 +1,6 @@
 package app.lyra.plan.domain;
 
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Quantity;
 import app.lyra.shared.domain.InvalidInputException;
@@ -179,5 +180,21 @@ class DietPlanTest {
         assertThat(changed.getPeriod()).isEqualTo(week);
         assertThat(changed.covers(LocalDate.of(2026, 12, 10))).isTrue();
         assertThat(changed.covers(LocalDate.of(2026, 12, 14))).isFalse();
+    }
+
+    @Test
+    void knowsTheMeasuresItKeepsForAFood() {
+        Measure spoon = new Measure("colher", "colheres", new BigDecimal("25"));
+        Measure slice = new Measure("fatia", "fatias", new BigDecimal("30"));
+        UUID bread = UUID.randomUUID();
+        Quantity grams = new Quantity(new BigDecimal("75"), MeasurementUnit.GRAM);
+        PlannedItem rice = new PlannedItem(item("150").foodId(), grams, spoon,
+                List.of(new PlannedAlternative(bread, grams, slice), new PlannedAlternative(UUID.randomUUID(), grams)));
+        PlannedItem breadWithoutMeasure = new PlannedItem(bread, grams);
+        DietPlan plan = DietPlan.create("Cutting", targets(), List.of(new PlannedMeal("Almoço", null, List.of(rice, breadWithoutMeasure))));
+
+        assertThat(plan.storedMeasuresOf(rice.foodId())).containsExactly(spoon);
+        assertThat(plan.storedMeasuresOf(bread)).containsExactly(slice);
+        assertThat(plan.storedMeasuresOf(UUID.randomUUID())).isEmpty();
     }
 }

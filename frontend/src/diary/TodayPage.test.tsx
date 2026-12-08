@@ -8,6 +8,7 @@ import { TodayPage } from './TodayPage.tsx'
 import { adjustedRice, emptyDay, jsonResponse, lunchRice, macros, planDay, skippedBeans, swappedChicken, zeroMacros } from './testSupport.ts'
 
 const TODAY = '2026-11-19'
+const spoon = { name: 'colher', pluralName: 'colheres', amount: 25 }
 
 type Server = {
   day?: (date: string) => DiaryDay
@@ -20,6 +21,7 @@ function serve({ day = () => planDay, fill = () => jsonResponse(planDay), status
     const path = String(url)
     const method = init?.method ?? 'GET'
     if (path.startsWith('/api/diary/days?')) return jsonResponse(statuses)
+    if (path.endsWith('/measures')) return jsonResponse(path === '/api/foods/rice/measures' ? [{ id: 'm-spoon', own: false, ...spoon }] : [])
     if (path.includes('/plan') && method === 'POST') return fill(path)
     if (path.endsWith('/meals/eaten')) return jsonResponse(planDay)
     if (path.startsWith('/api/diary/entries/') && method === 'DELETE') return new Response(null, { status: 204 })
@@ -294,6 +296,51 @@ describe('changing an entry', () => {
     fireEvent.click(within(form).getByRole('button', { name: 'Menos 1 g' }))
     expect(amount).toHaveValue(0)
     expect(within(form).getByRole('button', { name: 'Menos 1 g' })).toBeDisabled()
+  })
+
+  it('counts an entry in its household measure and steps one measure at a time', async () => {
+    const measuredRice = { ...adjustedRice, measure: spoon, planned: adjustedRice.planned && { ...adjustedRice.planned, measure: spoon } }
+    serve({ day: () => ({ ...planDay, meals: [{ ...planDay.meals[0], entries: [measuredRice] }, ...planDay.meals.slice(1)] }) })
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+    expect(screen.getByRole('button', { name: /^Arroz/ })).toHaveTextContent('10 colheres (250g)')
+
+    openEntry('Arroz')
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    expect(within(form).getByLabelText('Quantidade (colheres)')).toHaveValue(10)
+    fireEvent.click(within(form).getByRole('button', { name: 'Mais 1 colher' }))
+    expect(within(form).getByLabelText('Quantidade (colheres)')).toHaveValue(11)
+
+    fireEvent.keyDown(within(form).getByRole('combobox', { name: 'Medida de Arroz, tipo 1, cozido' }), { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('option', { name: 'g' }))
+    expect(within(form).getByLabelText('Quantidade (g)')).toHaveValue(275)
+    fireEvent.keyDown(within(form).getByRole('combobox', { name: 'Medida de Arroz, tipo 1, cozido' }), { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('option', { name: 'colher (25 g)' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar' }))
+
+    await waitFor(() => expect(calls('/api/diary/entries/adjusted-rice', 'PATCH')).toHaveLength(1))
+    expect(JSON.parse(String(calls('/api/diary/entries/adjusted-rice', 'PATCH')[0][1]?.body))).toEqual({
+      quantity: { amount: 275, unit: 'GRAM' },
+      measure: spoon,
+    })
+  })
+
+  it('keeps the grams of an entry when its measure does not divide them evenly', async () => {
+    const slice = { name: 'fatia', pluralName: 'fatias', amount: 30 }
+    const bread = { ...adjustedRice, quantity: { amount: 80, unit: 'GRAM' as const }, measure: slice }
+    serve({ day: () => ({ ...planDay, meals: [{ ...planDay.meals[0], entries: [bread] }, ...planDay.meals.slice(1)] }) })
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    openEntry('Arroz')
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    expect(within(form).getByLabelText('Quantidade (fatias)')).toHaveValue(2.67)
+    expect(within(form).getByRole('button', { name: 'Salvar' })).toBeDisabled()
+
+    fireEvent.keyDown(within(form).getByRole('combobox', { name: 'Medida de Arroz, tipo 1, cozido' }), { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('option', { name: 'g' }))
+
+    expect(within(form).getByLabelText('Quantidade (g)')).toHaveValue(80)
   })
 
   it('saves a new quantity and reloads the day', async () => {

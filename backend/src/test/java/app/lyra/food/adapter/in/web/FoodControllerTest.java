@@ -2,13 +2,20 @@ package app.lyra.food.adapter.in.web;
 
 import app.lyra.SignedInControllerTest;
 import app.lyra.TestSessions;
+import app.lyra.food.application.port.in.AddMeasureUseCase;
 import app.lyra.food.application.port.in.CreateCustomFoodUseCase;
+import app.lyra.food.application.port.in.FindMeasuresUseCase;
 import app.lyra.food.application.port.in.LookupFoodByBarcodeUseCase;
+import app.lyra.food.application.port.in.RemoveMeasureUseCase;
 import app.lyra.food.application.port.in.SearchFoodsUseCase;
 import app.lyra.food.domain.Barcode;
 import app.lyra.food.domain.Food;
+import app.lyra.food.domain.FoodNotFoundException;
 import app.lyra.food.domain.FoodSearchQuery;
 import app.lyra.food.domain.FoodSource;
+import app.lyra.food.domain.HouseholdMeasure;
+import app.lyra.food.domain.Measure;
+import app.lyra.food.domain.MeasureNotFoundException;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.ProductNotFoundException;
@@ -26,9 +33,11 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -45,6 +54,9 @@ class FoodControllerTest extends SignedInControllerTest {
             new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM),
             new Nutrients(new BigDecimal("128.2585"), new BigDecimal("2.5208"), new BigDecimal("28.0598"),
                     new BigDecimal("0.227"), new BigDecimal("1.561"), null));
+    private static final HouseholdMeasure SPOON = new HouseholdMeasure(UUID.fromString("00000000-0000-0000-0000-000000000010"),
+            RICE_ID, new Measure("colher de sopa", "colheres de sopa", new BigDecimal("25")), false);
+    private static final UUID OWN_MEASURE_ID = UUID.fromString("00000000-0000-0000-0000-000000000011");
     private static final String KNOWN_CODE = "7891000100103";
     private static final String DOWN_CODE = "99999999";
     private static final Food PRODUCT = new Food(UUID.fromString("00000000-0000-0000-0000-000000000002"),
@@ -80,6 +92,32 @@ class FoodControllerTest extends SignedInControllerTest {
                     throw new ServiceUnavailableException("The product source is unavailable, try again later", null);
                 }
                 throw ProductNotFoundException.missing(barcode);
+            };
+        }
+
+        @Bean
+        FindMeasuresUseCase findMeasures() {
+            return (userId, foodIds) -> foodIds.contains(RICE_ID) ? Map.of(RICE_ID, List.of(SPOON)) : Map.of();
+        }
+
+        @Bean
+        AddMeasureUseCase addMeasure() {
+            return (userId, foodId, measure) -> {
+                CALLERS.add(userId);
+                if (!foodId.equals(RICE_ID)) {
+                    throw new FoodNotFoundException(foodId);
+                }
+                return new HouseholdMeasure(OWN_MEASURE_ID, foodId, measure, true);
+            };
+        }
+
+        @Bean
+        RemoveMeasureUseCase removeMeasure() {
+            return (userId, foodId, measureId) -> {
+                CALLERS.add(userId);
+                if (!measureId.equals(OWN_MEASURE_ID)) {
+                    throw new MeasureNotFoundException(measureId);
+                }
             };
         }
 
@@ -176,9 +214,77 @@ class FoodControllerTest extends SignedInControllerTest {
                           "source": "TACO",
                           "referenceAmount": {"amount": 100, "unit": "GRAM"},
                           "nutrients": {"kcal": 128.2585, "protein": 2.5208, "carbohydrate": 28.0598,
-                                        "fat": 0.227, "fiber": 1.561, "sodium": null}
+                                        "fat": 0.227, "fiber": 1.561, "sodium": null},
+                          "measures": [{"id": "00000000-0000-0000-0000-000000000010", "name": "colher de sopa",
+                                        "pluralName": "colheres de sopa", "amount": 25, "own": false}]
                         }]
                         """, true));
+    }
+
+    @Test
+    void aFoodWithoutMeasuresHasAnEmptyList() throws Exception {
+        mvc.perform(get("/api/foods/barcode/" + KNOWN_CODE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.measures").isEmpty());
+    }
+
+    @Test
+    void addsAMeasureOfTheUserToAFood() throws Exception {
+        mvc.perform(post("/api/foods/" + RICE_ID + "/measures").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"name": " escumadeira ", "pluralName": "escumadeiras", "amount": 85}
+                        """))
+                .andExpect(status().isCreated())
+                .andExpect(content().json("""
+                        {"id": "00000000-0000-0000-0000-000000000011", "name": "escumadeira",
+                         "pluralName": "escumadeiras", "amount": 85, "own": true}
+                        """, true));
+        assertThat(CALLERS).containsExactly(SIGNED_IN);
+    }
+
+    @Test
+    void addingAnInvalidMeasureIsABadRequestProblem() throws Exception {
+        mvc.perform(post("/api/foods/" + RICE_ID + "/measures").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"name": "escumadeira", "pluralName": "escumadeiras", "amount": 0}
+                        """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("A household measure must be worth more than zero"));
+    }
+
+    @Test
+    void addingAMeasureToAnUnknownFoodIsANotFoundProblem() throws Exception {
+        UUID unknown = UUID.randomUUID();
+
+        mvc.perform(post("/api/foods/" + unknown + "/measures").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"name": "fatia", "pluralName": "fatias", "amount": 25}
+                        """))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Food not found: " + unknown));
+    }
+
+    @Test
+    void listsTheMeasuresOfAFood() throws Exception {
+        mvc.perform(get("/api/foods/" + RICE_ID + "/measures"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("""
+                        [{"id": "00000000-0000-0000-0000-000000000010", "name": "colher de sopa", "amount": 25, "own": false}]
+                        """));
+        mvc.perform(get("/api/foods/00000000-0000-0000-0000-000000000099/measures"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+    }
+
+    @Test
+    void removesAMeasureOfTheUser() throws Exception {
+        mvc.perform(delete("/api/foods/" + RICE_ID + "/measures/" + OWN_MEASURE_ID))
+                .andExpect(status().isNoContent());
+        assertThat(CALLERS).containsExactly(SIGNED_IN);
+    }
+
+    @Test
+    void removingAMeasureThatIsNotOfTheUserIsANotFoundProblem() throws Exception {
+        mvc.perform(delete("/api/foods/" + RICE_ID + "/measures/" + SPOON.id()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Household measure not found: " + SPOON.id()));
     }
 
     @Test

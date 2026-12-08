@@ -27,7 +27,7 @@ class DiaryDayTest {
     @Test
     void offersTheAlternativesOfThePlanSlotOfAnEntry() {
         DiaryEntry rice = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 3, false);
-        Alternative beans = Alternative.of(BEANS, grams("200"));
+        Alternative beans = Alternative.of(BEANS, grams("200"), null);
         DiaryDay day = new DiaryDay(DATE, List.of(rice), Optional.empty(), Map.of(3, new PlanSlot(RICE.getId(), List.of(beans))));
 
         assertThat(day.alternativesOf(rice)).containsExactly(beans);
@@ -39,7 +39,7 @@ class DiaryDayTest {
         DiaryEntry extra = DiaryEntry.log(RICE, DATE, "Almoço", grams("100"));
         DiaryEntry otherSlot = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 1, false);
         DiaryEntry otherFood = DiaryEntry.fromPlan(BEANS, DATE, "Almoço", grams("150"), 3, false);
-        PlanSlot slot = new PlanSlot(RICE.getId(), List.of(Alternative.of(BEANS, grams("200"))));
+        PlanSlot slot = new PlanSlot(RICE.getId(), List.of(Alternative.of(BEANS, grams("200"), null)));
         DiaryDay day = new DiaryDay(DATE, List.of(extra, otherSlot, otherFood), Optional.empty(), Map.of(3, slot));
 
         assertThat(day.alternativesOf(extra)).isEmpty();
@@ -207,7 +207,7 @@ class DiaryDayTest {
     @Test
     void isCompleteWhenEveryEntryThatWasNotSkippedIsEaten() {
         DiaryEntry eatenRice = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("100"), 0, true);
-        DiaryEntry skippedBeans = DiaryEntry.fromPlan(BEANS, DATE, "Almoço", grams("100"), 1, false).withQuantity(grams("0"));
+        DiaryEntry skippedBeans = DiaryEntry.fromPlan(BEANS, DATE, "Almoço", grams("100"), 1, false).withQuantity(grams("0"), null);
         DiaryEntry extra = DiaryEntry.log(BEANS, DATE, "Lanche", grams("50"));
 
         assertThat(new DiaryDay(DATE, List.of(eatenRice, skippedBeans, extra)).status()).isEqualTo(DayStatus.COMPLETE);
@@ -224,7 +224,7 @@ class DiaryDayTest {
     @Test
     void isNotMarkedWhenNothingWasEaten() {
         DiaryEntry riceNotYet = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("100"), 0, false);
-        DiaryEntry skippedEaten = DiaryEntry.fromPlan(BEANS, DATE, "Almoço", grams("100"), 1, true).withQuantity(grams("0"));
+        DiaryEntry skippedEaten = DiaryEntry.fromPlan(BEANS, DATE, "Almoço", grams("100"), 1, true).withQuantity(grams("0"), null);
 
         assertThat(new DiaryDay(DATE, List.of(riceNotYet)).status()).isEqualTo(DayStatus.NOT_MARKED);
         assertThat(new DiaryDay(DATE, List.of(skippedEaten)).status()).isEqualTo(DayStatus.NOT_MARKED);
@@ -232,8 +232,8 @@ class DiaryDayTest {
     }
 
     private static DiaryDay dayWithAdjustedSkippedAndExtra(Optional<Macros> targets) {
-        DiaryEntry adjusted = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 0, false).withQuantity(grams("250"));
-        DiaryEntry skipped = DiaryEntry.fromPlan(BEANS, DATE, "Jantar", grams("100"), 1, false).withQuantity(grams("0"));
+        DiaryEntry adjusted = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 0, false).withQuantity(grams("250"), null);
+        DiaryEntry skipped = DiaryEntry.fromPlan(BEANS, DATE, "Jantar", grams("100"), 1, false).withQuantity(grams("0"), null);
         DiaryEntry extra = DiaryEntry.log(BEANS, DATE, "Lanche", grams("50"));
         return new DiaryDay(DATE, List.of(adjusted, skipped, extra), targets);
     }

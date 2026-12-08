@@ -46,7 +46,7 @@ class FillDayFromPlanService implements FillDayFromPlanUseCase {
         for (PlannedMeal meal : plan.getMeals()) {
             for (PlannedItem item : meal.items()) {
                 Food food = foods.get(item.foodId());
-                diaryEntryRepository.save(userId, DiaryEntry.fromPlan(food, date, meal.name(), item.quantity(), slot, eaten));
+                diaryEntryRepository.save(userId, DiaryEntry.fromPlan(food, date, meal.name(), item.quantity(), item.measure(), slot, eaten));
                 slot++;
             }
         }

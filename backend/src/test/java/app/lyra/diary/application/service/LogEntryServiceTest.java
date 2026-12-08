@@ -3,7 +3,10 @@ package app.lyra.diary.application.service;
 import app.lyra.diary.application.port.in.LogEntryUseCase.LogEntryCommand;
 import app.lyra.diary.domain.DiaryEntry;
 import app.lyra.food.application.port.in.FindFoodUseCase;
+import app.lyra.food.application.port.in.FindMeasuresUseCase;
 import app.lyra.food.domain.Food;
+import app.lyra.food.domain.HouseholdMeasure;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.FoodNotFoundException;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
@@ -14,6 +17,9 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
+import java.util.Map;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -27,13 +33,16 @@ class LogEntryServiceTest {
             new Nutrients(new BigDecimal("128.2585"), new BigDecimal("2.5208"), new BigDecimal("28.0598"),
                     new BigDecimal("0.227"), null, null));
 
+    private static final FindMeasuresUseCase RICE_SPOON = (userId, ids) -> Map.of(RICE.getId(), List.of(
+            new HouseholdMeasure(UUID.randomUUID(), RICE.getId(), new Measure("colher de sopa", "colheres de sopa", new BigDecimal("25")), false)));
+
     private final InMemoryDiaryEntryRepository repository = new InMemoryDiaryEntryRepository();
 
     @Test
     void savesAnEntryWithACopyOfTheFood() {
-        LogEntryService service = new LogEntryService((userId, id) -> RICE, repository);
+        LogEntryService service = new LogEntryService((userId, id) -> RICE, RICE_SPOON, repository);
 
-        DiaryEntry entry = service.log(USER, new LogEntryCommand(DATE, "Almoço", RICE.getId(), grams("150")));
+        DiaryEntry entry = service.log(USER, new LogEntryCommand(DATE, "Almoço", RICE.getId(), grams("150"), null));
 
         assertThat(entry.getFoodId()).isEqualTo(RICE.getId());
         assertThat(entry.getFoodName()).isEqualTo("Arroz");
@@ -42,12 +51,33 @@ class LogEntryServiceTest {
     }
 
     @Test
+    void savesTheStoredMeasureChosenByName() {
+        LogEntryService service = new LogEntryService((userId, id) -> RICE, RICE_SPOON, repository);
+
+        DiaryEntry entry = service.log(USER, new LogEntryCommand(DATE, "Almoço", RICE.getId(), grams("50"), "Colher de Sopa"));
+
+        assertThat(entry.getMeasure()).isEqualTo(new Measure("colher de sopa", "colheres de sopa", new BigDecimal("25")));
+        assertThat(repository.findById(USER, entry.getId()).orElseThrow().getMeasure()).isEqualTo(entry.getMeasure());
+    }
+
+    @Test
+    void savesNothingWhenTheFoodHasNoMeasureWithThatName() {
+        LogEntryService service = new LogEntryService((userId, id) -> RICE, RICE_SPOON, repository);
+        LogEntryCommand command = new LogEntryCommand(DATE, "Almoço", RICE.getId(), grams("50"), "fatia");
+
+        assertThatThrownBy(() -> service.log(USER, command))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("Arroz has no measure named fatia");
+        assertThat(repository.findByDate(USER, DATE)).isEmpty();
+    }
+
+    @Test
     void savesNothingWhenTheFoodDoesNotExist() {
         FindFoodUseCase unknownFood = (userId, id) -> {
             throw new FoodNotFoundException(id);
         };
-        LogEntryService service = new LogEntryService(unknownFood, repository);
-        LogEntryCommand command = new LogEntryCommand(DATE, "Almoço", RICE.getId(), grams("150"));
+        LogEntryService service = new LogEntryService(unknownFood, RICE_SPOON, repository);
+        LogEntryCommand command = new LogEntryCommand(DATE, "Almoço", RICE.getId(), grams("150"), null);
 
         assertThatThrownBy(() -> service.log(USER, command)).isInstanceOf(FoodNotFoundException.class);
         assertThat(repository.findByDate(USER, DATE)).isEmpty();
@@ -55,9 +85,9 @@ class LogEntryServiceTest {
 
     @Test
     void savesNothingWhenTheUnitIsNotTheFoodUnit() {
-        LogEntryService service = new LogEntryService((userId, id) -> RICE, repository);
+        LogEntryService service = new LogEntryService((userId, id) -> RICE, RICE_SPOON, repository);
         Quantity milliliters = new Quantity(new BigDecimal("150"), MeasurementUnit.MILLILITER);
-        LogEntryCommand command = new LogEntryCommand(DATE, "Almoço", RICE.getId(), milliliters);
+        LogEntryCommand command = new LogEntryCommand(DATE, "Almoço", RICE.getId(), milliliters, null);
 
         assertThatThrownBy(() -> service.log(USER, command)).isInstanceOf(InvalidInputException.class);
         assertThat(repository.findByDate(USER, DATE)).isEmpty();

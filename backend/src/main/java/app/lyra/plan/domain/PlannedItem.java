@@ -1,12 +1,13 @@
 package app.lyra.plan.domain;
 
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.Quantity;
 import app.lyra.shared.domain.InvalidInputException;
 
 import java.util.List;
 import java.util.UUID;
 
-public record PlannedItem(UUID foodId, Quantity quantity, List<PlannedAlternative> alternatives) {
+public record PlannedItem(UUID foodId, Quantity quantity, Measure measure, List<PlannedAlternative> alternatives) {
 
     private static final int MAX_ALTERNATIVES = 10;
 
@@ -27,7 +28,11 @@ public record PlannedItem(UUID foodId, Quantity quantity, List<PlannedAlternativ
         }
     }
 
+    public PlannedItem(UUID foodId, Quantity quantity, List<PlannedAlternative> alternatives) {
+        this(foodId, quantity, null, alternatives);
+    }
+
     public PlannedItem(UUID foodId, Quantity quantity) {
-        this(foodId, quantity, List.of());
+        this(foodId, quantity, null, List.of());
     }
 }

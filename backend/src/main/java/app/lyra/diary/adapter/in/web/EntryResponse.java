@@ -15,6 +15,7 @@ record EntryResponse(
         UUID foodId,
         String foodName,
         QuantityJson quantity,
+        MeasureJson measure,
         MacrosJson macros,
         Origin origin,
         PlannedResponse planned,
@@ -27,7 +28,8 @@ record EntryResponse(
 
     static EntryResponse from(DiaryEntry entry, List<Alternative> alternatives) {
         return new EntryResponse(entry.getId(), entry.getDate(), entry.getMealName(), entry.getFoodId(),
-                entry.getFoodName(), QuantityJson.from(entry.getQuantity()), MacrosJson.from(entry.macros()),
+                entry.getFoodName(), QuantityJson.from(entry.getQuantity()), MeasureJson.from(entry.getMeasure()),
+                MacrosJson.from(entry.macros()),
                 entry.origin(), entry.getPlanned().map(PlannedResponse::from).orElse(null), entry.isEaten(),
                 alternatives.stream().map(AlternativeResponse::from).toList());
     }

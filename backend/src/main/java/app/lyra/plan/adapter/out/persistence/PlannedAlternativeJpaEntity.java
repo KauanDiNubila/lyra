@@ -28,4 +28,7 @@ class PlannedAlternativeJpaEntity {
     private BigDecimal quantityAmount;
     @Enumerated(EnumType.STRING)
     private MeasurementUnit quantityUnit;
+    private String measureName;
+    private String measurePluralName;
+    private BigDecimal measureAmount;
 }

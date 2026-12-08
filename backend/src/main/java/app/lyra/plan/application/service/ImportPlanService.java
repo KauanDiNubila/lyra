@@ -1,16 +1,22 @@
 package app.lyra.plan.application.service;
 
+import app.lyra.food.application.port.in.AddMeasureUseCase;
 import app.lyra.food.application.port.in.FindCatalogFoodUseCase;
+import app.lyra.food.application.port.in.FindMeasuresUseCase;
 import app.lyra.food.application.port.in.FindOrCreateCustomFoodUseCase;
 import app.lyra.food.application.port.in.FindTacoFoodUseCase;
 import app.lyra.food.application.port.in.LookupFoodByBarcodeUseCase;
+import app.lyra.food.domain.HouseholdMeasure;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.ProductNotFoundException;
 import app.lyra.plan.application.port.in.CreatePlanUseCase;
 import app.lyra.plan.application.port.in.ImportPlanUseCase;
 import app.lyra.plan.domain.DietPlan;
 import app.lyra.plan.domain.PlanFile;
+import app.lyra.plan.domain.PlanFileAlternative;
 import app.lyra.plan.domain.PlanFileFood;
 import app.lyra.plan.domain.PlanFileItem;
+import app.lyra.plan.domain.PlanFileMeal;
 import app.lyra.plan.domain.PlannedAlternative;
 import app.lyra.plan.domain.PlannedItem;
 import app.lyra.plan.domain.PlannedMeal;
@@ -33,6 +39,8 @@ class ImportPlanService implements ImportPlanUseCase {
     private final FindCatalogFoodUseCase findCatalogFood;
     private final LookupFoodByBarcodeUseCase lookupFoodByBarcode;
     private final FindOrCreateCustomFoodUseCase findOrCreateCustomFood;
+    private final FindMeasuresUseCase findMeasures;
+    private final AddMeasureUseCase addMeasure;
     private final CreatePlanUseCase createPlan;
 
     @Override
@@ -41,6 +49,14 @@ class ImportPlanService implements ImportPlanUseCase {
         Map<PlanFileFood, UUID> foodIds = new HashMap<>();
         for (PlanFileFood food : file.foods()) {
             foodIds.put(food, foodIdOf(userId, food));
+        }
+        for (PlanFileMeal meal : file.meals()) {
+            for (PlanFileItem item : meal.items()) {
+                addMissingMeasure(userId, foodIds.get(item.food()), item.measure());
+                for (PlanFileAlternative alternative : item.alternatives()) {
+                    addMissingMeasure(userId, foodIds.get(alternative.food()), alternative.measure());
+                }
+            }
         }
         List<PlannedMeal> meals = file.meals().stream()
                 .map(meal -> new PlannedMeal(meal.name(), meal.time(),
@@ -64,6 +80,16 @@ class ImportPlanService implements ImportPlanUseCase {
         };
     }
 
+    private void addMissingMeasure(UserId userId, UUID foodId, Measure measure) {
+        if (measure == null) {
+            return;
+        }
+        List<HouseholdMeasure> existing = findMeasures.findMeasures(userId, List.of(foodId)).getOrDefault(foodId, List.of());
+        if (HouseholdMeasure.named(existing, measure.name()).isEmpty()) {
+            addMeasure.add(userId, foodId, measure);
+        }
+    }
+
     private UUID productIdOf(UserId userId, PlanFileFood.Product product) {
         try {
             return lookupFoodByBarcode.lookup(userId, product.barcode()).getId();
@@ -74,8 +100,8 @@ class ImportPlanService implements ImportPlanUseCase {
 
     private static PlannedItem plannedItemOf(PlanFileItem item, Map<PlanFileFood, UUID> foodIds) {
         List<PlannedAlternative> alternatives = item.alternatives().stream()
-                .map(alternative -> new PlannedAlternative(foodIds.get(alternative.food()), alternative.quantity()))
+                .map(alternative -> new PlannedAlternative(foodIds.get(alternative.food()), alternative.quantity(), alternative.measure()))
                 .toList();
-        return new PlannedItem(foodIds.get(item.food()), item.quantity(), alternatives);
+        return new PlannedItem(foodIds.get(item.food()), item.quantity(), item.measure(), alternatives);
     }
 }

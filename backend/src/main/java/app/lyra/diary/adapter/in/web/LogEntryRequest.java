@@ -6,7 +6,7 @@ import app.lyra.shared.domain.InvalidInputException;
 import java.time.LocalDate;
 import java.util.UUID;
 
-record LogEntryRequest(UUID foodId, String mealName, QuantityJson quantity) {
+record LogEntryRequest(UUID foodId, String mealName, QuantityJson quantity, MeasureJson measure) {
 
     LogEntryCommand toCommand(LocalDate date) {
         if (foodId == null) {
@@ -15,6 +15,6 @@ record LogEntryRequest(UUID foodId, String mealName, QuantityJson quantity) {
         if (quantity == null) {
             throw new InvalidInputException("quantity is required");
         }
-        return new LogEntryCommand(date, mealName, foodId, quantity.toDomain());
+        return new LogEntryCommand(date, mealName, foodId, quantity.toDomain(), MeasureJson.nameOf(measure));
     }
 }

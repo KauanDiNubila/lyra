@@ -4,6 +4,7 @@ import app.lyra.diary.application.port.out.DiaryEntryRepository;
 import app.lyra.diary.domain.DiaryEntry;
 import app.lyra.diary.domain.Macros;
 import app.lyra.diary.domain.Planned;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.Quantity;
 import app.lyra.shared.domain.UserId;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -137,6 +139,11 @@ class DiaryEntryPersistenceAdapter implements DiaryEntryRepository {
         entity.setSodium(nutrients.sodium());
         entity.setQuantityAmount(entry.getQuantity().amount());
         entity.setQuantityUnit(entry.getQuantity().unit());
+        if (entry.getMeasure() != null) {
+            entity.setMeasureName(entry.getMeasure().name());
+            entity.setMeasurePluralName(entry.getMeasure().pluralName());
+            entity.setMeasureAmount(entry.getMeasure().amount());
+        }
         entry.getPlanned().ifPresent(planned -> setPlanned(entity, planned));
         entity.setEaten(entry.isEaten());
         return entity;
@@ -147,6 +154,11 @@ class DiaryEntryPersistenceAdapter implements DiaryEntryRepository {
         entity.setPlannedFoodName(planned.foodName());
         entity.setPlannedQuantityAmount(planned.quantity().amount());
         entity.setPlannedQuantityUnit(planned.quantity().unit());
+        if (planned.measure() != null) {
+            entity.setPlannedMeasureName(planned.measure().name());
+            entity.setPlannedMeasurePluralName(planned.measure().pluralName());
+            entity.setPlannedMeasureAmount(planned.measure().amount());
+        }
         entity.setPlannedKcal(planned.macros().kcal());
         entity.setPlannedProtein(planned.macros().protein());
         entity.setPlannedCarbohydrate(planned.macros().carbohydrate());
@@ -165,6 +177,7 @@ class DiaryEntryPersistenceAdapter implements DiaryEntryRepository {
                 new Nutrients(entity.getKcal(), entity.getProtein(), entity.getCarbohydrate(), entity.getFat(),
                         entity.getFiber(), entity.getSodium()),
                 new Quantity(entity.getQuantityAmount(), entity.getQuantityUnit()),
+                measureOf(entity.getMeasureName(), entity.getMeasurePluralName(), entity.getMeasureAmount()),
                 toPlanned(entity),
                 entity.isEaten());
     }
@@ -177,8 +190,13 @@ class DiaryEntryPersistenceAdapter implements DiaryEntryRepository {
                 entity.getPlannedFoodId(),
                 entity.getPlannedFoodName(),
                 new Quantity(entity.getPlannedQuantityAmount(), entity.getPlannedQuantityUnit()),
+                measureOf(entity.getPlannedMeasureName(), entity.getPlannedMeasurePluralName(), entity.getPlannedMeasureAmount()),
                 new Macros(entity.getPlannedKcal(), entity.getPlannedProtein(), entity.getPlannedCarbohydrate(),
                         entity.getPlannedFat()),
                 entity.getPlannedSlot());
+    }
+
+    private static Measure measureOf(String name, String pluralName, BigDecimal amount) {
+        return name == null ? null : new Measure(name, pluralName, amount);
     }
 }

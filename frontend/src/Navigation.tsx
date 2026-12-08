@@ -1,5 +1,5 @@
 import { MotionConfig, motion } from 'motion/react'
-import { CalendarIcon, PlanIcon, ProfileIcon, WeightIcon } from './NavIcons.tsx'
+import { CalendarIcon, PlanIcon, ProfileIcon, SummaryIcon, WeightIcon } from './NavIcons.tsx'
 import { AccountMenu } from './session/AccountMenu.tsx'
 import type { User } from './session/sessionApi.ts'
 import type { ThemeChoice } from './theme.ts'
@@ -7,6 +7,7 @@ import type { Tab } from './useHashTab.ts'
 
 const NAV: { tab: Tab; label: string; icon: typeof PlanIcon; onlyOnPhone?: boolean }[] = [
   { tab: 'hoje', label: 'Hoje', icon: CalendarIcon },
+  { tab: 'resumo', label: 'Resumo', icon: SummaryIcon },
   { tab: 'plano', label: 'Plano', icon: PlanIcon },
   { tab: 'peso', label: 'Peso', icon: WeightIcon },
   { tab: 'perfil', label: 'Perfil', icon: ProfileIcon, onlyOnPhone: true },
@@ -14,7 +15,7 @@ const NAV: { tab: Tab; label: string; icon: typeof PlanIcon; onlyOnPhone?: boole
 
 const LINK =
   'relative isolate flex items-center font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-(--glass-pill-foreground)'
-const PHONE_LINK = `${LINK} flex-1 flex-col gap-0.5 rounded-full px-4 py-2 text-xs`
+const PHONE_LINK = `${LINK} min-w-0 flex-1 flex-col gap-0.5 rounded-full px-1 py-2 text-xs`
 const SIDEBAR_LINK = `${LINK} gap-3 rounded-xl px-3 py-2.5 text-sm hover:bg-muted`
 
 function NavLinks({ tab, isSidebar }: { tab: Tab; isSidebar: boolean }) {

@@ -28,8 +28,8 @@ class ReplacePlanService implements ReplacePlanUseCase {
                             PlanPeriod period) {
         planRepository.lockPlanChanges(userId);
         DietPlan plan = planRepository.findById(userId, id).orElseThrow(() -> new PlanNotFoundException(id));
-        DietPlan changed = plan.withContent(name, targets, meals).withPeriod(period);
-        foodChecker.check(userId, changed);
+        DietPlan changed = foodChecker.checked(userId, plan.withContent(name, targets, meals).withPeriod(period),
+                plan::storedMeasuresOf);
         planRepository.save(userId, changed);
         return changed;
     }

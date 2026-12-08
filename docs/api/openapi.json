@@ -1773,6 +1773,81 @@
         }
       }
     },
+    "/api/diary/summary" : {
+      "get" : {
+        "tags" : [ "diary-controller" ],
+        "operationId" : "getSummary",
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiarySummaryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/diary/days" : {
       "get" : {
         "tags" : [ "diary-controller" ],
@@ -1850,6 +1925,219 @@
           }
         }
       }
+    },
+    "/api/foods/{foodId}/measures" : {
+      "post" : {
+        "tags" : [ "food-controller" ],
+        "operationId" : "addMeasure",
+        "parameters" : [ {
+          "name" : "foodId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MeasureRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeasureResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get" : {
+        "tags" : [ "food-controller" ],
+        "operationId" : "measures",
+        "parameters" : [ {
+          "name" : "foodId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MeasureResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/foods/{foodId}/measures/{measureId}" : {
+      "delete" : {
+        "tags" : [ "food-controller" ],
+        "operationId" : "removeMeasure",
+        "parameters" : [ {
+          "name" : "foodId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "measureId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
     }
   },
   "components" : {
@@ -1910,6 +2198,9 @@
           },
           "quantity" : {
             "$ref" : "#/components/schemas/QuantityJson"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -1928,6 +2219,9 @@
             "items" : {
               "$ref" : "#/components/schemas/PlanAlternativeRequest"
             }
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -2015,6 +2309,9 @@
           },
           "quantity" : {
             "$ref" : "#/components/schemas/QuantityJson"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -2036,6 +2333,9 @@
             "items" : {
               "$ref" : "#/components/schemas/PlanAlternativeResponse"
             }
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -2097,6 +2397,9 @@
           },
           "quantity" : {
             "$ref" : "#/components/schemas/QuantityJson"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -2138,6 +2441,9 @@
             "items" : {
               "$ref" : "#/components/schemas/PlanFileAlternativeJson"
             }
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -2259,6 +2565,12 @@
           },
           "nutrients" : {
             "$ref" : "#/components/schemas/NutrientsJson"
+          },
+          "measures" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MeasureResponse"
+            }
           }
         }
       },
@@ -2338,6 +2650,9 @@
             "items" : {
               "$ref" : "#/components/schemas/AlternativeResponse"
             }
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -2356,6 +2671,9 @@
           },
           "macros" : {
             "$ref" : "#/components/schemas/MacrosJson"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -2374,6 +2692,9 @@
           },
           "macros" : {
             "$ref" : "#/components/schemas/MacrosJson"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -2463,6 +2784,9 @@
           },
           "quantity" : {
             "$ref" : "#/components/schemas/QuantityJson"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -2481,6 +2805,9 @@
           },
           "eaten" : {
             "type" : "boolean"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/MeasureJson"
           }
         }
       },
@@ -2557,6 +2884,12 @@
             "items" : {
               "$ref" : "#/components/schemas/ExportWeightJson"
             }
+          },
+          "measures" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExportOwnMeasureJson"
+            }
           }
         }
       },
@@ -2594,6 +2927,9 @@
           },
           "quantityUnit" : {
             "type" : "string"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/ExportMeasureJson"
           }
         }
       },
@@ -2638,6 +2974,9 @@
           },
           "eaten" : {
             "type" : "boolean"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/ExportMeasureJson"
           }
         }
       },
@@ -2680,6 +3019,9 @@
             "items" : {
               "$ref" : "#/components/schemas/ExportAlternativeJson"
             }
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/ExportMeasureJson"
           }
         }
       },
@@ -2787,6 +3129,9 @@
           "slot" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "measure" : {
+            "$ref" : "#/components/schemas/ExportMeasureJson"
           }
         }
       },
@@ -2802,6 +3147,64 @@
           }
         }
       },
+      "DiarySummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "loggedDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "plannedDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "eatenTotal" : {
+            "$ref" : "#/components/schemas/MacrosJson"
+          },
+          "plannedTotal" : {
+            "$ref" : "#/components/schemas/MacrosJson"
+          },
+          "eatenAverage" : {
+            "$ref" : "#/components/schemas/MacrosJson"
+          },
+          "plannedAverage" : {
+            "$ref" : "#/components/schemas/MacrosJson"
+          },
+          "days" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SummaryDay"
+            }
+          }
+        }
+      },
+      "SummaryDay" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "COMPLETE", "PARTIAL", "NOT_MARKED" ]
+          },
+          "eaten" : {
+            "$ref" : "#/components/schemas/MacrosJson"
+          },
+          "planned" : {
+            "$ref" : "#/components/schemas/MacrosJson"
+          }
+        }
+      },
       "DayStatusResponse" : {
         "type" : "object",
         "properties" : {
@@ -2812,6 +3215,91 @@
           "status" : {
             "type" : "string",
             "enum" : [ "COMPLETE", "PARTIAL", "NOT_MARKED" ]
+          }
+        }
+      },
+      "MeasureResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "pluralName" : {
+            "type" : "string"
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "own" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MeasureRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "pluralName" : {
+            "type" : "string"
+          },
+          "amount" : {
+            "type" : "number"
+          }
+        }
+      },
+      "MeasureJson" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "pluralName" : {
+            "type" : "string"
+          },
+          "amount" : {
+            "type" : "number"
+          }
+        }
+      },
+      "ExportMeasureJson" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "pluralName" : {
+            "type" : "string"
+          },
+          "amount" : {
+            "type" : "number"
+          }
+        }
+      },
+      "ExportOwnMeasureJson" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "foodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "pluralName" : {
+            "type" : "string"
+          },
+          "amount" : {
+            "type" : "number"
           }
         }
       }

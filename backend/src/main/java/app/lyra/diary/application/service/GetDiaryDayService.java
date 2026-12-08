@@ -57,7 +57,7 @@ class GetDiaryDayService implements GetDiaryDayUseCase {
             PlannedItem item = items.get(slot);
             if (!item.alternatives().isEmpty()) {
                 List<Alternative> alternatives = item.alternatives().stream()
-                        .map(alternative -> Alternative.of(foods.get(alternative.foodId()), alternative.quantity()))
+                        .map(alternative -> Alternative.of(foods.get(alternative.foodId()), alternative.quantity(), alternative.measure()))
                         .toList();
                 planSlots.put(slot, new PlanSlot(item.foodId(), alternatives));
             }

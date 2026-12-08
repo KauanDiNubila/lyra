@@ -5,6 +5,7 @@ import app.lyra.food.domain.Barcode;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodSearchQuery;
 import app.lyra.food.domain.FoodSource;
+import app.lyra.food.domain.HouseholdMeasure;
 import app.lyra.food.domain.SearchText;
 import app.lyra.shared.domain.UserId;
 
@@ -25,7 +26,11 @@ class InMemoryFoodRepository implements FoodRepository {
         }
     }
 
+    private record StoredMeasure(UserId owner, HouseholdMeasure measure) {
+    }
+
     private final List<Stored> foods = new ArrayList<>();
+    private final List<StoredMeasure> measures = new ArrayList<>();
 
     @Override
     public void save(UserId owner, Food food) {
@@ -104,6 +109,43 @@ class InMemoryFoodRepository implements FoodRepository {
                 .map(Stored::food)
                 .sorted(Comparator.comparing(Food::getName).thenComparing(Food::getId))
                 .toList();
+    }
+
+    @Override
+    public List<HouseholdMeasure> findMeasures(UserId user, Collection<UUID> foodIds) {
+        return measures.stream()
+                .filter(stored -> foodIds.contains(stored.measure().foodId()))
+                .filter(stored -> stored.owner() == null || stored.owner().equals(user))
+                .map(stored -> new HouseholdMeasure(stored.measure().id(), stored.measure().foodId(), stored.measure().measure(),
+                        user.equals(stored.owner())))
+                .sorted(Comparator.comparing((HouseholdMeasure measure) -> measure.measure().amount())
+                        .thenComparing(measure -> measure.measure().name()))
+                .toList();
+    }
+
+    @Override
+    public List<HouseholdMeasure> findOwnMeasures(UserId owner) {
+        return measures.stream()
+                .filter(stored -> owner.equals(stored.owner()))
+                .map(StoredMeasure::measure)
+                .sorted(Comparator.comparing((HouseholdMeasure measure) -> measure.foodId())
+                        .thenComparing(measure -> measure.measure().name()))
+                .toList();
+    }
+
+    @Override
+    public void saveMeasure(UserId owner, HouseholdMeasure measure) {
+        measures.add(new StoredMeasure(owner, measure));
+    }
+
+    @Override
+    public boolean deleteMeasure(UserId owner, UUID foodId, UUID measureId) {
+        return measures.removeIf(stored -> owner.equals(stored.owner()) && stored.measure().foodId().equals(foodId)
+                && stored.measure().id().equals(measureId));
+    }
+
+    void seedMeasure(HouseholdMeasure measure) {
+        measures.add(new StoredMeasure(null, measure));
     }
 
     List<Food> all() {

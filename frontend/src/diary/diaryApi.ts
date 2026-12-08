@@ -1,5 +1,5 @@
 import { ApiError, ensureOk, readJson, send } from '../http.ts'
-import type { Quantity } from '../foods/foodApi.ts'
+import type { Measure, Quantity } from '../foods/foodApi.ts'
 
 export type Macros = {
   kcal: number
@@ -14,6 +14,7 @@ export type Planned = {
   foodId: string
   foodName: string
   quantity: Quantity
+  measure?: Measure | null
   macros: Macros
 }
 
@@ -21,6 +22,7 @@ export type Alternative = {
   foodId: string
   foodName: string
   quantity: Quantity
+  measure?: Measure | null
   macros: Macros
 }
 
@@ -31,6 +33,7 @@ export type DiaryEntry = {
   foodId: string
   foodName: string
   quantity: Quantity
+  measure?: Measure | null
   macros: Macros
   origin: Origin
   planned: Planned | null
@@ -68,6 +71,7 @@ export type NewEntry = {
 export type EntryChange = {
   foodId?: string
   quantity?: Quantity
+  measure?: Measure | null
   mealName?: string
   eaten?: boolean
 }
@@ -82,6 +86,30 @@ export type DayStatusOfDate = {
 export async function fetchDayStatuses(from: string, to: string, signal: AbortSignal): Promise<DayStatusOfDate[]> {
   const response = await send(`/api/diary/days?from=${from}&to=${to}`, { signal })
   return readJson<DayStatusOfDate[]>(response)
+}
+
+export type SummaryDay = {
+  date: string
+  status: DayStatus
+  eaten: Macros
+  planned: Macros
+}
+
+export type DiarySummary = {
+  from: string
+  to: string
+  loggedDays: number
+  plannedDays: number
+  eatenTotal: Macros
+  plannedTotal: Macros
+  eatenAverage: Macros
+  plannedAverage: Macros
+  days: SummaryDay[]
+}
+
+export async function fetchSummary(from: string, to: string, signal: AbortSignal): Promise<DiarySummary> {
+  const response = await send(`/api/diary/summary?from=${from}&to=${to}`, { signal })
+  return readJson<DiarySummary>(response)
 }
 
 export async function fetchDay(date: string, signal: AbortSignal): Promise<DiaryDay> {
