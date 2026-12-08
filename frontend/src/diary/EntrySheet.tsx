@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ErrorAlert } from '@/components/ErrorAlert'
-import { PANEL_SHEET_CLASS } from '@/components/phoneSheet'
+import { SHEET_WITH_SEARCH_STEP_CLASS } from '@/components/phoneSheet'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,7 +41,7 @@ export function EntrySheet({ entry, isOpen, onClose, onChanged }: Props) {
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side={side} className={PANEL_SHEET_CLASS}>
+      <SheetContent side={side} className={SHEET_WITH_SEARCH_STEP_CLASS}>
         {entry && <EntryForm key={entry.id} entry={entry} onChanged={onChanged} />}
       </SheetContent>
     </Sheet>

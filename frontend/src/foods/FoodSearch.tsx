@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Search } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Badge } from '@/components/ui/badge'
@@ -17,6 +17,8 @@ const SOURCE_LABELS: Record<Food['source'], string | null> = {
   CATALOG: 'Marca',
 }
 
+const NO_FOODS: Food[] = []
+
 type Props = {
   query: string
   onQueryChange: (query: string) => void
@@ -26,7 +28,10 @@ type Props = {
 
 export function FoodSearch({ query, onQueryChange, onSelect, whenEmpty }: Props) {
   const { search, reload } = useFoodSearch(query)
-  const foods = search.status === 'success' ? search.data : []
+  const isLoading = search.status === 'loading'
+  const [lastFoods, setLastFoods] = useState(NO_FOODS)
+  const foods = search.status === 'success' ? search.data : isLoading ? lastFoods : NO_FOODS
+  if (foods !== lastFoods) setLastFoods(foods)
 
   return (
     <div className="flex flex-col gap-3">
@@ -36,16 +41,18 @@ export function FoodSearch({ query, onQueryChange, onSelect, whenEmpty }: Props)
           aria-label="Buscar alimento"
           type="search"
           placeholder="Ex.: arroz cozido"
-          className="pl-9"
+          className="pr-9 pl-9"
           autoFocus
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
         />
+        {isLoading && (
+          <Spinner className="absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" aria-label="Buscando alimentos" />
+        )}
       </div>
       {search.status === 'idle' && (
         <p className="text-sm text-muted-foreground">Digite pelo menos {MIN_QUERY_LENGTH} letras para buscar.</p>
       )}
-      {search.status === 'loading' && <Spinner className="mx-auto my-4 size-5 text-muted-foreground" aria-label="Buscando alimentos" />}
       {search.status === 'error' && (
         <div className="flex flex-col gap-2">
           <ErrorAlert title="Não foi possível buscar">{search.message}</ErrorAlert>

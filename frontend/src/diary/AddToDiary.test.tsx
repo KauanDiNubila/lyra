@@ -57,6 +57,35 @@ describe('adding a food to a meal', () => {
     expect(within(sheet).getByText(/tabelas nutricionais publicadas por cada marca/)).toBeInTheDocument()
   })
 
+  it('keeps the last results on screen while the next search loads', async () => {
+    serve()
+    const sheet = await openAddTo('Jantar')
+    const searchbox = within(sheet).getByRole('searchbox', { name: 'Buscar alimento' })
+
+    fireEvent.change(searchbox, { target: { value: 'arroz' } })
+    await within(sheet).findByRole('button', { name: /^Arroz, tipo 1, cozido/ })
+    fireEvent.change(searchbox, { target: { value: 'whopper' } })
+
+    expect(within(sheet).getByLabelText('Buscando alimentos')).toBeInTheDocument()
+    expect(within(sheet).getByRole('button', { name: /^Arroz, tipo 1, cozido/ })).toBeInTheDocument()
+    await within(sheet).findByRole('button', { name: /^Whopper \(Burger King\)/ })
+    expect(within(sheet).queryByRole('button', { name: /^Arroz, tipo 1, cozido/ })).not.toBeInTheDocument()
+  })
+
+  it('does not bring back old results after the search is cleared', async () => {
+    serve()
+    const sheet = await openAddTo('Jantar')
+    const searchbox = within(sheet).getByRole('searchbox', { name: 'Buscar alimento' })
+
+    fireEvent.change(searchbox, { target: { value: 'arroz' } })
+    await within(sheet).findByRole('button', { name: /^Arroz, tipo 1, cozido/ })
+    fireEvent.change(searchbox, { target: { value: '' } })
+    fireEvent.change(searchbox, { target: { value: 'whopper' } })
+
+    expect(within(sheet).queryByRole('button', { name: /^Arroz, tipo 1, cozido/ })).not.toBeInTheDocument()
+    await within(sheet).findByRole('button', { name: /^Whopper \(Burger King\)/ })
+  })
+
   it('searches, picks the food and logs it in the meal of the card', async () => {
     serve()
     const sheet = await openAddTo('Jantar')
