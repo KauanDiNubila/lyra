@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ErrorAlert } from '@/components/ErrorAlert'
+import { SEARCH_SHEET_CLASS } from '@/components/phoneSheet'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -34,7 +35,7 @@ export function AddSheet({ date, mealName, isOpen, mealNames, onClose, onAdded }
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side={side}
-        className="glass overflow-y-auto border-0 bg-(--glass-surface) [--glass-tint:var(--glass-sheet)] data-[side=bottom]:mx-auto data-[side=bottom]:h-[calc(var(--visual-height,100dvh)*0.9)] data-[side=bottom]:max-w-lg data-[side=bottom]:rounded-t-3xl data-[side=bottom]:pb-[max(1rem,env(safe-area-inset-bottom))] data-[side=right]:w-full data-[side=right]:sm:max-w-md"
+        className={SEARCH_SHEET_CLASS}
       >
         <SheetHeader className="pb-0">
           <SheetTitle className="text-lg">Adicionar ao diário</SheetTitle>
