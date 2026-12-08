@@ -34,7 +34,7 @@ export function AddSheet({ date, mealName, isOpen, mealNames, onClose, onAdded }
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side={side}
-        className="glass overflow-y-auto border-0 bg-(--glass-surface) [--glass-tint:var(--glass-sheet)] data-[side=bottom]:mx-auto data-[side=bottom]:max-w-lg data-[side=bottom]:rounded-t-3xl data-[side=bottom]:pb-[max(1rem,env(safe-area-inset-bottom))] data-[side=right]:w-full data-[side=right]:sm:max-w-md"
+        className="glass overflow-y-auto border-0 bg-(--glass-surface) [--glass-tint:var(--glass-sheet)] data-[side=bottom]:mx-auto data-[side=bottom]:h-[calc(var(--visual-height,100dvh)*0.9)] data-[side=bottom]:max-w-lg data-[side=bottom]:rounded-t-3xl data-[side=bottom]:pb-[max(1rem,env(safe-area-inset-bottom))] data-[side=right]:w-full data-[side=right]:sm:max-w-md"
       >
         <SheetHeader className="pb-0">
           <SheetTitle className="text-lg">Adicionar ao diário</SheetTitle>
