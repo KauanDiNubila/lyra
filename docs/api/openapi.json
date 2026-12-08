@@ -3162,6 +3162,10 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "plannedDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "eatenTotal" : {
             "$ref" : "#/components/schemas/MacrosJson"
           },

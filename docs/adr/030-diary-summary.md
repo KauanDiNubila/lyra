@@ -32,10 +32,12 @@ Opção 1.
   - `from`, `to`;
   - `loggedDays`: dias com pelo menos uma entrada marcada como comida (estado `COMPLETE` ou `PARTIAL` da ADR-022);
   - `eatenTotal` e `plannedTotal`: soma do consumido (`eatenTotal` de cada dia) e do planejado (`plannedTotal`, a cópia do plano guardada em cada entrada) só nos dias registrados;
-  - `eatenAverage` e `plannedAverage`: esses totais divididos por `loggedDays`, ou zero sem dias registrados;
+  - `plannedDays`: quantos dos dias registrados têm pelo menos uma entrada vinda do plano;
+  - `eatenAverage`: o consumido dividido por `loggedDays`; `plannedAverage`: o planejado dividido por `plannedDays`. Zero quando o divisor é zero;
   - `days`: `[{ date, status, eaten, planned }]` dos dias com entradas, em ordem de data.
 - Os mesmos limites da ADR-022: `from` depois de `to` ou mais de 62 dias responde `400`.
 - Só os dias registrados entram nos totais e nas médias. Um dia preenchido pelo plano e não marcado não diz o que foi comido, e somar o plano dele deixaria a comparação injusta.
+- Um dia registrado sem plano (só extras) entra no consumido, mas não divide a média do plano: contado como "plano zero", ele faria o período parecer acima do plano. O total do período só é comparado com o plano quando todos os dias registrados têm um.
 - A conta fica num objeto de domínio, `DiarySummary`, sobre os `DiaryDay` que `ListDiaryDaysUseCase` já monta.
 - A comparação usa o planejado guardado em cada entrada ([ADR-003](003-nutrient-snapshot-on-log.md)), então trocar de plano não muda semanas passadas.
 - No front, uma aba nova **Resumo**, depois de Hoje. Ela escolhe entre **Semana** (segunda a domingo) e **Mês**, com setas para os períodos anteriores, e mostra:

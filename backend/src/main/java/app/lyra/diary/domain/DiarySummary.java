@@ -21,6 +21,10 @@ public record DiarySummary(LocalDate from, LocalDate to, List<DiaryDay> days) {
         return loggedDayList().size();
     }
 
+    public int plannedDays() {
+        return (int) loggedDayList().stream().filter(DiaryDay::hasPlan).count();
+    }
+
     public Macros eatenTotal() {
         return loggedDayList().stream().map(DiaryDay::eatenTotal).reduce(Macros.ZERO, Macros::plus);
     }
@@ -30,15 +34,14 @@ public record DiarySummary(LocalDate from, LocalDate to, List<DiaryDay> days) {
     }
 
     public Macros eatenAverage() {
-        return averageOf(eatenTotal());
+        return averageOf(eatenTotal(), loggedDays());
     }
 
     public Macros plannedAverage() {
-        return averageOf(plannedTotal());
+        return averageOf(plannedTotal(), plannedDays());
     }
 
-    private Macros averageOf(Macros total) {
-        int count = loggedDays();
+    private static Macros averageOf(Macros total, int count) {
         return count == 0 ? Macros.ZERO : total.dividedBy(count);
     }
 

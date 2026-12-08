@@ -50,6 +50,19 @@ class DiarySummaryTest {
     }
 
     @Test
+    void averagesThePlanOnlyOverTheDaysThatHaveOne() {
+        DiaryDay planned = day(MONDAY, DiaryEntry.fromPlan(RICE, MONDAY, "Almoço", grams("200"), 0, true));
+        DiaryDay extraOnly = day(MONDAY.plusDays(1), DiaryEntry.log(RICE, MONDAY.plusDays(1), "Lanche", grams("100")));
+
+        DiarySummary summary = new DiarySummary(MONDAY, SUNDAY, List.of(planned, extraOnly));
+
+        assertThat(summary.loggedDays()).isEqualTo(2);
+        assertThat(summary.plannedDays()).isEqualTo(1);
+        assertThat(summary.eatenAverage().kcal()).isEqualByComparingTo("150");
+        assertThat(summary.plannedAverage().kcal()).isEqualByComparingTo("200");
+    }
+
+    @Test
     void isAllZeroWithoutLoggedDays() {
         DiarySummary summary = new DiarySummary(MONDAY, SUNDAY, List.of());
 
