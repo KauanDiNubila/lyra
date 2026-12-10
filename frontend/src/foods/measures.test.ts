@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { rice } from '../diary/testSupport.ts'
 import { defaultQuantity, sameMeasure, switchMeasure, toAmount, toCount } from './measures.ts'
 
 const slice = { name: 'fatia', pluralName: 'fatias', amount: 25 }
@@ -27,13 +28,12 @@ describe('household measure arithmetic', () => {
   })
 
   it('starts a food in one unit or slice, and in its own unit otherwise', () => {
-    const food = { id: 'bread', name: 'Pão', source: 'TACO' as const, referenceAmount: { amount: 100, unit: 'GRAM' as const }, nutrients: { kcal: 0, protein: 0, carbohydrate: 0, fat: 0, fiber: null, sodium: null } }
     const spoon = { id: 's', own: false, name: 'colher de sopa', pluralName: 'colheres de sopa', amount: 25 }
     const unit = { id: 'u', own: false, name: 'unidade', pluralName: 'unidades', amount: 355 }
-    expect(defaultQuantity({ ...food, measures: [spoon, { ...slice, id: 'f', own: false }, unit] })).toEqual({ amount: 355, measure: { name: 'unidade', pluralName: 'unidades', amount: 355 } })
-    expect(defaultQuantity({ ...food, measures: [spoon, { ...slice, id: 'f', own: false }] })).toEqual({ amount: 25, measure: slice })
-    expect(defaultQuantity({ ...food, measures: [spoon] })).toEqual({ amount: 100, measure: null })
-    expect(defaultQuantity(food)).toEqual({ amount: 100, measure: null })
+    expect(defaultQuantity({ ...rice, measures: [spoon, { ...slice, id: 'f', own: false }, unit] })).toEqual({ amount: 355, measure: { name: 'unidade', pluralName: 'unidades', amount: 355 } })
+    expect(defaultQuantity({ ...rice, measures: [spoon, { ...slice, id: 'f', own: false }] })).toEqual({ amount: 25, measure: slice })
+    expect(defaultQuantity({ ...rice, measures: [spoon] })).toEqual({ amount: 100, measure: null })
+    expect(defaultQuantity(rice)).toEqual({ amount: 100, measure: null })
   })
 
   it('compares measures by name, ignoring case', () => {
