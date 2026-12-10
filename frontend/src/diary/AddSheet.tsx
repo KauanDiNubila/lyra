@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ErrorAlert } from '@/components/ErrorAlert'
-import { SEARCH_SHEET_CLASS } from '@/components/phoneSheet'
+import { ADD_SHEET_CLASS } from '@/components/phoneSheet'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
@@ -39,7 +39,7 @@ export function AddSheet({ date, mealName, isOpen, mealNames, onClose, onAdded }
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side={side}
-        className={SEARCH_SHEET_CLASS}
+        className={ADD_SHEET_CLASS}
       >
         <AddForm date={date} initialMeal={mealName} mealNames={mealNames} onAdded={onAdded} />
       </SheetContent>
@@ -60,6 +60,7 @@ function AddForm({ date, initialMeal, mealNames, onAdded }: { date: string; init
   const [chosen, setChosen] = useState<Food | null>(null)
   const [isSearchFocused, setIsSearchFocused] = useState(false)
   const isSearching = !chosen && tab === 'search' && (isSearchFocused || query !== '')
+  const fillSheet = isSearching && 'min-h-0 flex-1'
 
   const quickAddButton = (
     <Button type="button" variant="outline" onClick={() => setTab('quick')}>
@@ -68,19 +69,19 @@ function AddForm({ date, initialMeal, mealNames, onAdded }: { date: string; init
   )
 
   return (
-    <div data-searching={isSearching} className={cn('flex flex-col gap-4', isSearching && 'min-h-0 flex-1')}>
+    <div data-searching={isSearching} className={cn('flex flex-col gap-4', fillSheet)}>
       <SheetHeader className="pb-0">
         <SheetTitle className="text-lg">Adicionar ao diário</SheetTitle>
         <SheetDescription className={cn(isSearching && 'sr-only')}>
           Busque o alimento, leia o código de barras ou digite os valores.
         </SheetDescription>
       </SheetHeader>
-      <div className={cn('flex flex-col gap-4 px-4', isSearching && 'min-h-0 flex-1')}>
+      <div className={cn('flex flex-col gap-4 px-4', fillSheet)}>
         <MealSelect id="add-meal" value={mealName} mealNames={mealNames} onChange={setMealName} />
         {chosen ? (
           <QuantityStep date={date} food={chosen} mealName={mealName} onBack={() => setChosen(null)} onAdded={onAdded} />
         ) : (
-          <Tabs value={tab} onValueChange={(value) => isTab(value) && setTab(value)} className={cn('gap-3', isSearching && 'min-h-0 flex-1')}>
+          <Tabs value={tab} onValueChange={(value) => isTab(value) && setTab(value)} className={cn('gap-3', fillSheet)}>
             <TabsList className="w-full">
               <TabsTrigger value="search">Buscar</TabsTrigger>
               <TabsTrigger value="barcode">Código</TabsTrigger>
@@ -89,7 +90,7 @@ function AddForm({ date, initialMeal, mealNames, onAdded }: { date: string; init
             <TabsContent
               value="search"
               className="flex min-h-0 flex-col"
-              onFocus={(event) => setIsSearchFocused(event.target.matches('[type=search]'))}
+              onFocus={() => setIsSearchFocused(true)}
               onBlur={() => setIsSearchFocused(false)}
             >
               <FoodSearch
