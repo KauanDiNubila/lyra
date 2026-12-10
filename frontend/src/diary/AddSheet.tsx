@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ErrorAlert } from '@/components/ErrorAlert'
-import { SEARCH_SHEET_CLASS } from '@/components/phoneSheet'
+import { ADD_SHEET_CLASS } from '@/components/phoneSheet'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -38,12 +39,8 @@ export function AddSheet({ date, mealName, isOpen, mealNames, onClose, onAdded }
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side={side}
-        className={SEARCH_SHEET_CLASS}
+        className={ADD_SHEET_CLASS}
       >
-        <SheetHeader className="pb-0">
-          <SheetTitle className="text-lg">Adicionar ao diário</SheetTitle>
-          <SheetDescription>Busque o alimento, leia o código de barras ou digite os valores.</SheetDescription>
-        </SheetHeader>
         <AddForm date={date} initialMeal={mealName} mealNames={mealNames} onAdded={onAdded} />
       </SheetContent>
     </Sheet>
@@ -61,6 +58,9 @@ function AddForm({ date, initialMeal, mealNames, onAdded }: { date: string; init
   const [tab, setTab] = useState<Tab>('search')
   const [query, setQuery] = useState('')
   const [chosen, setChosen] = useState<Food | null>(null)
+  const [isSearchFocused, setIsSearchFocused] = useState(false)
+  const isSearching = !chosen && tab === 'search' && (isSearchFocused || query !== '')
+  const fillSheet = isSearching && 'min-h-0 flex-1'
 
   const quickAddButton = (
     <Button type="button" variant="outline" onClick={() => setTab('quick')}>
@@ -69,39 +69,53 @@ function AddForm({ date, initialMeal, mealNames, onAdded }: { date: string; init
   )
 
   return (
-    <div className="flex flex-col gap-4 px-4">
-      <MealSelect id="add-meal" value={mealName} mealNames={mealNames} onChange={setMealName} />
-      {chosen ? (
-        <QuantityStep date={date} food={chosen} mealName={mealName} onBack={() => setChosen(null)} onAdded={onAdded} />
-      ) : (
-        <Tabs value={tab} onValueChange={(value) => isTab(value) && setTab(value)} className="gap-3">
-          <TabsList className="w-full">
-            <TabsTrigger value="search">Buscar</TabsTrigger>
-            <TabsTrigger value="barcode">Código</TabsTrigger>
-            <TabsTrigger value="quick">Rápido</TabsTrigger>
-          </TabsList>
-          <TabsContent value="search">
-            <FoodSearch
-              query={query}
-              onQueryChange={setQuery}
-              onSelect={setChosen}
-              whenEmpty={
-                <div className="flex flex-col items-center gap-2 rounded-xl border bg-card p-4 text-center">
-                  <p className="text-sm font-medium">Nenhum alimento encontrado</p>
-                  <p className="text-sm text-muted-foreground">Digite os valores da embalagem e ele fica salvo para a próxima vez.</p>
-                  {quickAddButton}
-                </div>
-              }
-            />
-          </TabsContent>
-          <TabsContent value="barcode">
-            <BarcodeLookup onFound={setChosen} whenNotFound={quickAddButton} />
-          </TabsContent>
-          <TabsContent value="quick">
-            <QuickAddForm date={date} mealName={mealName} initialName={query.trim()} onAdded={onAdded} />
-          </TabsContent>
-        </Tabs>
-      )}
+    <div data-searching={isSearching} className={cn('flex flex-col gap-4', fillSheet)}>
+      <SheetHeader className="pb-0">
+        <SheetTitle className="text-lg">Adicionar ao diário</SheetTitle>
+        <SheetDescription className={cn(isSearching && 'sr-only')}>
+          Busque o alimento, leia o código de barras ou digite os valores.
+        </SheetDescription>
+      </SheetHeader>
+      <div className={cn('flex flex-col gap-4 px-4', fillSheet)}>
+        <MealSelect id="add-meal" value={mealName} mealNames={mealNames} onChange={setMealName} />
+        {chosen ? (
+          <QuantityStep date={date} food={chosen} mealName={mealName} onBack={() => setChosen(null)} onAdded={onAdded} />
+        ) : (
+          <Tabs value={tab} onValueChange={(value) => isTab(value) && setTab(value)} className={cn('gap-3', fillSheet)}>
+            <TabsList className="w-full">
+              <TabsTrigger value="search">Buscar</TabsTrigger>
+              <TabsTrigger value="barcode">Código</TabsTrigger>
+              <TabsTrigger value="quick">Rápido</TabsTrigger>
+            </TabsList>
+            <TabsContent
+              value="search"
+              className="flex min-h-0 flex-col"
+              onFocus={() => setIsSearchFocused(true)}
+              onBlur={() => setIsSearchFocused(false)}
+            >
+              <FoodSearch
+                fillHeight={isSearching}
+                query={query}
+                onQueryChange={setQuery}
+                onSelect={setChosen}
+                whenEmpty={
+                  <div className="flex flex-col items-center gap-2 rounded-xl border bg-card p-4 text-center">
+                    <p className="text-sm font-medium">Nenhum alimento encontrado</p>
+                    <p className="text-sm text-muted-foreground">Digite os valores da embalagem e ele fica salvo para a próxima vez.</p>
+                    {quickAddButton}
+                  </div>
+                }
+              />
+            </TabsContent>
+            <TabsContent value="barcode">
+              <BarcodeLookup onFound={setChosen} whenNotFound={quickAddButton} />
+            </TabsContent>
+            <TabsContent value="quick">
+              <QuickAddForm date={date} mealName={mealName} initialName={query.trim()} onAdded={onAdded} />
+            </TabsContent>
+          </Tabs>
+        )}
+      </div>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { calls, fetchMock } from '../session/testSupport.ts'
 import { TodayPage } from './TodayPage.tsx'
@@ -89,6 +89,28 @@ describe('adding a food to a meal', () => {
 
     expect(within(sheet).queryByRole('button', { name: /^Arroz, tipo 1, cozido/ })).not.toBeInTheDocument()
     await within(sheet).findByRole('button', { name: /^Whopper \(Burger King\)/ })
+  })
+
+  it('hides the sheet description while a search is being typed or shown', async () => {
+    serve()
+    const sheet = await openAddTo('Jantar')
+    const searchbox = within(sheet).getByRole('searchbox', { name: 'Buscar alimento' })
+    const description = within(sheet).getByText(/Busque o alimento/)
+
+    act(() => searchbox.focus())
+    expect(description).toHaveClass('sr-only')
+
+    fireEvent.change(searchbox, { target: { value: 'arroz' } })
+    act(() => searchbox.blur())
+    expect(description).toHaveClass('sr-only')
+
+    fireEvent.change(searchbox, { target: { value: '' } })
+    expect(description).not.toHaveClass('sr-only')
+
+    act(() => searchbox.focus())
+    fireEvent.change(searchbox, { target: { value: 'arroz' } })
+    fireEvent.click(await within(sheet).findByRole('button', { name: /^Arroz, tipo 1, cozido/ }))
+    expect(within(sheet).getByText(/Busque o alimento/)).not.toHaveClass('sr-only')
   })
 
   it('searches, picks the food and logs it in the meal of the card', async () => {
