@@ -65,7 +65,7 @@ Opção 1.
 
 - No editor do plano e na edição de uma entrada do diário, a quantidade tem um seletor de medida ("g" e as medidas do alimento) e o número fica nessa medida. O stepper anda de uma em uma medida.
 - A quantidade aparece como "3 fatias (75 g)". Sem medida, como hoje.
-- Ao adicionar um alimento ao diário, colocar no plano ou trocar por um alimento da busca, quem tem "unidade" ou "fatia" começa nela, com 1 (havendo as duas, vale a unidade). Colheres e demais medidas começam em grama. O que já está no plano ou no diário mantém a quantidade guardada. A tela de adicionar também tem o seletor.
+- Ao adicionar um alimento ao diário, colocar no plano ou trocar por um alimento da busca, quem tem "unidade", "fatia", "lata" ou "garrafa" começa nela, com 1 (havendo mais de uma, vale a primeira dessa ordem). Colheres e demais medidas começam em grama. O que já está no plano ou no diário mantém a quantidade guardada. A tela de adicionar também tem o seletor.
 - Trocar de medida arredonda para um número inteiro, no mínimo 1, e a quantidade em grama acompanha: 100 g de ovo viram 2 unidades (90 g). O número fracionado continua aceito quando digitado. O arredondamento parte sempre do último valor digitado ou carregado, e voltar para a medida dele devolve o valor exato.
 - Ao adicionar, editar e montar o plano, o peso fica ao lado do número de medidas ("= 45g"). Enter no formulário de medida nova cria a medida, sem salvar a tela de fora.
 - Na ficha do alimento, o usuário vê as medidas e cria ou apaga as suas.

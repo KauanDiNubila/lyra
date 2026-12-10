@@ -36,6 +36,15 @@ describe('household measure arithmetic', () => {
     expect(defaultQuantity(rice)).toEqual({ amount: 100, measure: null })
   })
 
+  it('starts a drink in one can, then in one bottle', () => {
+    const can = { id: 'l', own: false, name: 'lata', pluralName: 'latas', amount: 350 }
+    const bottle = { id: 'g', own: false, name: 'garrafa', pluralName: 'garrafas', amount: 500 }
+    const cup = { id: 'c', own: false, name: 'copo americano', pluralName: 'copos americanos', amount: 150 }
+    expect(defaultQuantity({ ...rice, measures: [cup, bottle, can] })).toEqual({ amount: 350, measure: { name: 'lata', pluralName: 'latas', amount: 350 } })
+    expect(defaultQuantity({ ...rice, measures: [cup, bottle] })).toEqual({ amount: 500, measure: { name: 'garrafa', pluralName: 'garrafas', amount: 500 } })
+    expect(defaultQuantity({ ...rice, measures: [cup] })).toEqual({ amount: 100, measure: null })
+  })
+
   it('compares measures by name, ignoring case', () => {
     expect(sameMeasure(slice, { ...slice, name: 'Fatia', amount: 30 })).toBe(true)
     expect(sameMeasure(slice, { ...slice, name: 'unidade' })).toBe(false)
