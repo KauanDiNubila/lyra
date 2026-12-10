@@ -14,7 +14,7 @@ export function measureValue({ name, pluralName, amount }: Measure): Measure {
 
 export function defaultQuantity(food: Food): { amount: number; measure: Measure | null } {
   const named = (name: string) => food.measures?.find((measure) => measure.name.toLowerCase() === name)
-  const found = named('unidade') ?? named('fatia')
+  const found = named('unidade') ?? named('fatia') ?? named('lata') ?? named('garrafa')
   if (!found) return { amount: food.referenceAmount.amount, measure: null }
   return { amount: found.amount, measure: measureValue(found) }
 }
