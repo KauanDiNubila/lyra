@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { sameMeasure, toAmount, toCount } from './measures.ts'
+import { rice } from '../diary/testSupport.ts'
+import { defaultQuantity, sameMeasure, switchMeasure, toAmount, toCount } from './measures.ts'
 
 const slice = { name: 'fatia', pluralName: 'fatias', amount: 25 }
 
@@ -16,6 +17,32 @@ describe('household measure arithmetic', () => {
   it('keeps the food unit without a measure', () => {
     expect(toCount(75, null)).toBe(75)
     expect(toAmount(75, null)).toBe(75)
+  })
+
+  it('rounds to a whole number of measures when switching, never below one', () => {
+    const egg = { name: 'unidade', pluralName: 'unidades', amount: 45 }
+    expect(switchMeasure(100, egg)).toBe(90)
+    expect(switchMeasure(10, egg)).toBe(45)
+    expect(switchMeasure(0, egg)).toBe(0)
+    expect(switchMeasure(100, null)).toBe(100)
+  })
+
+  it('starts a food in one unit or slice, and in its own unit otherwise', () => {
+    const spoon = { id: 's', own: false, name: 'colher de sopa', pluralName: 'colheres de sopa', amount: 25 }
+    const unit = { id: 'u', own: false, name: 'unidade', pluralName: 'unidades', amount: 355 }
+    expect(defaultQuantity({ ...rice, measures: [spoon, { ...slice, id: 'f', own: false }, unit] })).toEqual({ amount: 355, measure: { name: 'unidade', pluralName: 'unidades', amount: 355 } })
+    expect(defaultQuantity({ ...rice, measures: [spoon, { ...slice, id: 'f', own: false }] })).toEqual({ amount: 25, measure: slice })
+    expect(defaultQuantity({ ...rice, measures: [spoon] })).toEqual({ amount: 100, measure: null })
+    expect(defaultQuantity(rice)).toEqual({ amount: 100, measure: null })
+  })
+
+  it('starts a drink in one can, then in one bottle', () => {
+    const can = { id: 'l', own: false, name: 'lata', pluralName: 'latas', amount: 350 }
+    const bottle = { id: 'g', own: false, name: 'garrafa', pluralName: 'garrafas', amount: 500 }
+    const cup = { id: 'c', own: false, name: 'copo americano', pluralName: 'copos americanos', amount: 150 }
+    expect(defaultQuantity({ ...rice, measures: [cup, bottle, can] })).toEqual({ amount: 350, measure: { name: 'lata', pluralName: 'latas', amount: 350 } })
+    expect(defaultQuantity({ ...rice, measures: [cup, bottle] })).toEqual({ amount: 500, measure: { name: 'garrafa', pluralName: 'garrafas', amount: 500 } })
+    expect(defaultQuantity({ ...rice, measures: [cup] })).toEqual({ amount: 100, measure: null })
   })
 
   it('compares measures by name, ignoring case', () => {

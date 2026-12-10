@@ -30,7 +30,7 @@ class HouseholdMeasureService implements FindMeasuresUseCase, ListOwnMeasuresUse
 
     @Override
     public Map<UUID, List<HouseholdMeasure>> findMeasures(UserId userId, Collection<UUID> foodIds) {
-        return foodRepository.findMeasures(userId, foodIds).stream()
+        return HouseholdMeasure.preferOwn(foodRepository.findMeasures(userId, foodIds)).stream()
                 .collect(Collectors.groupingBy(HouseholdMeasure::foodId));
     }
 

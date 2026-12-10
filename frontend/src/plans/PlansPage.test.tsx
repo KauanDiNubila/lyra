@@ -8,6 +8,8 @@ import { bulking, cutting, summary } from './testSupport.ts'
 
 const potato = { ...rice, id: 'potato', name: 'Batata, inglesa, cozida' }
 const spoon = { name: 'colher', pluralName: 'colheres', amount: 25 }
+const unit = { name: 'unidade', pluralName: 'unidades', amount: 45 }
+const egg = { ...rice, id: 'egg', name: 'Ovo cozido', measures: [{ id: 'egg-unit', own: false, ...unit }] }
 
 function serve(plans: PlanSummary[] = [summary(bulking), summary(cutting)]) {
   fetchMock.mockImplementation(async (url, init) => {
@@ -15,7 +17,7 @@ function serve(plans: PlanSummary[] = [summary(bulking), summary(cutting)]) {
     const method = init?.method ?? 'GET'
     if (path === '/api/plans' && method === 'GET') return jsonResponse(plans)
     if (path.endsWith('/measures')) return jsonResponse(path === '/api/foods/rice/measures' ? [{ id: 'm-spoon', own: false, ...spoon }] : [])
-    if (path.startsWith('/api/foods?query=')) return jsonResponse(path.includes('batata') ? [potato] : [rice])
+    if (path.startsWith('/api/foods?query=')) return jsonResponse(path.includes('batata') ? [potato] : path.includes('ovo') ? [egg] : [rice])
     if (method === 'DELETE') return new Response(null, { status: 204 })
     if (path === '/api/plans/plan-1') return jsonResponse(cutting)
     return jsonResponse(cutting, method === 'POST' ? 201 : 200)
@@ -179,6 +181,24 @@ describe('the plan editor', () => {
     const item = body('/api/plans/plan-1', 'PUT').meals[0].items[0]
     expect(item.quantity).toEqual({ amount: 100, unit: 'GRAM' })
     expect(item.measure).toEqual(spoon)
+  })
+
+  it('adds a food with a unit as one unit and shows its weight', async () => {
+    serve()
+    render(<PlansPage />)
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Editar' }))[0])
+    const form = await screen.findByRole('form', { name: 'Plano' })
+
+    fireEvent.click(within(form).getAllByRole('button', { name: 'Adicionar alimento' })[0])
+    fireEvent.change(within(form).getByRole('searchbox', { name: 'Buscar alimento' }), { target: { value: 'ovo' } })
+    fireEvent.click(await within(form).findByRole('button', { name: /^Ovo cozido/ }))
+    expect(within(form).getByLabelText('Quantidade de Ovo cozido (unidades)')).toHaveValue(1)
+    expect(within(form).getByText('= 45g')).toBeInTheDocument()
+    type(form, 'Quantidade de Ovo cozido (unidades)', '2')
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar plano' }))
+
+    await waitFor(() => expect(calls('/api/plans/plan-1', 'PUT')).toHaveLength(1))
+    expect(body('/api/plans/plan-1', 'PUT').meals[0].items.at(-1)).toMatchObject({ foodId: 'egg', quantity: { amount: 90, unit: 'GRAM' }, measure: unit })
   })
 
   it('builds the time options only once a time select opens', async () => {

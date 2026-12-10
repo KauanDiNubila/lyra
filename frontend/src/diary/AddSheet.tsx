@@ -12,9 +12,12 @@ import { BarcodeLookup } from '../foods/BarcodeLookup.tsx'
 import type { Food } from '../foods/foodApi.ts'
 import { FoodSearch } from '../foods/FoodSearch.tsx'
 import { formatMacros, quantityLabel } from '../foods/formatNutrients.ts'
+import { MeasurePicker } from '../foods/MeasurePicker.tsx'
+import { defaultQuantity } from '../foods/measures.ts'
+import { MeasureWeight } from '../foods/MeasureWeight.tsx'
+import { useMeasuredAmount } from '../foods/useMeasuredAmount.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { addEntry } from './diaryApi.ts'
-import { parseNumber } from '../numbers.ts'
 import { buildNewEntry } from './entryChange.ts'
 import { MealSelect } from './MealSelect.tsx'
 import { QuickAddForm } from './QuickAddForm.tsx'
@@ -112,9 +115,10 @@ type QuantityStepProps = {
 }
 
 function QuantityStep({ date, food, mealName, onBack, onAdded }: QuantityStepProps) {
-  const [amountText, setAmountText] = useState(String(food.referenceAmount.amount))
+  const start = defaultQuantity(food)
+  const { amount, measure, countText, typeCount, changeMeasure } = useMeasuredAmount(start.amount, start.measure)
   const { run, isRunning, error } = useSubmit()
-  const entry = buildNewEntry(food, parseNumber(amountText), mealName)
+  const entry = buildNewEntry(food, amount, mealName, measure)
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -132,17 +136,23 @@ function QuantityStep({ date, food, mealName, onBack, onAdded }: QuantityStepPro
       </div>
       {error && <ErrorAlert title="Não foi possível adicionar">{error}</ErrorAlert>}
       <Field>
-        <FieldLabel htmlFor="add-amount">{quantityLabel(food.referenceAmount.unit)}</FieldLabel>
-        <Input
-          id="add-amount"
-          type="number"
-          inputMode="decimal"
-          min={0}
-          step="any"
-          autoFocus
-          value={amountText}
-          onChange={(event) => setAmountText(event.target.value)}
-        />
+        <FieldLabel htmlFor="add-amount">{measure ? `Quantidade (${measure.pluralName})` : quantityLabel(food.referenceAmount.unit)}</FieldLabel>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            id="add-amount"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="any"
+            autoFocus
+            className="min-w-0 flex-1"
+            value={countText}
+            onFocus={(event) => event.target.select()}
+            onChange={(event) => typeCount(event.target.value)}
+          />
+          <MeasurePicker foodId={food.id} foodName={food.name} unit={food.referenceAmount.unit} value={measure} onChange={changeMeasure} />
+          <MeasureWeight amount={amount} unit={food.referenceAmount.unit} measure={measure} />
+        </div>
       </Field>
       <Button type="submit" size="lg" disabled={!entry || isRunning}>
         {isRunning && <Spinner aria-hidden />}

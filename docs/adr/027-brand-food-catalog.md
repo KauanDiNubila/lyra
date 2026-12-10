@@ -35,7 +35,9 @@ Opção 1.
 ### Escopo
 
 - Entram itens **com marca e tabela oficial brasileira**: o cardápio inteiro das redes que publicam a tabela, e produtos embalados cujo fabricante publica os valores.
-- As primeiras redes são **Burger King** e **McDonald's**, com tudo o que as tabelas oficiais trazem (sanduíches, acompanhamentos, bebidas, sobremesas, café da manhã), Produtos embalados só entram quando o fabricante publica a tabela; os da dieta de 2.700 kcal (Rap10, Dr. Peanut, Growth) não têm tabela no site do fabricante e ficam como alimento personalizado por enquanto.
+- As primeiras redes são **Burger King** e **McDonald's**, com tudo o que as tabelas oficiais trazem (sanduíches, acompanhamentos, bebidas, sobremesas, café da manhã), Produtos embalados entram pela tabela que o fabricante publica ou pela foto do rótulo (item abaixo); os da dieta de 2.700 kcal (Rap10, Dr. Peanut, Growth) não têm tabela no site do fabricante e ficam como alimento personalizado até alguém trazer a foto do rótulo.
+- Quando o fabricante não publica a tabela num site que se consiga ler, vale a **foto do rótulo** da embalagem, que é a tabela oficial exigida pela Anvisa. A fonte é a foto, nunca um valor digitado por outra pessoa. Ela fica no Open Food Facts (quem tira a foto envia para a página do produto), e o link da foto é o `source_url` da linha. A foto tem de mostrar a tabela inteira e legível, no formato da RDC 429/2020 (com a coluna de 100 g ou 100 ml); tabela borrada, cortada ou no formato anterior não entra.
+- Os primeiros produtos embalados são **refrigerantes**: os da Coca-Cola Brasil pelas tabelas do site da marca (`coca-cola.tsv`) e os da Ambev pelas fotos dos rótulos (`ambev.tsv`), já que os sites da Ambev não deixam ler a tabela. A porção copiada é a da fonte (200 ml, 350 ml ou a coluna de 100 ml do rótulo); lata, garrafa e copo americano são medidas caseiras ([ADR-029](029-household-measures.md)) sobre essa porção.
 - Preparos genéricos sem marca (tilápia grelhada, macarrão cozido) **não** entram: não têm fonte oficial de marca. Continuam como alimento personalizado até uma fonte genérica maior (por exemplo, a TBCA) ser decidida em outra ADR.
 
 ### Arquivos
@@ -45,7 +47,7 @@ Um TSV por marca em `backend/src/main/resources/db/catalog/`, por exemplo `burge
 | Coluna | Conteúdo |
 |---|---|
 | `slug` | identificador estável, minúsculo, com o prefixo da marca e no máximo 42 caracteres (o que cabe em `source_reference` depois de `catalog:`): `bk-whopper`, `mcd-big-mac` |
-| `name` | nome como aparece no cardápio, seguido da marca: `Whopper (Burger King)` |
+| `name` | nome como aparece no cardápio ou no rótulo, seguido da marca: `Whopper (Burger King)`. Quando o nome impresso não é o que se busca, o nome conhecido vai entre parênteses no lugar da marca: `Coca-Cola Sem Açúcar (Coca-Cola Zero)` |
 | `reference_amount`, `reference_unit` | a porção da tabela: `1 PORTION` para um item de restaurante, o volume em `MILLILITER` para uma bebida servida em mais de um tamanho com a mesma tabela, a porção do rótulo (`GRAM` ou `MILLILITER`) para um produto embalado |
 | `kcal`, `protein`, `carbohydrate`, `fat` | obrigatórios |
 | `fiber`, `sodium` | vazios quando a tabela não traz |

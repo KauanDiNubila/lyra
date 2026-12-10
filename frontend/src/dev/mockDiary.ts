@@ -266,6 +266,7 @@ export function searchMockFoods(state: DiaryState, query: string): Food[] {
     .filter((item) => terms.every((term) => normalize(item.name).includes(term)))
     .sort((a, b) => Number(b.source === 'CUSTOM') - Number(a.source === 'CUSTOM') || a.name.length - b.name.length)
     .slice(0, 20)
+    .map((item) => ({ ...item, measures: (state.measures ?? MOCK_MEASURES)[item.id] ?? [] }))
 }
 
 export function lookupMockBarcode(state: DiaryState, code: string): Food | null {
@@ -276,7 +277,7 @@ export function lookupMockBarcode(state: DiaryState, code: string): Food | null 
 }
 
 export function addStored(state: DiaryState, date: string, entry: NewEntry): DiaryEntry {
-  const stored: StoredEntry = { id: `entry-${nextId++}`, date, mealName: entry.mealName, foodId: entry.foodId, quantity: entry.quantity, planned: null, eaten: true }
+  const stored: StoredEntry = { id: `entry-${nextId++}`, date, mealName: entry.mealName, foodId: entry.foodId, quantity: entry.quantity, measure: entry.measure ?? null, planned: null, eaten: true }
   state.entries = [...state.entries, stored]
   return toEntry(state, stored)
 }

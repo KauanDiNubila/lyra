@@ -5,10 +5,12 @@ import { followsPlan, progressOf, showsPlanDifference } from './diaryFormat.ts'
 import type { DayStatusOfDate, DiaryDay } from './diaryApi.ts'
 import { setDesktop, setWide } from '../mediaQueryTestSupport.ts'
 import { TodayPage } from './TodayPage.tsx'
-import { adjustedRice, emptyDay, jsonResponse, lunchRice, macros, planDay, skippedBeans, swappedChicken, zeroMacros } from './testSupport.ts'
+import { adjustedRice, emptyDay, jsonResponse, lunchRice, macros, planDay, skippedBeans, swappedChicken, zeroMacros, rice } from './testSupport.ts'
 
 const TODAY = '2026-11-19'
 const spoon = { name: 'colher', pluralName: 'colheres', amount: 25 }
+const unit = { name: 'unidade', pluralName: 'unidades', amount: 45 }
+const egg = { ...rice, id: 'egg', name: 'Ovo cozido', measures: [{ id: 'egg-unit', own: false, ...unit }] }
 
 type Server = {
   day?: (date: string) => DiaryDay
@@ -21,6 +23,7 @@ function serve({ day = () => planDay, fill = () => jsonResponse(planDay), status
     const path = String(url)
     const method = init?.method ?? 'GET'
     if (path.startsWith('/api/diary/days?')) return jsonResponse(statuses)
+    if (path.startsWith('/api/foods?query=')) return jsonResponse([egg])
     if (path.endsWith('/measures')) return jsonResponse(path === '/api/foods/rice/measures' ? [{ id: 'm-spoon', own: false, ...spoon }] : [])
     if (path.includes('/plan') && method === 'POST') return fill(path)
     if (path.endsWith('/meals/eaten')) return jsonResponse(planDay)
@@ -341,6 +344,29 @@ describe('changing an entry', () => {
     fireEvent.click(await screen.findByRole('option', { name: 'g' }))
 
     expect(within(form).getByLabelText('Quantidade (g)')).toHaveValue(80)
+  })
+
+  it('swaps to a searched food that has a unit starting at one unit', async () => {
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    openEntry('Arroz')
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    fireEvent.click(within(form).getByRole('button', { name: 'Trocar alimento' }))
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar alimento' }), { target: { value: 'ovo' } })
+    fireEvent.click(await screen.findByRole('button', { name: /^Ovo cozido/ }))
+    const swapped = await screen.findByRole('form', { name: 'Editar entrada' })
+    expect(within(swapped).getByLabelText('Quantidade (unidades)')).toHaveValue(1)
+    expect(within(swapped).getByText('= 45g')).toBeInTheDocument()
+    fireEvent.click(within(swapped).getByRole('button', { name: 'Salvar' }))
+
+    await waitFor(() => expect(calls('/api/diary/entries/adjusted-rice', 'PATCH')).toHaveLength(1))
+    expect(JSON.parse(String(calls('/api/diary/entries/adjusted-rice', 'PATCH')[0][1]?.body))).toEqual({
+      foodId: 'egg',
+      quantity: { amount: 45, unit: 'GRAM' },
+      measure: unit,
+    })
   })
 
   it('saves a new quantity and reloads the day', async () => {
