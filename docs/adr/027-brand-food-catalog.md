@@ -36,6 +36,8 @@ Opção 1.
 
 - Entram itens **com marca e tabela oficial brasileira**: o cardápio inteiro das redes que publicam a tabela, e produtos embalados cujo fabricante publica os valores.
 - As primeiras redes são **Burger King** e **McDonald's**, com tudo o que as tabelas oficiais trazem (sanduíches, acompanhamentos, bebidas, sobremesas, café da manhã), Produtos embalados só entram quando o fabricante publica a tabela; os da dieta de 2.700 kcal (Rap10, Dr. Peanut, Growth) não têm tabela no site do fabricante e ficam como alimento personalizado por enquanto.
+- Quando o fabricante não publica a tabela num site que se consiga ler, vale a **foto do rótulo** da embalagem, que é a tabela oficial exigida pela Anvisa. A fonte é a foto, nunca um valor digitado por outra pessoa: uma foto tirada pelo usuário ou a do rótulo no Open Food Facts, que é o `source_url` da linha. A foto tem de mostrar a tabela inteira e legível; rótulo antigo, borrado ou cortado não entra.
+- Os primeiros produtos embalados são **refrigerantes**: os da Coca-Cola Brasil pelas tabelas do site da marca (`coca-cola.tsv`) e os da Ambev pelas fotos dos rótulos (`ambev.tsv`), já que os sites da Ambev não deixam ler a tabela. A porção copiada é a da fonte (200 ml, 350 ml ou a coluna de 100 ml do rótulo); lata, garrafa e copo são medidas caseiras ([ADR-029](029-household-measures.md)) sobre essa porção.
 - Preparos genéricos sem marca (tilápia grelhada, macarrão cozido) **não** entram: não têm fonte oficial de marca. Continuam como alimento personalizado até uma fonte genérica maior (por exemplo, a TBCA) ser decidida em outra ADR.
 
 ### Arquivos
