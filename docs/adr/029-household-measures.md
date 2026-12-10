@@ -34,7 +34,7 @@ Opção 1.
 - No domínio de alimentos, o valor `Measure(name, pluralName, amount)`: `amount` é quanto a medida vale na unidade do alimento (25 g, 200 ml). `name` e `pluralName` têm de 1 a 40 caracteres, porque o plural em português não é regular ("colher de sopa", "colheres de sopa"). `amount` é positivo.
 - `HouseholdMeasure(id, foodId, measure, own)` é uma medida guardada de um alimento; `own` diz se foi o usuário que a criou.
 - Só alimentos em grama ou mililitro têm medidas. Um alimento em porção já é a sua própria medida.
-- `Food` não muda. O caso de uso `FindMeasuresUseCase` devolve, de uma vez para vários alimentos, as medidas visíveis ao usuário: as semeadas e as que ele criou. O nome da medida é único por alimento para cada usuário, sem diferenciar maiúscula.
+- `Food` não muda. O caso de uso `FindMeasuresUseCase` devolve, de uma vez para vários alimentos, as medidas visíveis ao usuário: as semeadas e as que ele criou. O nome da medida é único por alimento para cada usuário, sem diferenciar maiúscula. Quando uma medida semeada depois repete o nome de uma que o usuário já tinha criado, vale a dele e a semeada não aparece para ele.
 - A quantidade continua sendo `Quantity` na unidade do alimento. A medida vai ao lado, como rótulo com o próprio valor: uma cópia de `Measure`. O número de medidas é `quantity / amount` e pode ser fracionado (1,5 fatia).
 - O snapshot existe para que mudar o peso de uma medida depois não altere planos nem dias já registrados, como os nutrientes na [ADR-003](003-nutrient-snapshot-on-log.md).
 
@@ -65,6 +65,9 @@ Opção 1.
 
 - No editor do plano e na edição de uma entrada do diário, a quantidade tem um seletor de medida ("g" e as medidas do alimento) e o número fica nessa medida. O stepper anda de uma em uma medida.
 - A quantidade aparece como "3 fatias (75 g)". Sem medida, como hoje.
+- Ao adicionar um alimento ao diário, colocar no plano ou trocar por um alimento da busca, quem tem "unidade" ou "fatia" começa nela, com 1 (havendo as duas, vale a unidade). Colheres e demais medidas começam em grama. O que já está no plano ou no diário mantém a quantidade guardada. A tela de adicionar também tem o seletor.
+- Trocar de medida arredonda para um número inteiro, no mínimo 1, e a quantidade em grama acompanha: 100 g de ovo viram 2 unidades (90 g). O número fracionado continua aceito quando digitado. O arredondamento parte sempre do último valor digitado ou carregado, e voltar para a medida dele devolve o valor exato.
+- Ao adicionar, editar e montar o plano, o peso fica ao lado do número de medidas ("= 45g"). Enter no formulário de medida nova cria a medida, sem salvar a tela de fora.
 - Na ficha do alimento, o usuário vê as medidas e cria ou apaga as suas.
 
 ## Consequências

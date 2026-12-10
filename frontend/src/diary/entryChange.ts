@@ -55,10 +55,12 @@ export function buildChange(
   return Object.keys(change).length === 0 ? null : change
 }
 
-export function buildNewEntry(food: Food, amount: number | null, mealName: string): NewEntry | null {
+export function buildNewEntry(food: Food, amount: number | null, mealName: string, measure: Measure | null = null): NewEntry | null {
   const meal = mealName.trim()
   if (amount === null || amount <= 0 || meal === '') return null
-  return { foodId: food.id, mealName: meal, quantity: { amount, unit: food.referenceAmount.unit } }
+  const entry: NewEntry = { foodId: food.id, mealName: meal, quantity: { amount, unit: food.referenceAmount.unit } }
+  if (measure) entry.measure = measure
+  return entry
 }
 
 export type QuickFields = {

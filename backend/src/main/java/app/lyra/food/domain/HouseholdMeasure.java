@@ -18,6 +18,16 @@ public record HouseholdMeasure(UUID id, UUID foodId, Measure measure, boolean ow
         return new HouseholdMeasure(UUID.randomUUID(), foodId, measure, true);
     }
 
+    public static List<HouseholdMeasure> preferOwn(List<HouseholdMeasure> measures) {
+        return measures.stream()
+                .filter(measure -> measure.own() || measures.stream().noneMatch(other -> other.replaces(measure)))
+                .toList();
+    }
+
+    private boolean replaces(HouseholdMeasure seeded) {
+        return own && foodId.equals(seeded.foodId) && measure.hasName(seeded.measure.name());
+    }
+
     public static Optional<Measure> named(List<HouseholdMeasure> measures, String name) {
         return measures.stream().map(HouseholdMeasure::measure).filter(measure -> measure.hasName(name)).findFirst();
     }
