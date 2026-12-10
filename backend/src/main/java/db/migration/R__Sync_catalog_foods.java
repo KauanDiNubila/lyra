@@ -31,7 +31,9 @@ public class R__Sync_catalog_foods extends BaseJavaMigration {
 
     static final List<CatalogFile> FILES = List.of(
             new CatalogFile("burger-king.tsv", "bk-"),
-            new CatalogFile("mcdonalds.tsv", "mcd-"));
+            new CatalogFile("mcdonalds.tsv", "mcd-"),
+            new CatalogFile("coca-cola.tsv", "coca-"),
+            new CatalogFile("ambev.tsv", "ambev-"));
 
     static final String HEADER = String.join("\t", "slug", "name", "reference_amount", "reference_unit", "kcal", "protein",
             "carbohydrate", "fat", "fiber", "sodium", "discontinued", "source_url", "checked_on");

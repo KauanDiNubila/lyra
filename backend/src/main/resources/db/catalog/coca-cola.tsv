@@ -1,0 +1,10 @@
+slug	name	reference_amount	reference_unit	kcal	protein	carbohydrate	fat	fiber	sodium	discontinued	source_url	checked_on
+coca-cola-original	Coca-Cola Original	200	MILLILITER	85	0	21	0	0	10	false	https://www.coca-cola.com/br/pt/brands/coca-cola/produtos	2026-12-09
+coca-cola-sem-acucar	Coca-Cola Sem Açúcar	200	MILLILITER	0	0	0	0	0	28	false	https://www.coca-cola.com/br/pt/brands/coca-cola/produtos	2026-12-09
+coca-cola-zero-cafeina	Coca-Cola Zero Açúcar e Zero Cafeína	200	MILLILITER	0	0	0	0	0	24	false	https://www.coca-cola.com/br/pt/brands/coca-cola/produtos	2026-12-09
+coca-fanta-laranja	Fanta Laranja (Coca-Cola)	200	MILLILITER	80	0	20	0	0	24	false	https://www.coca-cola.com/br/pt/brands/fanta/produtos	2026-12-09
+coca-fanta-uva	Fanta Uva (Coca-Cola)	200	MILLILITER	46	0	11	0	0	31	false	https://www.coca-cola.com/br/pt/brands/fanta/produtos	2026-12-09
+coca-sprite	Sprite (Coca-Cola)	200	MILLILITER	81	0	20	0	0	15	false	https://www.coca-cola.com/br/pt/brands/sprite/produtos	2026-12-09
+coca-sprite-sem-acucar	Sprite Sem Açúcar (Coca-Cola)	200	MILLILITER	0	0	0	0	0	31	false	https://www.coca-cola.com/br/pt/brands/sprite/produtos	2026-12-09
+coca-kuat	Kuat Guaraná (Coca-Cola)	350	MILLILITER	91	0	23	0	0	35	false	https://www.coca-cola.com/br/pt/brands/kuat	2026-12-09
+coca-kuat-zero	Kuat Zero Açúcar (Coca-Cola)	350	MILLILITER	0	0	0	0	0	60	false	https://www.coca-cola.com/br/pt/brands/kuat	2026-12-09

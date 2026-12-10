@@ -1,0 +1,4 @@
+slug	name	reference_amount	reference_unit	kcal	protein	carbohydrate	fat	fiber	sodium	discontinued	source_url	checked_on
+ambev-guarana-antarctica	Guaraná Antarctica (Ambev)	100	MILLILITER	30	0	7.3	0	0	8.5	false	https://images.openfoodfacts.org/images/products/789/199/100/0826/nutrition_pt.45.full.jpg	2026-12-09
+ambev-guarana-antarctica-zero	Guaraná Antarctica Zero Açúcar (Ambev)	100	MILLILITER	0	0	0	0	0	8.6	false	https://images.openfoodfacts.org/images/products/789/199/100/0727/nutrition_pt.44.full.jpg	2026-12-09
+ambev-h2oh-limao	H2OH! Limão (Ambev)	100	MILLILITER	0	0	0	0	0	18	false	https://images.openfoodfacts.org/images/products/789/284/081/2423/nutrition_pt.33.full.jpg	2026-12-09
