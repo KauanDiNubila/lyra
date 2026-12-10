@@ -1,12 +1,19 @@
 import { useState } from 'react'
 import { parseNumber } from '../numbers.ts'
 import type { Measure } from './foodApi.ts'
-import { switchMeasure, toAmount, toCount } from './measures.ts'
+import { sameMeasure, switchMeasure, toAmount, toCount } from './measures.ts'
 
-type Measured = { amount: number | null; measure: Measure | null; countText: string }
+type Quantity = { amount: number | null; measure: Measure | null }
 
-function measured(amount: number | null, measure: Measure | null): Measured {
-  return { amount, measure, countText: amount === null ? '' : String(toCount(amount, measure)) }
+type Measured = Quantity & { countText: string; entered: Quantity }
+
+function measured(amount: number | null, measure: Measure | null, entered: Quantity = { amount, measure }): Measured {
+  return { amount, measure, entered, countText: amount === null ? '' : String(toCount(amount, measure)) }
+}
+
+function amountIn(measure: Measure | null, entered: Quantity): number | null {
+  if (entered.amount === null || sameMeasure(measure, entered.measure)) return entered.amount
+  return switchMeasure(entered.amount, measure)
 }
 
 export function useMeasuredAmount(
@@ -27,11 +34,12 @@ export function useMeasuredAmount(
 
   function typeCount(countText: string) {
     const count = parseNumber(countText)
-    apply({ amount: count === null ? null : toAmount(count, state.measure), measure: state.measure, countText })
+    const amount = count === null ? null : toAmount(count, state.measure)
+    apply({ amount, measure: state.measure, countText, entered: { amount, measure: state.measure } })
   }
 
   function changeMeasure(next: Measure | null) {
-    show(state.amount === null ? null : switchMeasure(state.amount, next), next)
+    apply(measured(amountIn(next, state.entered), next, state.entered))
   }
 
   return { ...state, show, typeCount, changeMeasure }
