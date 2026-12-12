@@ -1,4 +1,5 @@
 import { useRef, type ChangeEvent } from 'react'
+import { Lock } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
@@ -58,18 +59,29 @@ export function EditProfilePage({ user, refreshUser }: Props) {
         {remove.error && <ErrorAlert title="Não foi possível remover a foto">{remove.error}</ErrorAlert>}
       </div>
       <dl className="divide-y overflow-hidden rounded-xl border bg-card text-sm">
-        <div className="flex flex-col gap-0.5 px-4 py-3">
-          <dt className="text-xs text-muted-foreground">Nome</dt>
-          <dd>{user.name}</dd>
+        <div className="flex items-center gap-3 px-4 py-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <dt className="text-xs text-muted-foreground">Nome</dt>
+            <dd className="truncate">{user.name}</dd>
+          </div>
+          <Lock aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         </div>
-        <div className="flex flex-col gap-0.5 px-4 py-3">
-          <dt className="text-xs text-muted-foreground">E-mail</dt>
-          <dd>{user.email}</dd>
+        <div className="flex items-center gap-3 px-4 py-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <dt className="text-xs text-muted-foreground">E-mail</dt>
+            <dd className="truncate">{user.email}</dd>
+          </div>
+          <Lock aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         </div>
       </dl>
       <p className="px-1 text-center text-sm text-muted-foreground">
-        Nome e e-mail vêm da conta do Google. Sem foto própria, o Lyra usa a foto dela.
+        Nome e e-mail vêm da conta do Google e só mudam por lá. Sem foto própria, o Lyra usa a foto dela.
       </p>
+      <Button asChild variant="outline">
+        <a href="https://myaccount.google.com/personal-info" target="_blank" rel="noopener noreferrer">
+          Gerenciar conta do Google
+        </a>
+      </Button>
     </div>
   )
 }
