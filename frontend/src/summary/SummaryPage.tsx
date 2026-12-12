@@ -132,6 +132,16 @@ function KcalByDay({ period, days }: { period: Period; days: SummaryDay[] }) {
   const byDate = new Map(days.map((day) => [day.date, day]))
   const highest = Math.max(1, ...days.flatMap((day) => [day.eaten.kcal, day.planned.kcal]))
   const isWeek = period.kind === 'week'
+  const [selected, setSelected] = useState<string | null>(null)
+
+  function describe(date: string): string {
+    const day = byDate.get(date)
+    const eaten = day?.eaten.kcal ?? 0
+    const planned = day?.planned.kcal ?? 0
+    return [formatFullDate(date), eaten > 0 ? formatKcal(eaten) : 'sem registro', planned > 0 ? `plano ${formatKcal(planned)}` : null]
+      .filter(Boolean)
+      .join(', ')
+  }
 
   return (
     <Card className="gap-4 px-5">
@@ -141,17 +151,17 @@ function KcalByDay({ period, days }: { period: Period; days: SummaryDay[] }) {
           const day = byDate.get(date)
           const eaten = day?.eaten.kcal ?? 0
           const planned = day?.planned.kcal ?? 0
-          const description = [
-            formatFullDate(date),
-            eaten > 0 ? formatKcal(eaten) : 'sem registro',
-            planned > 0 ? `plano ${formatKcal(planned)}` : null,
-          ]
-            .filter(Boolean)
-            .join(', ')
+          const description = describe(date)
           return (
-            <li key={date} className="relative flex h-full min-w-0 flex-1 flex-col items-center gap-1">
+            <li key={date} className="relative flex h-full min-w-0 flex-1">
+              <button
+                type="button"
+                aria-pressed={selected === date}
+                onClick={() => setSelected(selected === date ? null : date)}
+                className="flex h-full min-w-0 flex-1 flex-col items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
               <span className="sr-only">{description}</span>
-              <div aria-hidden className="relative w-full flex-1">
+              <div aria-hidden className={`relative w-full flex-1 transition-opacity duration-200 motion-reduce:transition-none ${selected && selected !== date ? 'opacity-40' : ''}`}>
                 {planned > 0 && (
                   <div
                     className="absolute inset-x-0 border-t border-dashed border-muted-foreground"
@@ -167,11 +177,15 @@ function KcalByDay({ period, days }: { period: Period; days: SummaryDay[] }) {
               <span aria-hidden className="h-4 text-[0.65rem] text-muted-foreground uppercase">
                 {isWeek ? formatWeekday(date) : index % 7 === 0 ? formatDayOfMonth(date) : ''}
               </span>
+              </button>
             </li>
           )
         })}
       </ol>
-      <p className="text-xs text-muted-foreground">A linha tracejada é o plano de cada dia.</p>
+      <p key={selected} className="min-h-5 animate-in text-sm font-medium duration-200 fade-in motion-reduce:animate-none">
+        {selected ? describe(selected) : ''}
+      </p>
+      <p className="text-xs text-muted-foreground">A linha tracejada é o plano de cada dia. Toque em um dia para ver as calorias.</p>
     </Card>
   )
 }
