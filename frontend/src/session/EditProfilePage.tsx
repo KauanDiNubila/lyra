@@ -59,20 +59,8 @@ export function EditProfilePage({ user, refreshUser }: Props) {
         {remove.error && <ErrorAlert title="Não foi possível remover a foto">{remove.error}</ErrorAlert>}
       </div>
       <dl className="divide-y overflow-hidden rounded-xl border bg-card text-sm">
-        <div className="flex items-center gap-3 px-4 py-3">
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <dt className="text-xs text-muted-foreground">Nome</dt>
-            <dd className="truncate">{user.name}</dd>
-          </div>
-          <Lock aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-        </div>
-        <div className="flex items-center gap-3 px-4 py-3">
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <dt className="text-xs text-muted-foreground">E-mail</dt>
-            <dd className="truncate">{user.email}</dd>
-          </div>
-          <Lock aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-        </div>
+        <ReadOnlyField label="Nome" value={user.name} />
+        <ReadOnlyField label="E-mail" value={user.email} />
       </dl>
       <p className="px-1 text-center text-sm text-muted-foreground">
         Nome e e-mail vêm da conta do Google e só mudam por lá. Sem foto própria, o Lyra usa a foto dela.
@@ -82,6 +70,18 @@ export function EditProfilePage({ user, refreshUser }: Props) {
           Gerenciar conta do Google
         </a>
       </Button>
+    </div>
+  )
+}
+
+function ReadOnlyField({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center gap-3 px-4 py-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <dt className="text-xs text-muted-foreground">{label}</dt>
+        <dd className="break-words">{value}</dd>
+      </div>
+      <Lock aria-hidden className="size-4 shrink-0 text-muted-foreground" />
     </div>
   )
 }
