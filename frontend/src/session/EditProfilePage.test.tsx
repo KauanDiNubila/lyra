@@ -25,6 +25,15 @@ afterEach(() => {
 })
 
 describe('EditProfilePage', () => {
+  it('says that name and e-mail come from Google and links to the Google account', () => {
+    render(<EditProfilePage user={USER} refreshUser={refreshUser} />)
+
+    expect(screen.getByText(/só mudam por lá/)).toBeInTheDocument()
+    const link = screen.getByRole('link', { name: 'Gerenciar conta do Google' })
+    expect(link).toHaveAttribute('href', 'https://myaccount.google.com/personal-info')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
   it('sends the chosen photo as a JPEG and asks for the user again', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
     render(<EditProfilePage user={USER} refreshUser={refreshUser} />)
