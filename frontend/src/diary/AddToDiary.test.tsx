@@ -62,6 +62,15 @@ describe('adding a food to a meal', () => {
     expect(within(sheet).getByText(/tabelas nutricionais publicadas por cada marca/)).toBeInTheDocument()
   })
 
+  it('keeps the focus on the search field when the close button is pressed, so the sheet does not shrink under the tap', async () => {
+    serve()
+    const sheet = await openAddTo('Jantar')
+
+    const wasNotPrevented = fireEvent.mouseDown(within(sheet).getByRole('button', { name: 'Fechar' }))
+
+    expect(wasNotPrevented).toBe(false)
+  })
+
   it('keeps the last results on screen while the next search loads', async () => {
     serve()
     const sheet = await openAddTo('Jantar')
