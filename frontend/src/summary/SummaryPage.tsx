@@ -132,46 +132,63 @@ function KcalByDay({ period, days }: { period: Period; days: SummaryDay[] }) {
   const byDate = new Map(days.map((day) => [day.date, day]))
   const highest = Math.max(1, ...days.flatMap((day) => [day.eaten.kcal, day.planned.kcal]))
   const isWeek = period.kind === 'week'
+  const [selected, setSelected] = useState<string | null>(null)
+
+  function kcalOf(date: string) {
+    const day = byDate.get(date)
+    return { eaten: day?.eaten.kcal ?? 0, planned: day?.planned.kcal ?? 0 }
+  }
+
+  function describe(date: string): string {
+    const { eaten, planned } = kcalOf(date)
+    return [formatFullDate(date), eaten > 0 ? formatKcal(eaten) : 'sem registro', planned > 0 ? `plano ${formatKcal(planned)}` : null]
+      .filter(Boolean)
+      .join(', ')
+  }
 
   return (
     <Card className="gap-4 px-5">
       <h2 className="text-sm text-muted-foreground">Calorias por dia</h2>
       <ol aria-label="Calorias por dia" className="flex h-36 items-end gap-0.5">
         {datesOf(period).map((date, index) => {
-          const day = byDate.get(date)
-          const eaten = day?.eaten.kcal ?? 0
-          const planned = day?.planned.kcal ?? 0
-          const description = [
-            formatFullDate(date),
-            eaten > 0 ? formatKcal(eaten) : 'sem registro',
-            planned > 0 ? `plano ${formatKcal(planned)}` : null,
-          ]
-            .filter(Boolean)
-            .join(', ')
+          const { eaten, planned } = kcalOf(date)
           return (
-            <li key={date} className="relative flex h-full min-w-0 flex-1 flex-col items-center gap-1">
-              <span className="sr-only">{description}</span>
-              <div aria-hidden className="relative w-full flex-1">
-                {planned > 0 && (
-                  <div
-                    className="absolute inset-x-0 border-t border-dashed border-muted-foreground"
-                    style={{ bottom: `${(planned / highest) * 100}%` }}
-                  />
-                )}
+            <li key={date} className="relative flex h-full min-w-0 flex-1">
+              <button
+                type="button"
+                aria-pressed={selected === date}
+                onClick={() => setSelected(selected === date ? null : date)}
+                className="flex h-full min-w-0 flex-1 flex-col items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="sr-only">{describe(date)}</span>
                 <div
-                  className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-8 rounded-t-sm origin-bottom bg-primary transition-[height,scale] duration-500 ease-out motion-reduce:transition-none starting:scale-y-0 data-[over=true]:bg-over-target"
-                  data-over={planned > 0 && eaten > planned}
-                  style={{ height: `${(eaten / highest) * 100}%` }}
-                />
-              </div>
-              <span aria-hidden className="h-4 text-[0.65rem] text-muted-foreground uppercase">
-                {isWeek ? formatWeekday(date) : index % 7 === 0 ? formatDayOfMonth(date) : ''}
-              </span>
+                  aria-hidden
+                  className={`relative w-full flex-1 transition-opacity duration-200 motion-reduce:transition-none ${selected && selected !== date ? 'opacity-40' : ''}`}
+                >
+                  {planned > 0 && (
+                    <div
+                      className="absolute inset-x-0 border-t border-dashed border-muted-foreground"
+                      style={{ bottom: `${(planned / highest) * 100}%` }}
+                    />
+                  )}
+                  <div
+                    className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-8 rounded-t-sm origin-bottom bg-primary transition-[height,scale] duration-500 ease-out motion-reduce:transition-none starting:scale-y-0 data-[over=true]:bg-over-target"
+                    data-over={planned > 0 && eaten > planned}
+                    style={{ height: `${(eaten / highest) * 100}%` }}
+                  />
+                </div>
+                <span aria-hidden className="h-4 text-[0.65rem] text-muted-foreground uppercase">
+                  {isWeek ? formatWeekday(date) : index % 7 === 0 ? formatDayOfMonth(date) : ''}
+                </span>
+              </button>
             </li>
           )
         })}
       </ol>
-      <p className="text-xs text-muted-foreground">A linha tracejada é o plano de cada dia.</p>
+      <p key={selected} className="min-h-5 animate-in text-sm font-medium duration-200 fade-in motion-reduce:animate-none">
+        {selected ? describe(selected) : ''}
+      </p>
+      <p className="text-xs text-muted-foreground">A linha tracejada é o plano de cada dia. Toque em um dia para ver as calorias.</p>
     </Card>
   )
 }
