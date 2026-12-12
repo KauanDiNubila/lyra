@@ -66,6 +66,43 @@ describe('summary page', () => {
     expect(screen.getByRole('button', { name: 'Próximo período' })).toBeDisabled()
   })
 
+  it('shows the calories of the tapped day, switches to another one and clears on a second tap', async () => {
+    serve()
+    render(<SummaryPage />)
+    await screen.findByText('2 de 7 dias registrados')
+    const monday = 'segunda-feira, 7 de dezembro, 2.100 kcal, plano 1.900 kcal'
+    const mondayButton = screen.getByRole('button', { name: monday })
+
+    expect(mondayButton).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getAllByText(monday)).toHaveLength(1)
+
+    fireEvent.click(mondayButton)
+    expect(mondayButton).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getAllByText(monday)).toHaveLength(2)
+
+    fireEvent.click(screen.getByRole('button', { name: 'terça-feira, 8 de dezembro, 1.900 kcal, plano 1.900 kcal' }))
+    expect(mondayButton).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getAllByText(monday)).toHaveLength(1)
+
+    fireEvent.click(mondayButton)
+    fireEvent.click(mondayButton)
+    expect(screen.getAllByText(monday)).toHaveLength(1)
+  })
+
+  it('clears the selected day when the period changes', async () => {
+    serve()
+    render(<SummaryPage />)
+    await screen.findByText('2 de 7 dias registrados')
+    fireEvent.click(screen.getByRole('button', { name: /^segunda-feira, 7 de dezembro/ }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Período anterior' }))
+    await screen.findByText('Nenhum dia registrado')
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo período' }))
+
+    const monday = await screen.findByRole('button', { name: /^segunda-feira, 7 de dezembro/ })
+    expect(monday).toHaveAttribute('aria-pressed', 'false')
+  })
+
   it('goes back one week and switches to the month', async () => {
     serve()
     render(<SummaryPage />)
