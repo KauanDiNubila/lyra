@@ -1,7 +1,7 @@
 # ADR-031: Nomes amigáveis para os alimentos da TACO
 
 - **Data**: 2026-12-14
-- **Status**: Proposta, complementa a [ADR-008](008-food-catalog-import-and-api.md)
+- **Status**: Proposta, complementa a [ADR-008](008-food-catalog-import-and-api.md) e altera a [ADR-003](003-nutrient-snapshot-on-log.md) quanto ao nome
 - **Decisores**: Kauan Di Nubila
 - **Tags**: food, dados, busca
 
@@ -28,5 +28,5 @@ Opção 1. O `R__Sync_taco_names` grava o nome amigável em `food.name` e, em `f
 ## Consequências
 
 - O campo `name` da API passa a trazer o nome amigável.
-- O diário guarda cópias do nome (ADR-003), do que foi comido e do que o plano previa. A migração troca só o nome nessas cópias; os nutrientes e as quantidades registrados não mudam.
+- A ADR-003 diz que os dias passados não mudam sem uma edição do usuário. Aqui há uma exceção, pedida pelo usuário: a migração troca o nome dos alimentos da TACO nas cópias do diário, do que foi comido e do que o plano previa. Os nutrientes e as quantidades registrados não mudam, então os totais continuam iguais.
 - Corrigir um nome é editar o `taco-names.tsv`.
