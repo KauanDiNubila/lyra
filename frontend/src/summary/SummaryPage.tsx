@@ -104,28 +104,24 @@ function SummaryContent({ summary, period }: { summary: DiarySummary; period: Pe
     )
   }
 
+  const card = selected
+    ? {
+        title: formatFullDate(selected),
+        eaten: selectedDay?.eaten ?? NO_MACROS,
+        target: selectedDay && selectedDay.planned.kcal > 0 ? selectedDay.planned : null,
+      }
+    : { title: 'Média por dia', eaten: summary.eatenAverage, target: summary.plannedDays > 0 ? summary.plannedAverage : null }
+
   return (
     <>
       <p className="text-sm text-muted-foreground">
         {summary.loggedDays} de {dayCount} {dayCount === 1 ? 'dia registrado' : 'dias registrados'}
       </p>
-      {selected ? (
-        <MacroCard
-          title={formatFullDate(selected)}
-          eaten={selectedDay?.eaten ?? NO_MACROS}
-          target={selectedDay && selectedDay.planned.kcal > 0 ? selectedDay.planned : null}
-          targetWord="plano"
-          barSuffix="do plano: dia escolhido"
-        />
-      ) : (
-        <MacroCard
-          title="Média por dia"
-          eaten={summary.eatenAverage}
-          target={summary.plannedDays > 0 ? summary.plannedAverage : null}
-          targetWord="plano"
-          barSuffix="do plano: Média por dia"
-        />
-      )}
+      <div key={selected} className="animate-in duration-200 fade-in motion-reduce:animate-none">
+        <MacroCard title={card.title} eaten={card.eaten} target={card.target} targetWord="plano" barSuffix={`do plano: ${card.title}`}>
+          {selected && !selectedDay?.eaten.kcal && <p className="text-sm text-muted-foreground">Sem registro neste dia.</p>}
+        </MacroCard>
+      </div>
       <KcalByDay period={period} days={summary.days} selected={selected} onSelect={setSelected} />
       <MacroCard
         title="Total do período"

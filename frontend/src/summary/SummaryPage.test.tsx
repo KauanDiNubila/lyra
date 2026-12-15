@@ -76,11 +76,13 @@ describe('summary page', () => {
     expect(monday).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('heading', { name: 'segunda-feira, 7 de dezembro' })).toBeInTheDocument()
     expect(screen.getByText('2.100 kcal')).toBeInTheDocument()
+    expect(screen.queryByText('Sem registro neste dia.')).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Média por dia' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /^quarta-feira, 9 de dezembro/ }))
     expect(screen.getByRole('heading', { name: 'quarta-feira, 9 de dezembro' })).toBeInTheDocument()
     expect(screen.getByText('0 kcal')).toBeInTheDocument()
+    expect(screen.getByText('Sem registro neste dia.')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /^quarta-feira, 9 de dezembro/ }))
     expect(screen.getByRole('heading', { name: 'Média por dia' })).toBeInTheDocument()
