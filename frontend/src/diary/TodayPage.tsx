@@ -4,6 +4,7 @@ import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Spinner } from '@/components/ui/spinner'
+import { AddPage } from './AddPage.tsx'
 import { AddSheet } from './AddSheet.tsx'
 import { CalendarSheet } from './CalendarSheet.tsx'
 import { DateStrip } from './DateStrip.tsx'
@@ -15,10 +16,11 @@ import type { DiaryEntry } from './diaryApi.ts'
 import { MealCard, type Marking } from './MealCard.tsx'
 import { mealForHour } from './meals.ts'
 import { EntrySheet } from './EntrySheet.tsx'
+import { useAddPage } from './useAddPage.ts'
 import { revealKeyOf, useDiaryDay, type LoadedDay } from './useDiaryDay.ts'
 import { writeOrQueue } from '../offline/pendingWrites.ts'
 import { ENTER_CLASS } from '../useDirection.ts'
-import { useIsWide } from '../useIsDesktop.ts'
+import { useIsDesktop, useIsWide } from '../useIsDesktop.ts'
 import { useShownResource } from '../useShownResource.ts'
 import { useSubmit } from '../useSubmit.ts'
 
@@ -31,6 +33,8 @@ export function TodayPage() {
   const { day, reload, fill } = useDiaryDay(date)
   const marking = useSubmit()
   const isWide = useIsWide()
+  const isDesktop = useIsDesktop()
+  const addPage = useAddPage()
   const isToday = date === todayIso()
   const isLoading = day.status === 'loading'
   const mealNames = day.status === 'success' ? day.data.day.meals.map((meal) => meal.name) : []
@@ -50,11 +54,16 @@ export function TodayPage() {
 
   function add(mealName: string) {
     setAddingTo(mealName)
-    setIsAdding(true)
+    if (isDesktop) {
+      setIsAdding(true)
+      return
+    }
+    addPage.open()
   }
 
   function showAdded() {
     setIsAdding(false)
+    if (addPage.isOpen) addPage.close()
     reload()
   }
 
@@ -71,6 +80,10 @@ export function TodayPage() {
     onMeal: (mealName, eaten) => markAndReload(() => writeOrQueue({ kind: 'meal-eaten', date, mealName, eaten })),
     onEntry: (entry, eaten) =>
       markAndReload(() => writeOrQueue({ kind: 'entry-eaten', date: entry.date, entryId: entry.id, eaten })),
+  }
+
+  if (addPage.isOpen) {
+    return <AddPage date={date} mealName={addingTo} mealNames={mealNames} onBack={addPage.close} onAdded={showAdded} />
   }
 
   return (

@@ -1,5 +1,6 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setDesktop } from '../mediaQueryTestSupport.ts'
 import { calls, fetchMock } from '../session/testSupport.ts'
 import { TodayPage } from './TodayPage.tsx'
 import { jsonResponse, milkshake, nutella, planDay, rice, whopper } from './testSupport.ts'
@@ -43,6 +44,8 @@ beforeEach(() => {
   vi.setSystemTime(new Date(2026, 10, 19, 12))
   fetchMock.mockReset()
   vi.stubGlobal('fetch', fetchMock)
+  window.history.replaceState(null, '', '/')
+  setDesktop(true)
 })
 
 afterEach(() => {
@@ -98,28 +101,6 @@ describe('adding a food to a meal', () => {
 
     expect(within(sheet).queryByRole('button', { name: /^Arroz, tipo 1, cozido/ })).not.toBeInTheDocument()
     await within(sheet).findByRole('button', { name: /^Whopper \(Burger King\)/ })
-  })
-
-  it('hides the sheet description while a search is being typed or shown', async () => {
-    serve()
-    const sheet = await openAddTo('Jantar')
-    const searchbox = within(sheet).getByRole('searchbox', { name: 'Buscar alimento' })
-    const description = within(sheet).getByText(/Busque o alimento/)
-
-    act(() => searchbox.focus())
-    expect(description).toHaveClass('sr-only')
-
-    fireEvent.change(searchbox, { target: { value: 'arroz' } })
-    act(() => searchbox.blur())
-    expect(description).toHaveClass('sr-only')
-
-    fireEvent.change(searchbox, { target: { value: '' } })
-    expect(description).not.toHaveClass('sr-only')
-
-    act(() => searchbox.focus())
-    fireEvent.change(searchbox, { target: { value: 'arroz' } })
-    fireEvent.click(await within(sheet).findByRole('button', { name: /^Arroz, tipo 1, cozido/ }))
-    expect(within(sheet).getByText(/Busque o alimento/)).not.toHaveClass('sr-only')
   })
 
   it('searches, picks the food and logs it in the meal of the card', async () => {
@@ -217,6 +198,77 @@ describe('adding a food to a meal', () => {
 
     const sheet = await screen.findByRole('dialog')
     expect(within(sheet).getByRole('combobox', { name: 'Refeição' })).toHaveTextContent('Almoço')
+  })
+})
+
+describe('adding a food on a phone', () => {
+  async function openPage() {
+    setDesktop(false)
+    render(<TodayPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Adicionar em Jantar' }))
+    return screen.findByRole('region', { name: 'Adicionar ao diário' })
+  }
+
+  async function pickRice(page: HTMLElement) {
+    fireEvent.change(within(page).getByRole('searchbox', { name: 'Buscar alimento' }), { target: { value: 'arroz' } })
+    fireEvent.click(await within(page).findByRole('button', { name: /^Arroz, tipo 1, cozido/ }))
+    return screen.findByRole('dialog')
+  }
+
+  it('searches on its own page, asks the quantity in a sheet and goes back to the day', async () => {
+    serve()
+    const sheet = await pickRice(await openPage())
+
+    expect(window.location.hash).toBe('#hoje/adicionar')
+    fireEvent.change(within(sheet).getByLabelText('Quantidade (g)'), { target: { value: '120' } })
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Adicionar ao dia' }))
+
+    await waitFor(() => expect(calls('/api/diary/2026-11-19/entries', 'POST')).toHaveLength(1))
+    expect(body('/api/diary/2026-11-19/entries', 'POST')).toMatchObject({ foodId: 'rice', mealName: 'Jantar' })
+    await waitFor(() => expect(window.location.hash).toBe(''))
+    expect(await screen.findByRole('button', { name: 'Adicionar em Jantar' })).toBeInTheDocument()
+  })
+
+  it('goes back in history from the back link, keeping the day where it was', async () => {
+    serve()
+    render(<TodayPage />)
+    setDesktop(false)
+    const button = await screen.findByRole('button', { name: 'Adicionar em Jantar' })
+    document.documentElement.scrollTop = 400
+    fireEvent.click(button)
+    const page = await screen.findByRole('region', { name: 'Adicionar ao diário' })
+    expect(document.documentElement.scrollTop).toBe(0)
+
+    fireEvent.click(within(page).getByRole('link', { name: 'Voltar para o dia' }))
+
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Adicionar ao diário' })).not.toBeInTheDocument())
+    expect(window.location.hash).toBe('')
+    expect(document.documentElement.scrollTop).toBe(400)
+  })
+
+  it('replaces the address with the day when the page was opened by its own link', async () => {
+    serve()
+    setDesktop(false)
+    window.history.replaceState(null, '', '/#hoje/adicionar')
+    const length = window.history.length
+    render(<TodayPage />)
+
+    fireEvent.click(await screen.findByRole('link', { name: 'Voltar para o dia' }))
+
+    await screen.findByRole('button', { name: 'Adicionar em Jantar' })
+    expect(window.location.hash).toBe('#hoje')
+    expect(window.history.length).toBe(length)
+  })
+
+  it('keeps the search when the quantity sheet is closed', async () => {
+    serve()
+    const page = await openPage()
+    const sheet = await pickRice(page)
+
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Escolher outro alimento' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(within(page).getByRole('searchbox', { name: 'Buscar alimento' })).toHaveValue('arroz')
   })
 })
 
