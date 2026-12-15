@@ -10,8 +10,10 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.zip.CRC32;
 
@@ -28,12 +30,12 @@ public class R__Sync_taco_names extends BaseJavaMigration {
     private static final String FOODS = "/db/taco/taco-foods.tsv";
     private static final String NAMES = "/db/taco/taco-names.tsv";
     private static final String UPDATE = "update food set name = ?, search_name = ? where source_reference = ?";
-    private static final String UPDATE_EATEN = """
-            update diary_entry set food_name = ? where food_id = (select id from food where source_reference = ?)
+    private static final String RENAME_EATEN = """
+            update diary_entry e set food_name = f.name from food f where f.id = e.food_id and f.source = 'TACO'
             """;
-    private static final String UPDATE_PLANNED = """
-            update diary_entry set planned_food_name = ?
-            where planned_food_id = (select id from food where source_reference = ?)
+    private static final String RENAME_PLANNED = """
+            update diary_entry e set planned_food_name = f.name from food f
+            where f.id = e.planned_food_id and f.source = 'TACO'
             """;
 
     @Override
@@ -46,10 +48,11 @@ public class R__Sync_taco_names extends BaseJavaMigration {
     @Override
     public void migrate(Context context) throws Exception {
         Connection connection = context.getConnection();
-        List<TacoName> names = names();
-        renameFoods(connection, names);
-        renameDiaryCopies(connection, UPDATE_EATEN, names);
-        renameDiaryCopies(connection, UPDATE_PLANNED, names);
+        renameFoods(connection, names());
+        try (Statement statement = connection.createStatement()) {
+            statement.executeUpdate(RENAME_EATEN);
+            statement.executeUpdate(RENAME_PLANNED);
+        }
     }
 
     private static void renameFoods(Connection connection, List<TacoName> names) throws SQLException {
@@ -65,24 +68,22 @@ public class R__Sync_taco_names extends BaseJavaMigration {
         }
     }
 
-    private static void renameDiaryCopies(Connection connection, String sql, List<TacoName> names) throws SQLException {
-        try (PreparedStatement update = connection.prepareStatement(sql)) {
-            for (TacoName name : names) {
-                update.setString(1, name.shown());
-                update.setString(2, "taco:" + name.number());
-                update.addBatch();
-            }
-            update.executeBatch();
-        }
-    }
-
     public static List<TacoName> names() {
         Map<String, String> shown = shownNames();
-        return read(FOODS).stream()
+        List<TacoName> names = read(FOODS).stream()
                 .skip(1)
                 .map(line -> line.split("\t", -1))
                 .map(cells -> new TacoName(cells[0], cells[1], shown.getOrDefault(cells[0], cells[1])))
                 .toList();
+        requireKnownNumbers(shown.keySet(), names);
+        return names;
+    }
+
+    private static void requireKnownNumbers(Set<String> renamed, List<TacoName> names) {
+        Set<String> known = names.stream().map(TacoName::number).collect(Collectors.toSet());
+        if (!known.containsAll(renamed)) {
+            throw new IllegalStateException("The names file has a number that is not in the TACO data");
+        }
     }
 
     static Map<String, String> shownNames() {

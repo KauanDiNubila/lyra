@@ -19,7 +19,14 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
+import java.sql.Connection;
+import javax.sql.DataSource;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.flywaydb.core.api.migration.Context;
+import org.flywaydb.core.api.configuration.Configuration;
+import db.migration.R__Sync_taco_names;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -33,6 +40,9 @@ class DiaryEntryPersistenceAdapterTest implements DiaryEntryRepositoryContract {
 
     @Autowired
     private JdbcClient jdbc;
+
+    @Autowired
+    private DataSource dataSource;
 
     private UserId owner;
     private UserId otherOwner;
@@ -77,6 +87,54 @@ class DiaryEntryPersistenceAdapterTest implements DiaryEntryRepositoryContract {
     }
 
     @Test
+    void theTacoNamesSyncRenamesTheCopiesOfTacoFoodsAndLeavesTheOthers() throws Exception {
+        String old = "Nome antigo";
+        insertEntryNamed(old, "select id from food where source_reference = 'taco:52'", "Almoço");
+        insertEntryNamed(old, "select id from food where id = '" + savedFoodId() + "'", "Ceia");
+        Connection connection = DataSourceUtils.getConnection(dataSource);
+
+        new R__Sync_taco_names().migrate(new Context() {
+            @Override
+            public Configuration getConfiguration() {
+                return null;
+            }
+
+            @Override
+            public Connection getConnection() {
+                return connection;
+            }
+        });
+
+        assertThat(namesKeptBy("Almoço")).isEqualTo("Pão de forma integral|Pão de forma integral");
+        assertThat(namesKeptBy("Ceia")).isEqualTo(old + "|" + old);
+    }
+
+    private void insertEntryNamed(String name, String foodIdQuery, String meal) {
+        jdbc.sql("""
+                        insert into diary_entry (id, user_id, entry_date, meal_name, food_id, food_name, reference_amount,
+                            reference_unit, kcal, protein, carbohydrate, fat, quantity_amount, quantity_unit, planned_slot,
+                            planned_food_id, planned_food_name, planned_quantity_amount, planned_quantity_unit, planned_kcal,
+                            planned_protein, planned_carbohydrate, planned_fat)
+                        select :id, :user, date '2026-12-14', :meal, f.id, :name, 100, 'GRAM', 1, 1, 1, 1, 50, 'GRAM',
+                            :slot, f.id, :name, 50, 'GRAM', 1, 1, 1, 1 from food f where f.id = (%s)
+                        """.formatted(foodIdQuery))
+                .param("id", UUID.randomUUID())
+                .param("user", owner.value())
+                .param("meal", meal)
+                .param("name", name)
+                .param("slot", meal.length())
+                .update();
+    }
+
+    private String namesKeptBy(String meal) {
+        return jdbc.sql("select food_name || '|' || planned_food_name from diary_entry where user_id = :user and meal_name = :meal")
+                .param("user", owner.value())
+                .param("meal", meal)
+                .query(String.class)
+                .single();
+    }
+
+    @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void rejectsAnEntryOfAFoodThatDoesNotExist() {
         DiaryEntry entry = entry(DATE, "Almoço", "100", nutrients(null, null));
@@ -91,7 +149,7 @@ class DiaryEntryPersistenceAdapterTest implements DiaryEntryRepositoryContract {
     void rejectsTwoEntriesOfTheSameDateForTheSameSlot() {
         UUID foodId = savedFoodId();
         adapter.save(owner, planEntry(DATE, "Almoço", foodId, foodId, 0, "150"));
-        DiaryEntry again = planEntry(DATE, "Jantar", foodId, foodId, 0, "100");
+        DiaryEntry again = planEntry(DATE, "Ceia", foodId, foodId, 0, "100");
 
         assertThatThrownBy(() -> adapter.save(owner, again))
                 .isInstanceOf(DataIntegrityViolationException.class)
