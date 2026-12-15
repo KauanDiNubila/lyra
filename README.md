@@ -1,74 +1,73 @@
-# Lyra
+<h1 align="center">
+  <img src="frontend/public/lyra.svg" width="72" alt=""><br>
+  Lyra
+</h1>
 
-**O plano é o padrão. O diário registra o que mudou.**
+<p align="center"><strong>O plano é o padrão. O diário registra o que mudou.</strong></p>
 
-O diário alimentar para quem segue o plano de um nutricionista.
+<p align="center">O diário alimentar para quem segue o plano de um nutricionista.</p>
 
-Todo rastreador de dieta começa do mesmo lugar: um dia em branco e uma busca por "arroz". Mas quem segue um plano come quase a mesma coisa todo dia, e digitar tudo de novo é trabalho que não precisava existir. O Lyra parte do que você já combinou com o seu nutricionista e anota só a diferença.
+<p align="center"><a href="https://lyra.astra-app.dev"><strong>Conheça o Lyra</strong></a></p>
 
-|  | Um rastreador comum | Lyra |
-|---|---|---|
-| O dia começa | Em branco | Preenchido com o seu plano |
-| Comer o que estava no plano | Buscar e digitar cada item | Já está lá |
-| Comer 100 g a mais de arroz | Um registro novo | Um ajuste de quantidade |
-| O que você vê no fim do dia | Um total | O total, o plano e as metas lado a lado |
+<p align="center">
+  <img src="docs/readme/hoje.png" width="250" alt="O dia preenchido com o plano, com as refeições marcadas e os totais">
+  <img src="docs/readme/troca.png" width="250" alt="Um item do plano com as substituições já calculadas">
+  <img src="docs/readme/resumo.png" width="250" alt="O resumo da semana, com a média por dia e as calorias em um gráfico">
+</p>
 
-## O dia já nasce pronto
+Quem segue um plano come quase a mesma coisa todo dia. Em vez de começar em branco e buscar "arroz" de novo, o dia já abre preenchido, e você anota só a diferença.
 
-Cadastre o plano uma vez: refeições, alimentos, quantidades e as metas diárias de calorias, proteína, carboidrato e gordura. Depois disso, o dia de hoje já abre com tudo no lugar, e qualquer outra data se preenche com um toque.
+## O que ele faz
 
-No plano, cada item pode ter substituições já calculadas (o arroz ou a batata, o frango ou o patinho), e no diário você troca um pelo outro. O plano também pode valer só por um período, e pode ser exportado e importado como arquivo.
+- **O dia nasce pronto.** Cadastre refeições, quantidades e metas uma vez. Comeu o previsto, é só marcar.
+- **Troca sem conta.** Cada item pode ter substituições calculadas, como arroz ou batata.
+- **Medidas de cozinha.** Fatias, colheres e unidades, com a conta feita em gramas.
+- **Qualquer comida.** A tabela TACO com nomes fáceis de ler, produtos por código de barras, marcas conhecidas e os seus próprios alimentos.
+- **Semana e mês.** Calorias por dia, média, comparação com o plano e o peso corporal ao longo do tempo.
+- **No celular.** Instala pela tela de início e, sem conexão, ainda mostra o dia e deixa marcar o que você comeu.
 
-## Você registra só o que mudou
+Seus dados são seus: cada conta é isolada, e você exporta ou apaga tudo quando quiser.
 
-Cada entrada guarda o que estava planejado e o que foi comido de verdade.
+## Arquitetura hexagonal
 
-| Entrada | Exemplo |
+O back-end é um monólito modular em Java 25 e Spring Boot, com cinco módulos (`food`, `plan`, `diary`, `weight` e `identity`), cada um em arquitetura hexagonal:
+
+```
+domain/                 Java puro, sem Spring e sem JPA
+application/port/in/    casos de uso
+application/port/out/   o que a aplicação precisa de fora
+application/service/    implementação dos casos de uso
+adapter/in/web/         controllers
+adapter/out/            banco de dados e APIs externas
+```
+
+As regras não dependem de disciplina: um teste de arquitetura quebra o build se o domínio importar um framework ou se um módulo acessar outro sem passar pelas portas de entrada ou pelo domínio.
+
+- Cobertura mínima de 90% no domínio e na aplicação.
+- Testes de persistência com PostgreSQL real (Testcontainers) e APIs externas simuladas com WireMock.
+- Teste de contrato que falha quando a API se afasta do [OpenAPI](docs/api/openapi.json) versionado.
+- Front-end em React, Tailwind CSS e shadcn/ui, como PWA, e landing page em Astro.
+
+## Decisões
+
+Cada decisão estrutural está registrada em [docs/adr](docs/adr/). Três exemplos:
+
+| Problema | Escolha |
 |---|---|
-| Planejada | Arroz, 150 g, como no plano |
-| Ajustada | Planejado 150 g, comido 250 g: +100 g |
-| Trocada | O frango do almoço virou peixe |
-| Extra | Uma maçã que não estava no plano |
-| Pulada | O lanche da tarde que ficou para outro dia |
+| Editar um alimento mudaria os totais de dias passados | O diário [guarda uma cópia dos nutrientes](docs/adr/003-nutrient-snapshot-on-log.md) no registro |
+| Internet ruim na hora de marcar uma refeição | [Fila offline](docs/adr/024-offline-cache-and-sync.md) só com escritas que podem ser repetidas sem efeito duplo |
+| Ninguém informa a comida em gramas | [Medidas caseiras](docs/adr/029-household-measures.md) sobre a mesma conta em gramas |
 
-Comeu o que estava previsto, marque o item ou a refeição inteira. O calendário mostra como foi cada dia.
+## Como rodar
 
-A cada mudança, os totais da refeição e do dia são recalculados, e você vê como o dia ficou em relação ao plano e às metas.
+Precisa de Java 25, Node e Docker.
 
-## Medidas de cozinha
+```bash
+cd backend && ./mvnw verify
+cd frontend && npm install && npm run dev
+```
 
-Duas fatias de pão, quatro colheres de arroz, uma banana. Onde o alimento tem medida caseira, a quantidade é informada nela, e o app faz a conta em gramas. Você também cadastra as suas.
-
-## O resumo da semana e do mês
-
-Calorias por dia num gráfico, a média do período, a comparação com o plano e quantos dias foram registrados. Toque num dia para ver os números dele.
-
-## Qualquer comida, do jeito que ela aparece
-
-- **A comida de todo dia.** A TACO, a tabela brasileira de composição de alimentos, com nomes fáceis de ler: "Pão de forma integral" em vez de "Pão, trigo, forma, integral".
-- **As marcas conhecidas.** Itens do McDonald's, do Burger King e bebidas da Coca-Cola e da Ambev.
-- **O produto do mercado.** Busque pelo código de barras e o Lyra traz os nutrientes do Open Food Facts.
-- **O milkshake da estrada.** Comida de restaurante não tem tabela. Digite o nome, as calorias e os macros uma vez, e ela fica guardada para a próxima.
-- **Os seus alimentos.** Cadastre o que a sua receita tem de diferente e use como qualquer outro.
-
-## Números em que dá para confiar
-
-- **Contas exatas.** Os macros são calculados com precisão decimal e arredondados só na hora de mostrar na tela.
-- **O passado não muda.** Cada entrada guarda uma cópia do alimento e dos nutrientes no dia em que foi registrada. Trocar o plano ou corrigir um alimento depois não muda as contas dos dias anteriores.
-
-## Seus dados são seus
-
-Entre com a sua conta Google. Cada conta é isolada das outras: ninguém vê o seu plano, o seu diário nem os seus alimentos. Você exporta tudo em JSON quando quiser e apaga a conta com todos os dados.
-
-O peso corporal também entra no diário, dia a dia, com a variação de uma pesagem para a outra.
-
-## No celular
-
-O Lyra é um app web instalável: adicione à tela de início e ele abre como um app, e sem conexão dá para consultar o que já foi carregado e marcar o que comeu.
-
-## Por dentro
-
-Backend em Java 25 e Spring Boot, com arquitetura hexagonal e PostgreSQL. Frontend em React, Tailwind CSS e shadcn/ui, e uma landing page em Astro. Cada decisão de arquitetura está registrada em [docs/adr](docs/adr/).
+Com o front-end rodando, `http://localhost:5173/app/?mock` abre o app com dados de demonstração, sem back-end.
 
 ## Fontes dos dados
 
