@@ -190,7 +190,7 @@ function PlanForm({ initial, planId, title, onCancel, onDirtyChange, onSaved }: 
           </Button>
         }
       />
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 p-4 pb-(--sheet-bottom-space)">
         {error && <ErrorAlert title="Não foi possível salvar o plano">{error}</ErrorAlert>}
         <Field>
           <FieldLabel htmlFor="plan-name">Nome do plano</FieldLabel>
