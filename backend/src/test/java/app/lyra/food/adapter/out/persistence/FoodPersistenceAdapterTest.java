@@ -232,10 +232,18 @@ class FoodPersistenceAdapterTest implements FoodRepositoryContract {
     }
 
     @Test
+    void tacoFoodsAreFoundByTheShownNameAndByTheNameOfTheTable() {
+        assertThat(adapter.search(owner, FoodSearchQuery.of("pao de forma integral"), 1))
+                .extracting(Food::getName).containsExactly("Pão de forma integral");
+        assertThat(adapter.search(owner, FoodSearchQuery.of("pao trigo integral"), 1))
+                .extracting(Food::getName).containsExactly("Pão de forma integral");
+    }
+
+    @Test
     void tacoFoodsKeepTheirPublishedValues() {
         Food rice = adapter.search(owner, FoodSearchQuery.of("arroz tipo 1 cozido"), 1).getFirst();
 
-        assertThat(rice.getName()).isEqualTo("Arroz, tipo 1, cozido");
+        assertThat(rice.getName()).isEqualTo("Arroz branco cozido (tipo 1)");
         assertThat(rice.getSource()).isEqualTo(FoodSource.TACO);
         assertThat(rice.getReferenceAmount().amount()).isEqualByComparingTo("100");
         assertThat(rice.getReferenceAmount().unit()).isEqualTo(MeasurementUnit.GRAM);

@@ -133,7 +133,7 @@ class DiaryApiTest {
 
         perform(post(DAY + "/entries").contentType(MediaType.APPLICATION_JSON).content(entryJson(riceId, "Almoço", "150")))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.foodName").value("Arroz, tipo 1, cozido"))
+                .andExpect(jsonPath("$.foodName").value("Arroz branco cozido (tipo 1)"))
                 .andExpect(jsonPath("$.macros.kcal").value(192.38775))
                 .andExpect(jsonPath("$.macros.protein").value(3.7812))
                 .andExpect(jsonPath("$.macros.carbohydrate").value(42.0897))
