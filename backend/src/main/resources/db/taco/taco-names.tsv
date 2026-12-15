@@ -1,0 +1,566 @@
+taco_number	name
+1	Arroz integral cozido
+2	Arroz integral cru
+3	Arroz branco cozido (tipo 1)
+4	Arroz branco cru (tipo 1)
+5	Arroz branco cozido (tipo 2)
+6	Arroz branco cru (tipo 2)
+7	Aveia em flocos
+8	Biscoito maisena
+9	Biscoito recheado de chocolate
+10	Biscoito recheado de morango
+11	Wafer de chocolate
+12	Wafer de morango
+13	Biscoito cream cracker
+14	Mistura para bolo
+15	Bolo de aipim pronto
+16	Bolo de chocolate pronto
+17	Bolo de coco pronto
+18	Bolo de milho pronto
+19	Canjica branca crua
+20	Canjica com leite integral
+21	Flocos de milho com sal
+22	Flocos de milho sem sal
+23	Mingau de milho infantil
+24	Mistura para vitamina de trigo, cevada e aveia
+25	Cereal matinal de milho
+26	Cereal matinal de milho com açúcar
+27	Creme de arroz em pó
+28	Creme de milho em pó
+29	Curau de milho verde
+30	Mistura para curau de milho verde
+31	Farinha de arroz enriquecida
+32	Farinha de centeio integral
+33	Farinha de milho amarela
+34	Farinha de rosca
+35	Farinha de trigo
+36	Farinha láctea
+37	Massa fresca de lasanha cozida
+38	Massa fresca de lasanha crua
+39	Macarrão instantâneo
+40	Macarrão de trigo cru
+41	Macarrão com ovos cru
+42	Amido de milho
+43	Fubá de milho
+44	Milho verde cru
+45	Milho verde em conserva
+46	Pó para mingau tradicional
+47	Pamonha pré-cozida
+48	Pão de forma de aveia
+49	Pão de soja
+50	Pão de forma de glúten
+51	Pão de forma de milho
+52	Pão de forma integral
+53	Pão francês
+54	Pão sovado
+55	Pastel de carne cru
+56	Pastel de carne frito
+57	Pastel de queijo cru
+58	Pastel de queijo frito
+59	Massa de pastel crua
+60	Massa de pastel frita
+61	Pipoca com óleo de soja sem sal
+62	Polenta pré-cozida
+63	Torrada de pão francês
+64	Abóbora cabotiá cozida
+65	Abóbora cabotiá crua
+66	Abóbora menina crua
+67	Abóbora moranga crua
+68	Abóbora moranga refogada
+69	Abóbora de pescoço crua
+70	Abobrinha italiana cozida
+71	Abobrinha italiana crua
+72	Abobrinha italiana refogada
+73	Abobrinha paulista crua
+74	Acelga crua
+75	Agrião cru
+76	Aipo cru
+77	Alface americana
+78	Alface crespa
+79	Alface lisa
+80	Alface roxa
+81	Alfavaca crua
+82	Alho cru
+83	Alho-poró cru
+84	Almeirão cru
+85	Almeirão refogado
+86	Batata-baroa cozida
+87	Batata-baroa crua
+88	Batata-doce cozida
+89	Batata-doce crua
+90	Batata chips industrializada
+91	Batata inglesa cozida
+92	Batata inglesa crua
+93	Batata frita
+94	Batata sauté
+95	Berinjela cozida
+96	Berinjela crua
+97	Beterraba cozida
+98	Beterraba crua
+99	Biscoito de polvilho doce
+100	Brócolis cozido
+101	Brócolis cru
+102	Cará cozido
+103	Cará cru
+104	Caruru cru
+105	Catalonha crua
+106	Catalonha refogada
+107	Cebola crua
+108	Cebolinha
+109	Cenoura cozida
+110	Cenoura crua
+111	Chicória crua
+112	Chuchu cozido
+113	Chuchu cru
+114	Coentro desidratado
+115	Couve-manteiga crua
+116	Couve-manteiga refogada
+117	Couve-flor crua
+118	Couve-flor cozida
+119	Espinafre-da-nova-zelândia cru
+120	Espinafre-da-nova-zelândia refogado
+121	Farinha de mandioca crua
+122	Farinha de mandioca torrada
+123	Farinha de puba
+124	Fécula de mandioca
+125	Broto de feijão cru
+126	Inhame cru
+127	Jiló cru
+128	Jurubeba crua
+129	Mandioca cozida
+130	Mandioca crua
+131	Farofa de mandioca temperada
+132	Mandioca frita
+133	Manjericão
+134	Maxixe cru
+135	Folha de mostarda crua
+136	Nhoque de batata cozido
+137	Nabo cru
+138	Palmito juçara em conserva
+139	Palmito pupunha em conserva
+140	Pão de queijo assado
+141	Pão de queijo cru
+142	Pepino cru
+143	Pimentão amarelo cru
+144	Pimentão verde cru
+145	Pimentão vermelho cru
+146	Polvilho doce
+147	Quiabo cru
+148	Rabanete cru
+149	Repolho branco cru
+150	Repolho roxo cru
+151	Repolho roxo refogado
+152	Rúcula
+153	Salsa
+154	Seleta de legumes em conserva
+155	Serralha crua
+156	Taioba crua
+157	Tomate com sementes
+158	Extrato de tomate
+159	Molho de tomate industrializado
+160	Purê de tomate
+161	Tomate salada
+162	Vagem crua
+163	Abacate
+164	Abacaxi
+165	Polpa de abacaxi congelada
+166	Abiu
+167	Polpa de açaí com xarope de guaraná
+168	Polpa de açaí congelada
+169	Acerola
+170	Polpa de acerola congelada
+171	Ameixa em calda
+172	Ameixa
+173	Ameixa em calda drenada
+174	Atemoia
+175	Banana-da-terra crua
+176	Doce de banana em barra
+177	Banana-figo
+178	Banana-maçã
+179	Banana nanica
+180	Banana-ouro
+181	Banana pacova
+182	Banana prata
+183	Cacau
+184	Cajá-manga
+185	Polpa de cajá congelada
+186	Caju
+187	Polpa de caju congelada
+188	Suco de caju concentrado
+189	Caqui chocolate
+190	Carambola
+191	Ciriguela
+192	Cupuaçu
+193	Polpa de cupuaçu congelada
+194	Figo
+195	Figo em calda
+196	Fruta-pão
+197	Goiaba branca com casca
+198	Goiabada em pasta
+199	Goiabada cascão
+200	Goiaba vermelha com casca
+201	Graviola
+202	Polpa de graviola congelada
+203	Jabuticaba
+204	Jaca
+205	Jambo
+206	Jamelão
+207	Kiwi
+208	Laranja-baía
+209	Suco de laranja-baía
+210	Laranja-da-terra
+211	Suco de laranja-da-terra
+212	Laranja-lima
+213	Suco de laranja-lima
+214	Laranja-pera
+215	Suco de laranja-pera
+216	Laranja valência
+217	Suco de laranja valência
+218	Suco de limão-cravo
+219	Suco de limão-galego
+220	Limão taiti
+221	Maçã argentina com casca
+222	Maçã fuji com casca
+223	Macaúba
+224	Doce de mamão em calda drenado
+225	Mamão formosa
+226	Mamão papaia
+227	Doce de mamão verde em calda drenado
+228	Manga Haden
+229	Manga Palmer
+230	Polpa de manga congelada
+231	Manga Tommy Atkins
+232	Maracujá
+233	Polpa de maracujá congelada
+234	Suco de maracujá concentrado
+235	Melancia
+236	Melão
+237	Mexerica murcote
+238	Mexerica rio
+239	Morango
+240	Nêspera
+241	Pequi
+242	Pera park
+243	Pera williams
+244	Pêssego aurora
+245	Pêssego em calda
+246	Pinha
+247	Pitanga
+248	Polpa de pitanga congelada
+249	Romã
+250	Tamarindo
+251	Tangerina ponkan
+252	Suco de tangerina ponkan
+253	Tucumã
+254	Umbu
+255	Polpa de umbu congelada
+256	Uva itália
+257	Uva rubi
+258	Suco de uva concentrado
+259	Azeite de dendê
+260	Azeite de oliva extravirgem
+261	Manteiga com sal
+262	Manteiga sem sal
+263	Margarina com sal 65% (óleo hidrogenado)
+264	Margarina sem sal 80% (óleo hidrogenado)
+265	Margarina com sal 65% (óleo interesterificado)
+266	Margarina sem sal 65% (óleo interesterificado)
+267	Óleo de babaçu
+268	Óleo de canola
+269	Óleo de girassol
+270	Óleo de milho
+271	Óleo de pequi
+272	Óleo de soja
+273	Filé de abadejo assado
+274	Filé de abadejo cozido
+275	Filé de abadejo cru
+276	Filé de abadejo grelhado
+277	Atum em óleo
+278	Atum fresco cru
+279	Bacalhau salgado cru
+280	Bacalhau refogado
+281	Posta de cação empanada frita
+282	Posta de cação cozida
+283	Posta de cação crua
+284	Camarão Rio Grande grande cozido
+285	Camarão Rio Grande grande cru
+286	Camarão sete-barbas frito com casca
+287	Caranguejo cozido
+288	Corimba cru
+289	Corimbatá assado
+290	Corimbatá cozido
+291	Corvina de água doce crua
+292	Corvina do mar crua
+293	Corvina assada
+294	Corvina cozida
+295	Dourada de água doce fresca
+296	Lambari congelado cru
+297	Lambari congelado frito
+298	Lambari fresco cru
+299	Manjuba empanada frita
+300	Manjuba frita
+301	Filé de merluza assado
+302	Filé de merluza cru
+303	Filé de merluza frito
+304	Pescada-branca crua
+305	Pescada-branca frita
+306	Filé de pescada empanado frito
+307	Filé de pescada cru
+308	Filé de pescada frito
+309	Filé de pescada ao escabeche
+310	Pescadinha crua
+311	Pintado assado
+312	Pintado cru
+313	Pintado grelhado
+314	Peixe porquinho cru
+315	Filé de salmão com pele grelhado
+316	Salmão sem pele cru
+317	Salmão sem pele grelhado
+318	Sardinha assada
+319	Sardinha em óleo
+320	Sardinha frita
+321	Sardinha inteira crua
+322	Filé de tucunaré cru
+324	Caldo de carne em tablete
+325	Caldo de galinha em tablete
+326	Acém moído cozido
+327	Acém moído cru
+328	Acém sem gordura cozido
+329	Acém sem gordura cru
+330	Almôndega bovina crua
+331	Almôndega bovina frita
+332	Bucho bovino cozido
+333	Bucho bovino cru
+334	Capa de contrafilé com gordura crua
+335	Capa de contrafilé com gordura grelhada
+336	Capa de contrafilé sem gordura crua
+337	Capa de contrafilé sem gordura grelhada
+338	Charque cozido
+339	Charque cru
+340	Contrafilé à milanesa
+341	Contrafilé de costela cru
+342	Contrafilé de costela grelhado
+343	Contrafilé com gordura cru
+344	Contrafilé com gordura grelhado
+345	Contrafilé sem gordura cru
+346	Contrafilé sem gordura grelhado
+347	Costela bovina assada
+348	Costela bovina crua
+349	Coxão duro cozido
+350	Coxão duro cru
+351	Coxão mole cozido
+352	Coxão mole cru
+353	Cupim assado
+354	Cupim cru
+355	Fígado bovino cru
+356	Fígado bovino grelhado
+357	Filé mignon cru
+358	Filé mignon grelhado
+359	Flanco bovino cozido
+360	Flanco bovino cru
+361	Fraldinha com gordura cozida
+362	Fraldinha com gordura crua
+363	Lagarto cozido
+364	Lagarto cru
+365	Língua bovina cozida
+366	Língua bovina crua
+367	Maminha crua
+368	Maminha grelhada
+369	Miolo de alcatra cru
+370	Miolo de alcatra grelhado
+371	Músculo bovino cozido
+372	Músculo bovino cru
+373	Paleta bovina com gordura crua
+374	Paleta bovina sem gordura cozida
+375	Paleta bovina sem gordura crua
+376	Patinho cru
+377	Patinho grelhado
+378	Peito bovino cozido
+379	Peito bovino cru
+380	Picanha com gordura crua
+381	Picanha com gordura grelhada
+382	Picanha sem gordura crua
+383	Picanha sem gordura grelhada
+384	Carne seca cozida
+385	Carne seca crua
+386	Coxinha de frango frita
+387	Croquete de carne cru
+388	Croquete de carne frito
+389	Empada de frango assada
+390	Empada de frango pré-cozida
+391	Asa de frango com pele crua
+392	Frango caipira com pele cozido
+393	Frango caipira sem pele cozido
+394	Coração de frango cru
+395	Coração de frango grelhado
+396	Coxa de frango com pele assada
+397	Coxa de frango com pele crua
+398	Coxa de frango sem pele cozida
+399	Coxa de frango sem pele crua
+400	Fígado de frango cru
+401	Filé de frango à milanesa
+402	Frango inteiro com pele cru
+403	Frango inteiro sem pele assado
+404	Frango inteiro sem pele cozido
+405	Frango inteiro sem pele cru
+406	Peito de frango com pele assado
+407	Peito de frango com pele cru
+408	Peito de frango cozido
+409	Peito de frango cru
+410	Peito de frango grelhado
+411	Sobrecoxa de frango com pele assada
+412	Sobrecoxa de frango com pele crua
+413	Sobrecoxa de frango sem pele assada
+414	Sobrecoxa de frango sem pele crua
+415	Hambúrguer bovino cru
+416	Hambúrguer bovino frito
+417	Hambúrguer bovino grelhado
+418	Linguiça de frango crua
+419	Linguiça de frango frita
+420	Linguiça de frango grelhada
+421	Linguiça de porco crua
+422	Linguiça de porco frita
+423	Linguiça de porco grelhada
+425	Peru assado
+426	Peru cru
+427	Bisteca suína crua
+428	Bisteca suína frita
+429	Bisteca suína grelhada
+430	Costela suína assada
+431	Costela suína crua
+432	Lombo suíno assado
+433	Lombo suíno cru
+434	Orelha de porco salgada crua
+435	Pernil suíno assado
+436	Pernil suíno cru
+437	Rabo de porco salgado cru
+438	Presunto com capa de gordura
+439	Presunto sem capa de gordura
+440	Quibe assado
+441	Quibe cru
+442	Quibe frito
+444	Toucinho cru
+445	Torresmo
+446	Bebida láctea sabor pêssego
+447	Creme de leite
+448	Iogurte natural
+449	Iogurte natural desnatado
+451	Iogurte de morango
+452	Iogurte de pêssego
+453	Leite condensado
+454	Leite de cabra
+455	Leite achocolatado
+456	Leite em pó desnatado
+459	Leite em pó integral
+460	Leite fermentado
+461	Queijo minas frescal
+462	Queijo minas meia cura
+463	Queijo muçarela
+464	Queijo parmesão
+465	Queijo pasteurizado
+466	Petit suisse de morango
+467	Queijo prato
+468	Requeijão cremoso
+469	Ricota
+470	Isotônico
+471	Café coado (infusão 10%)
+473	Caldo de cana
+474	Cerveja pilsen
+475	Chá de erva-doce
+476	Chá mate
+477	Chá preto
+478	Água de coco
+479	Água tônica
+480	Refrigerante de cola
+481	Refrigerante de guaraná
+482	Refrigerante de laranja
+483	Refrigerante de limão
+484	Omelete de queijo
+485	Ovo de codorna cru
+486	Clara de ovo cozida
+487	Gema de ovo cozida
+488	Ovo cozido
+489	Ovo cru
+490	Ovo frito
+491	Achocolatado em pó
+492	Açúcar cristal
+493	Açúcar mascavo
+494	Açúcar refinado
+495	Chocolate ao leite
+496	Chocolate ao leite com castanha-do-pará
+497	Chocolate ao leite diet
+498	Chocolate meio amargo
+500	Doce de abóbora cremoso
+501	Doce de leite cremoso
+502	Geleia de mocotó
+504	Maria-mole
+505	Maria-mole com coco queimado
+507	Mel
+511	Café em pó torrado
+512	Cappuccino em pó
+513	Fermento químico em pó
+514	Fermento biológico em tablete
+515	Gelatina em pó
+516	Sal diet
+517	Sal grosso
+519	Tempero à base de sal
+520	Azeitona preta em conserva
+521	Azeitona verde em conserva
+522	Chantilly spray
+523	Leite de coco
+524	Maionese tradicional
+527	Baião de dois
+529	Bife a cavalo com contrafilé
+532	Charuto de repolho
+533	Cuscuz de milho cozido com sal
+534	Cuscuz paulista
+535	Molho de cuxá
+539	Feijão-tropeiro
+540	Feijoada
+541	Frango com açafrão
+542	Macarrão à bolonhesa
+545	Salada de legumes com maionese
+546	Salada de legumes no vapor
+547	Salpicão de frango
+551	Tapioca com manteiga
+552	Tucupi com pimenta-de-cheiro
+557	Amendoim cru
+558	Amendoim torrado salgado
+559	Ervilha em vagem
+560	Ervilha em conserva
+561	Feijão carioca cozido
+562	Feijão carioca cru
+563	Feijão-fradinho cozido
+564	Feijão-fradinho cru
+565	Feijão jalo cozido
+566	Feijão jalo cru
+567	Feijão preto cozido
+568	Feijão preto cru
+569	Feijão rajado cozido
+570	Feijão rajado cru
+571	Feijão rosinha cozido
+572	Feijão rosinha cru
+573	Feijão roxo cozido
+574	Feijão roxo cru
+575	Grão-de-bico cru
+576	Feijão guandu cru
+577	Lentilha cozida
+578	Lentilha crua
+579	Paçoca de amendoim
+580	Pé de moleque
+581	Farinha de soja
+582	Leite de soja
+583	Leite de soja em pó
+584	Tofu
+585	Tremoço cru
+586	Tremoço em conserva
+587	Amêndoa torrada salgada
+588	Castanha-de-caju torrada salgada
+589	Castanha-do-pará
+590	Coco cru
+592	Farinha de mesocarpo de babaçu
+593	Gergelim
+594	Linhaça
+595	Pinhão cozido
+596	Pupunha cozida
+597	Noz

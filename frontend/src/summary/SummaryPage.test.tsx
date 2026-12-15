@@ -66,27 +66,26 @@ describe('summary page', () => {
     expect(screen.getByRole('button', { name: 'Próximo período' })).toBeDisabled()
   })
 
-  it('shows the calories of the tapped day, switches to another one and clears on a second tap', async () => {
+  it('shows the tapped day in the top card and goes back to the average on a second tap', async () => {
     serve()
     render(<SummaryPage />)
     await screen.findByText('2 de 7 dias registrados')
-    const monday = 'segunda-feira, 7 de dezembro, 2.100 kcal, plano 1.900 kcal'
-    const mondayButton = screen.getByRole('button', { name: monday })
+    const monday = screen.getByRole('button', { name: /^segunda-feira, 7 de dezembro/ })
 
-    expect(mondayButton).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getAllByText(monday)).toHaveLength(1)
+    fireEvent.click(monday)
+    expect(monday).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('heading', { name: 'segunda-feira, 7 de dezembro' })).toBeInTheDocument()
+    expect(screen.getByText('2.100 kcal')).toBeInTheDocument()
+    expect(screen.queryByText('Sem registro neste dia.')).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Média por dia' })).not.toBeInTheDocument()
 
-    fireEvent.click(mondayButton)
-    expect(mondayButton).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getAllByText(monday)).toHaveLength(2)
+    fireEvent.click(screen.getByRole('button', { name: /^quarta-feira, 9 de dezembro/ }))
+    expect(screen.getByRole('heading', { name: 'quarta-feira, 9 de dezembro' })).toBeInTheDocument()
+    expect(screen.getByText('0 kcal')).toBeInTheDocument()
+    expect(screen.getByText('Sem registro neste dia.')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'terça-feira, 8 de dezembro, 1.900 kcal, plano 1.900 kcal' }))
-    expect(mondayButton).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getAllByText(monday)).toHaveLength(1)
-
-    fireEvent.click(mondayButton)
-    fireEvent.click(mondayButton)
-    expect(screen.getAllByText(monday)).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: /^quarta-feira, 9 de dezembro/ }))
+    expect(screen.getByRole('heading', { name: 'Média por dia' })).toBeInTheDocument()
   })
 
   it('clears the selected day when the period changes', async () => {

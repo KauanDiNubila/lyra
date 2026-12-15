@@ -90,7 +90,7 @@ describe('the mock foods', () => {
     const mockFetch = createMockFetch({ ...emptyState, foods: [...MOCK_FOODS], entries: [] })
 
     const found = await (await mockFetch('/api/foods?query=feijao')).json()
-    expect(found.map((food: { name: string }) => food.name)).toEqual(['Feijão, carioca, cozido'])
+    expect(found.map((food: { name: string }) => food.name)).toEqual(['Feijão carioca cozido'])
 
     const body = { mealName: 'Lanche', name: 'Pringles', portions: 1, macros: { kcal: 150, protein: 1, carbohydrate: 14, fat: 9 } }
     const entry = await (await mockFetch('/api/diary/2026-11-30/quick-entries', { method: 'POST', body: JSON.stringify(body) })).json()
@@ -114,7 +114,7 @@ describe('the mock plans', () => {
 
     const created = await (await mockFetch('/api/plans', { method: 'POST', body: JSON.stringify(request) })).json()
     expect(created.active).toBe(false)
-    expect(created.meals[0].items[0].foodName).toBe('Arroz, tipo 1, cozido')
+    expect(created.meals[0].items[0].foodName).toBe('Arroz branco cozido (tipo 1)')
 
     await mockFetch(`/api/plans/${created.id}/activation`, { method: 'POST' })
     const day = await (await mockFetch('/api/diary/2026-11-30')).json()
