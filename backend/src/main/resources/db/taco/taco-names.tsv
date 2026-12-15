@@ -165,7 +165,7 @@ taco_number	name
 164	Abacaxi
 165	Polpa de abacaxi congelada
 166	Abiu
-167	Açaí com xarope de guaraná
+167	Polpa de açaí com xarope de guaraná
 168	Polpa de açaí congelada
 169	Acerola
 170	Polpa de acerola congelada
@@ -229,7 +229,7 @@ taco_number	name
 228	Manga Haden
 229	Manga Palmer
 230	Polpa de manga congelada
-231	Manga Tommy
+231	Manga Tommy Atkins
 232	Maracujá
 233	Polpa de maracujá congelada
 234	Suco de maracujá concentrado
@@ -282,18 +282,18 @@ taco_number	name
 281	Posta de cação empanada frita
 282	Posta de cação cozida
 283	Posta de cação crua
-284	Camarão-rosa grande cozido
-285	Camarão-rosa grande cru
+284	Camarão Rio Grande grande cozido
+285	Camarão Rio Grande grande cru
 286	Camarão sete-barbas frito com casca
 287	Caranguejo cozido
-288	Corimba crua
+288	Corimba cru
 289	Corimbatá assado
 290	Corimbatá cozido
 291	Corvina de água doce crua
 292	Corvina do mar crua
 293	Corvina assada
 294	Corvina cozida
-295	Dourada de água doce crua
+295	Dourada de água doce fresca
 296	Lambari congelado cru
 297	Lambari congelado frito
 298	Lambari fresco cru
@@ -312,7 +312,7 @@ taco_number	name
 311	Pintado assado
 312	Pintado cru
 313	Pintado grelhado
-314	Peixe-porco cru
+314	Peixe porquinho cru
 315	Filé de salmão com pele grelhado
 316	Salmão sem pele cru
 317	Salmão sem pele grelhado
@@ -434,8 +434,8 @@ taco_number	name
 435	Pernil suíno assado
 436	Pernil suíno cru
 437	Rabo de porco salgado cru
-438	Presunto com gordura
-439	Presunto sem gordura
+438	Presunto com capa de gordura
+439	Presunto sem capa de gordura
 440	Quibe assado
 441	Quibe cru
 442	Quibe frito
