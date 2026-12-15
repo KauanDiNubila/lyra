@@ -7,13 +7,15 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/u
 import { Spinner } from '@/components/ui/spinner'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatDayOfMonth, formatFullDate, formatWeekday, todayIso } from '../diary/dates.ts'
-import { fetchSummary, type DiarySummary, type SummaryDay } from '../diary/diaryApi.ts'
+import { fetchSummary, type DiarySummary, type Macros, type SummaryDay } from '../diary/diaryApi.ts'
 import { MacroCard } from '../diary/MacroCard.tsx'
 import { formatKcal } from '../foods/formatNutrients.ts'
 import { useAsyncResource } from '../useAsyncResource.ts'
 import { ENTER_CLASS } from '../useDirection.ts'
 import { useShownResource } from '../useShownResource.ts'
 import { datesOf, includes, isPeriodKind, periodLabel, periodOf, shiftPeriod, type Period } from './periods.ts'
+
+const NO_MACROS: Macros = { kcal: 0, protein: 0, carbohydrate: 0, fat: 0 }
 
 type LoadedSummary = { totals: DiarySummary; period: Period }
 
@@ -88,6 +90,8 @@ export function SummaryPage() {
 
 function SummaryContent({ summary, period }: { summary: DiarySummary; period: Period }) {
   const dayCount = datesOf(period).length
+  const [selected, setSelected] = useState<string | null>(null)
+  const selectedDay = summary.days.find((day) => day.date === selected)
 
   if (summary.loggedDays === 0) {
     return (
@@ -105,14 +109,24 @@ function SummaryContent({ summary, period }: { summary: DiarySummary; period: Pe
       <p className="text-sm text-muted-foreground">
         {summary.loggedDays} de {dayCount} {dayCount === 1 ? 'dia registrado' : 'dias registrados'}
       </p>
-      <MacroCard
-        title="Média por dia"
-        eaten={summary.eatenAverage}
-        target={summary.plannedDays > 0 ? summary.plannedAverage : null}
-        targetWord="plano"
-        barSuffix="do plano: Média por dia"
-      />
-      <KcalByDay period={period} days={summary.days} />
+      {selected ? (
+        <MacroCard
+          title={formatFullDate(selected)}
+          eaten={selectedDay?.eaten ?? NO_MACROS}
+          target={selectedDay && selectedDay.planned.kcal > 0 ? selectedDay.planned : null}
+          targetWord="plano"
+          barSuffix="do plano: dia escolhido"
+        />
+      ) : (
+        <MacroCard
+          title="Média por dia"
+          eaten={summary.eatenAverage}
+          target={summary.plannedDays > 0 ? summary.plannedAverage : null}
+          targetWord="plano"
+          barSuffix="do plano: Média por dia"
+        />
+      )}
+      <KcalByDay period={period} days={summary.days} selected={selected} onSelect={setSelected} />
       <MacroCard
         title="Total do período"
         eaten={summary.eatenTotal}
@@ -128,11 +142,17 @@ function SummaryContent({ summary, period }: { summary: DiarySummary; period: Pe
   )
 }
 
-function KcalByDay({ period, days }: { period: Period; days: SummaryDay[] }) {
+type KcalByDayProps = {
+  period: Period
+  days: SummaryDay[]
+  selected: string | null
+  onSelect: (date: string | null) => void
+}
+
+function KcalByDay({ period, days, selected, onSelect }: KcalByDayProps) {
   const byDate = new Map(days.map((day) => [day.date, day]))
   const highest = Math.max(1, ...days.flatMap((day) => [day.eaten.kcal, day.planned.kcal]))
   const isWeek = period.kind === 'week'
-  const [selected, setSelected] = useState<string | null>(null)
 
   function kcalOf(date: string) {
     const day = byDate.get(date)
@@ -157,7 +177,7 @@ function KcalByDay({ period, days }: { period: Period; days: SummaryDay[] }) {
               <button
                 type="button"
                 aria-pressed={selected === date}
-                onClick={() => setSelected(selected === date ? null : date)}
+                onClick={() => onSelect(selected === date ? null : date)}
                 className="flex h-full min-w-0 flex-1 flex-col items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="sr-only">{describe(date)}</span>
@@ -185,10 +205,7 @@ function KcalByDay({ period, days }: { period: Period; days: SummaryDay[] }) {
           )
         })}
       </ol>
-      <p key={selected} className="min-h-5 animate-in text-sm font-medium duration-200 fade-in motion-reduce:animate-none">
-        {selected ? describe(selected) : ''}
-      </p>
-      <p className="text-xs text-muted-foreground">A linha tracejada é o plano de cada dia. Toque em um dia para ver as calorias.</p>
+      <p className="text-xs text-muted-foreground">A linha tracejada é o plano de cada dia. Toque em um dia para vê-lo no card de cima e toque de novo para voltar à média.</p>
     </Card>
   )
 }
