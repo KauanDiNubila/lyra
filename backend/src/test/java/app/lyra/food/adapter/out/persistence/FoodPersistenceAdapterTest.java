@@ -16,6 +16,7 @@ import app.lyra.food.domain.Quantity;
 import app.lyra.food.domain.SearchText;
 import app.lyra.shared.domain.UserId;
 import db.migration.R__Sync_catalog_foods;
+import db.migration.R__Sync_taco_names;
 import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.api.migration.Context;
 import org.junit.jupiter.api.AfterEach;
@@ -225,6 +226,40 @@ class FoodPersistenceAdapterTest implements FoodRepositoryContract {
     }
 
     @Test
+    void tacoNamesSyncRenamesTheCopiesKeptByTheDiary() throws Exception {
+        String old = "Pão, trigo, forma, integral";
+        jdbc.sql("""
+                        insert into diary_entry (id, user_id, entry_date, meal_name, food_id, food_name, reference_amount,
+                            reference_unit, kcal, protein, carbohydrate, fat, quantity_amount, quantity_unit, planned_slot,
+                            planned_food_id, planned_food_name, planned_quantity_amount, planned_quantity_unit, planned_kcal,
+                            planned_protein, planned_carbohydrate, planned_fat)
+                        select :id, :user, date '2026-12-14', 'Café', f.id, :old, 100, 'GRAM', 253, 9, 50, 4, 50, 'GRAM', 0,
+                            f.id, :old, 50, 'GRAM', 126, 5, 25, 2 from food f where f.source_reference = 'taco:52'
+                        """)
+                .param("id", UUID.randomUUID())
+                .param("user", owner.value())
+                .param("old", old)
+                .update();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
+
+        new R__Sync_taco_names().migrate(new Context() {
+            @Override
+            public Configuration getConfiguration() {
+                return null;
+            }
+
+            @Override
+            public Connection getConnection() {
+                return connection;
+            }
+        });
+
+        assertThat(jdbc.sql("select food_name || '|' || planned_food_name from diary_entry where user_id = :user")
+                .param("user", owner.value()).query(String.class).single())
+                .isEqualTo("Pão de forma integral|Pão de forma integral");
+    }
+
+    @Test
     void tacoMigrationSeedsTheImportedFoods() {
         Integer count = jdbc.sql("select count(*) from food where source = 'TACO'").query(Integer.class).single();
 
@@ -232,10 +267,18 @@ class FoodPersistenceAdapterTest implements FoodRepositoryContract {
     }
 
     @Test
+    void tacoFoodsAreFoundByTheShownNameAndByTheNameOfTheTable() {
+        assertThat(adapter.search(owner, FoodSearchQuery.of("pao de forma integral"), 1))
+                .extracting(Food::getName).containsExactly("Pão de forma integral");
+        assertThat(adapter.search(owner, FoodSearchQuery.of("pao trigo integral"), 1))
+                .extracting(Food::getName).containsExactly("Pão de forma integral");
+    }
+
+    @Test
     void tacoFoodsKeepTheirPublishedValues() {
         Food rice = adapter.search(owner, FoodSearchQuery.of("arroz tipo 1 cozido"), 1).getFirst();
 
-        assertThat(rice.getName()).isEqualTo("Arroz, tipo 1, cozido");
+        assertThat(rice.getName()).isEqualTo("Arroz branco cozido (tipo 1)");
         assertThat(rice.getSource()).isEqualTo(FoodSource.TACO);
         assertThat(rice.getReferenceAmount().amount()).isEqualByComparingTo("100");
         assertThat(rice.getReferenceAmount().unit()).isEqualTo(MeasurementUnit.GRAM);

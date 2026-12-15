@@ -375,8 +375,8 @@ class PlanApiTest {
                 .andExpect(jsonPath("$.name").value("Importado"))
                 .andExpect(jsonPath("$.active").value(false))
                 .andExpect(jsonPath("$.meals[0].time").value("12:30:00"))
-                .andExpect(jsonPath("$.meals[0].items[0].foodName").value("Arroz, tipo 1, cozido"))
-                .andExpect(jsonPath("$.meals[0].items[0].alternatives[0].foodName").value("Batata, inglesa, cozida"))
+                .andExpect(jsonPath("$.meals[0].items[0].foodName").value("Arroz branco cozido (tipo 1)"))
+                .andExpect(jsonPath("$.meals[0].items[0].alternatives[0].foodName").value("Batata inglesa cozida"))
                 .andExpect(jsonPath("$.meals[0].items[1].foodName").value("Whey"));
         assertThat(customFoodsOfTheUser()).isEqualTo(1);
 
@@ -384,7 +384,7 @@ class PlanApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.version").value(1))
                 .andExpect(jsonPath("$.meals[0].items[0].food.taco").value(3))
-                .andExpect(jsonPath("$.meals[0].items[0].food.name").value("Arroz, tipo 1, cozido"))
+                .andExpect(jsonPath("$.meals[0].items[0].food.name").value("Arroz branco cozido (tipo 1)"))
                 .andExpect(jsonPath("$.meals[0].items[0].alternatives[0].food.taco").value(91))
                 .andExpect(jsonPath("$.meals[0].items[1].food.nutrients.fat").value(1.5))
                 .andExpect(jsonPath("$.meals[0].items[1].food.referenceAmount.amount").value(30))
@@ -405,7 +405,7 @@ class PlanApiTest {
 
         perform(post("/api/plans/import").contentType(MediaType.APPLICATION_JSON).content(inPortions))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("Quantity of Arroz, tipo 1, cozido must be in GRAM"));
+                .andExpect(jsonPath("$.detail").value("Quantity of Arroz branco cozido (tipo 1) must be in GRAM"));
 
         assertThat(planIds()).isEmpty();
         assertThat(customFoodsOfTheUser()).isZero();
