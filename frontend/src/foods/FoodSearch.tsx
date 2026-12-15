@@ -25,10 +25,10 @@ type Props = {
   onQueryChange: (query: string) => void
   onSelect: (food: Food) => void
   whenEmpty: ReactNode
-  fillHeight?: boolean
+  uncapped?: boolean
 }
 
-export function FoodSearch({ query, onQueryChange, onSelect, whenEmpty, fillHeight = false }: Props) {
+export function FoodSearch({ query, onQueryChange, onSelect, whenEmpty, uncapped = false }: Props) {
   const { search, reload } = useFoodSearch(query)
   const isLoading = search.status === 'loading'
   const [lastFoods, setLastFoods] = useState(NO_FOODS)
@@ -36,7 +36,7 @@ export function FoodSearch({ query, onQueryChange, onSelect, whenEmpty, fillHeig
   if (foods !== lastFoods) setLastFoods(foods)
 
   return (
-    <div className={cn('flex flex-col gap-3', fillHeight && 'min-h-0 flex-1')}>
+    <div className="flex flex-col gap-3">
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <Input
@@ -65,7 +65,7 @@ export function FoodSearch({ query, onQueryChange, onSelect, whenEmpty, fillHeig
       )}
       {search.status === 'success' && foods.length === 0 && whenEmpty}
       {foods.length > 0 && (
-        <ul aria-label="Resultados" className={cn('flex flex-col divide-y overflow-y-auto rounded-xl border bg-card', fillHeight ? 'min-h-0' : 'max-h-72')}>
+        <ul aria-label="Resultados" className={cn('flex flex-col divide-y overflow-y-auto rounded-xl border bg-card', !uncapped && 'max-h-72')}>
           {foods.map((food) => (
             <li key={food.id}>
               <button
