@@ -37,18 +37,18 @@ function food(id: string, name: string, unit: Quantity['unit'], kcal: number, pr
 }
 
 export const MOCK_FOODS: Food[] = [
-  food('oats', 'Aveia, flocos', 'GRAM', 394, 13.9, 66.6, 8.5),
-  food('banana', 'Banana, prata', 'GRAM', 98, 1.3, 26, 0.1),
-  food('egg', 'Ovo de galinha, cozido', 'GRAM', 146, 13.3, 0.6, 9.5),
-  food('rice', 'Arroz, tipo 1, cozido', 'GRAM', 128, 2.5, 28.1, 0.2),
-  food('beans', 'Feijão, carioca, cozido', 'GRAM', 76, 4.8, 13.6, 0.5),
-  food('chicken', 'Frango, peito, grelhado', 'GRAM', 159, 32, 0, 2.5),
-  food('fish', 'Tilápia, grelhada', 'GRAM', 128, 26, 0, 2.7),
-  food('salad', 'Alface, crespa, crua', 'GRAM', 11, 1.3, 1.7, 0.2),
+  food('oats', 'Aveia em flocos', 'GRAM', 394, 13.9, 66.6, 8.5),
+  food('banana', 'Banana prata', 'GRAM', 98, 1.3, 26, 0.1),
+  food('egg', 'Ovo cozido', 'GRAM', 146, 13.3, 0.6, 9.5),
+  food('rice', 'Arroz branco cozido (tipo 1)', 'GRAM', 128, 2.5, 28.1, 0.2),
+  food('beans', 'Feijão carioca cozido', 'GRAM', 76, 4.8, 13.6, 0.5),
+  food('chicken', 'Peito de frango grelhado', 'GRAM', 159, 32, 0, 2.5),
+  food('fish', 'Tilápia grelhada', 'GRAM', 128, 26, 0, 2.7),
+  food('salad', 'Alface crespa', 'GRAM', 11, 1.3, 1.7, 0.2),
   food('yogurt', 'Iogurte natural', 'GRAM', 51, 4.1, 1.9, 3),
   food('chocolate', 'Chocolate ao leite', 'GRAM', 540, 7.2, 59.6, 30.3),
-  food('potato', 'Batata, inglesa, cozida', 'GRAM', 52, 1.2, 11.9, 0),
-  food('pasta', 'Macarrão, cozido', 'GRAM', 158, 5.8, 30.9, 0.9),
+  food('potato', 'Batata inglesa cozida', 'GRAM', 52, 1.2, 11.9, 0),
+  food('pasta', 'Macarrão cozido', 'GRAM', 158, 5.8, 30.9, 0.9),
 ]
 
 let nextId = 1
