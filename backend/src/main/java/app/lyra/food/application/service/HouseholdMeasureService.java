@@ -47,7 +47,7 @@ class HouseholdMeasureService implements FindMeasuresUseCase, ListOwnMeasuresUse
             throw new InvalidInputException("Only a food measured in grams or milliliters has household measures");
         }
         List<HouseholdMeasure> existing = foodRepository.findMeasures(userId, List.of(foodId));
-        if (HouseholdMeasure.named(existing, measure.name()).isPresent()) {
+        if (HouseholdMeasure.named(existing.stream().filter(HouseholdMeasure::own).toList(), measure.name()).isPresent()) {
             throw new InvalidInputException(food.getName() + " already has a measure named " + measure.name());
         }
         HouseholdMeasure created = HouseholdMeasure.create(foodId, measure);
