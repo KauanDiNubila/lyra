@@ -2,7 +2,7 @@ package app.lyra.food.adapter.out.openfoodfacts;
 
 import app.lyra.food.application.port.out.ProductCatalog;
 import app.lyra.food.domain.Barcode;
-import app.lyra.food.domain.Food;
+import app.lyra.food.domain.Product;
 import app.lyra.shared.domain.ServiceUnavailableException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -22,7 +22,7 @@ import java.util.Optional;
 @EnableConfigurationProperties(OpenFoodFactsProperties.class)
 class OpenFoodFactsCatalog implements ProductCatalog {
 
-    private static final String PRODUCT_PATH = "/api/v2/product/{code}.json?fields=code,product_name,brands,product_quantity_unit,nutriments";
+    private static final String PRODUCT_PATH = "/api/v2/product/{code}.json?fields=code,product_name,brands,product_quantity_unit,serving_size,categories_tags,nutriments";
 
     private final RestClient client;
 
@@ -38,9 +38,9 @@ class OpenFoodFactsCatalog implements ProductCatalog {
     }
 
     @Override
-    public Optional<Food> findByBarcode(Barcode barcode) {
+    public Optional<Product> findByBarcode(Barcode barcode) {
         JsonNode body = fetch(barcode);
-        return body == null ? Optional.empty() : OpenFoodFactsProductMapper.toFood(barcode, body);
+        return body == null ? Optional.empty() : OpenFoodFactsProductMapper.toProduct(barcode, body);
     }
 
     private JsonNode fetch(Barcode barcode) {

@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
@@ -25,4 +26,6 @@ class HouseholdMeasureJpaEntity {
     private String name;
     private String pluralName;
     private BigDecimal amount;
+    private String sourceUrl;
+    private LocalDate checkedOn;
 }
