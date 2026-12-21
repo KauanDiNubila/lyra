@@ -55,8 +55,8 @@ class ExportPlanServiceTest {
         DietPlan plan = DietPlan.create("Cutting", targets(), List.of(
                 new PlannedMeal("Almoço", LocalTime.of(12, 30), List.of(
                         new PlannedItem(RICE.getId(), rice, List.of(new PlannedAlternative(BISCUIT.getId(), biscuit),
-                                new PlannedAlternative(WHOPPER.getId(), oneWhopper))))),
-                new PlannedMeal("Lanche", null, List.of(new PlannedItem(WHEY.getId(), whey)))));
+                                new PlannedAlternative(WHOPPER.getId(), oneWhopper)))), null),
+                new PlannedMeal("Lanche", null, List.of(new PlannedItem(WHEY.getId(), whey)), "Depois do treino")));
         repository.save(USER, plan);
 
         PlanFile file = service.export(USER, plan.getId());
@@ -67,9 +67,9 @@ class ExportPlanServiceTest {
                 new PlanFileMeal("Almoço", LocalTime.of(12, 30), List.of(new PlanFileItem(
                         new PlanFileFood.Taco(3, "Arroz, tipo 1, cozido"), rice,
                         List.of(new PlanFileAlternative(new PlanFileFood.Product("7891000100103", "Biscoito"), biscuit),
-                                new PlanFileAlternative(new PlanFileFood.Catalog("bk-whopper", "Whopper (Burger King)"), oneWhopper))))),
+                                new PlanFileAlternative(new PlanFileFood.Catalog("bk-whopper", "Whopper (Burger King)"), oneWhopper)))), null),
                 new PlanFileMeal("Lanche", null, List.of(new PlanFileItem(
-                        new PlanFileFood.Custom("Whey", WHEY.getReferenceAmount(), NUTRIENTS), whey, List.of()))));
+                        new PlanFileFood.Custom("Whey", WHEY.getReferenceAmount(), NUTRIENTS), whey, List.of())), "Depois do treino"));
     }
 
     @Test
@@ -78,7 +78,7 @@ class ExportPlanServiceTest {
         Measure dose = new Measure("dosador", "dosadores", new BigDecimal("30"));
         Quantity grams = new Quantity(new BigDecimal("170"), MeasurementUnit.GRAM);
         DietPlan plan = DietPlan.create("Cutting", targets(), List.of(new PlannedMeal("Almoço", null, List.of(
-                new PlannedItem(RICE.getId(), grams, scoop, List.of(new PlannedAlternative(WHEY.getId(), grams, dose)))))));
+                new PlannedItem(RICE.getId(), grams, scoop, List.of(new PlannedAlternative(WHEY.getId(), grams, dose)))), null)));
         repository.save(USER, plan);
 
         PlanFileItem item = service.export(USER, plan.getId()).meals().getFirst().items().getFirst();

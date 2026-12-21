@@ -3,6 +3,7 @@ package app.lyra.food.adapter.out.openfoodfacts;
 import app.lyra.food.domain.Barcode;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodSource;
+import app.lyra.food.domain.Product;
 import app.lyra.food.domain.ProductNotFoundException;
 import app.lyra.shared.domain.ServiceUnavailableException;
 import ch.qos.logback.classic.Level;
@@ -64,7 +65,7 @@ class OpenFoodFactsCatalogTest {
     void findsTheProductAndMapsItToAFood() {
         answer(200, NUTELLA);
 
-        Optional<Food> found = catalog.findByBarcode(BARCODE);
+        Optional<Food> found = catalog.findByBarcode(BARCODE).map(Product::food);
 
         assertThat(found).isPresent();
         assertThat(found.get().getName()).isEqualTo("Nutella (Ferrero)");

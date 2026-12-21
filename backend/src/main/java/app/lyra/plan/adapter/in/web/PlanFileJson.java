@@ -9,7 +9,6 @@ import app.lyra.plan.domain.PlanFileMeal;
 import app.lyra.shared.domain.InvalidInputException;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-import java.math.BigDecimal;
 import java.time.LocalTime;
 import java.util.List;
 
@@ -31,15 +30,17 @@ record PlanFileJson(Integer version, String name, TargetsJson targets, List<Plan
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record PlanFileMealJson(String name, LocalTime time, List<PlanFileItemJson> items) {
+    record PlanFileMealJson(String name, LocalTime time, List<PlanFileItemJson> items, String notes) {
 
         static PlanFileMealJson from(PlanFileMeal meal) {
-            return new PlanFileMealJson(meal.name(), meal.time(), meal.items().stream().map(PlanFileItemJson::from).toList());
+            return new PlanFileMealJson(meal.name(), meal.time(), meal.items().stream().map(PlanFileItemJson::from).toList(),
+                    meal.notes());
         }
 
         PlanFileMeal toDomain() {
             return new PlanFileMeal(name, time,
-                    items == null ? null : items.stream().map(item -> required(item, "every item needs its data").toDomain()).toList());
+                    items == null ? null : items.stream().map(item -> required(item, "every item needs its data").toDomain()).toList(),
+                    notes);
         }
     }
 
@@ -76,7 +77,7 @@ record PlanFileJson(Integer version, String name, TargetsJson targets, List<Plan
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record PlanFileFoodJson(Integer taco, String barcode, String catalog, String name, QuantityJson referenceAmount, PlanFileNutrientsJson nutrients) {
+    record PlanFileFoodJson(Integer taco, String barcode, String catalog, String name, QuantityJson referenceAmount, NutrientsJson nutrients) {
 
         static PlanFileFoodJson from(PlanFileFood food) {
             return switch (food) {
@@ -84,7 +85,7 @@ record PlanFileJson(Integer version, String name, TargetsJson targets, List<Plan
                 case PlanFileFood.Product product -> new PlanFileFoodJson(null, product.barcode(), null, product.name(), null, null);
                 case PlanFileFood.Catalog item -> new PlanFileFoodJson(null, null, item.slug(), item.name(), null, null);
                 case PlanFileFood.Custom custom -> new PlanFileFoodJson(null, null, null, custom.name(),
-                        QuantityJson.from(custom.referenceAmount()), PlanFileNutrientsJson.from(custom.nutrients()));
+                        QuantityJson.from(custom.referenceAmount()), NutrientsJson.from(custom.nutrients()));
             };
         }
 
@@ -103,25 +104,6 @@ record PlanFileJson(Integer version, String name, TargetsJson targets, List<Plan
                 return new PlanFileFood.Catalog(catalog, name);
             }
             return new PlanFileFood.Custom(name, referenceAmount == null ? null : referenceAmount.toDomain(), nutrients.toDomain());
-        }
-    }
-
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    record PlanFileNutrientsJson(
-            BigDecimal kcal,
-            BigDecimal protein,
-            BigDecimal carbohydrate,
-            BigDecimal fat,
-            BigDecimal fiber,
-            BigDecimal sodium) {
-
-        static PlanFileNutrientsJson from(Nutrients nutrients) {
-            return new PlanFileNutrientsJson(nutrients.kcal(), nutrients.protein(), nutrients.carbohydrate(), nutrients.fat(),
-                    nutrients.fiber(), nutrients.sodium());
-        }
-
-        Nutrients toDomain() {
-            return new Nutrients(kcal, protein, carbohydrate, fat, fiber, sodium);
         }
     }
 

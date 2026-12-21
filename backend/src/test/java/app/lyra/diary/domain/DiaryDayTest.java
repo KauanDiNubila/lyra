@@ -28,7 +28,7 @@ class DiaryDayTest {
     void offersTheAlternativesOfThePlanSlotOfAnEntry() {
         DiaryEntry rice = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 3, false);
         Alternative beans = Alternative.of(BEANS, grams("200"), null);
-        DiaryDay day = new DiaryDay(DATE, List.of(rice), Optional.empty(), Map.of(3, new PlanSlot(RICE.getId(), List.of(beans))));
+        DiaryDay day = new DiaryDay(DATE, List.of(rice), Optional.empty(), Map.of(3, new PlanSlot(RICE.getId(), List.of(beans))), Map.of());
 
         assertThat(day.alternativesOf(rice)).containsExactly(beans);
         assertThat(beans.macros().kcal()).isEqualByComparingTo("152");
@@ -40,7 +40,7 @@ class DiaryDayTest {
         DiaryEntry otherSlot = DiaryEntry.fromPlan(RICE, DATE, "Almoço", grams("150"), 1, false);
         DiaryEntry otherFood = DiaryEntry.fromPlan(BEANS, DATE, "Almoço", grams("150"), 3, false);
         PlanSlot slot = new PlanSlot(RICE.getId(), List.of(Alternative.of(BEANS, grams("200"), null)));
-        DiaryDay day = new DiaryDay(DATE, List.of(extra, otherSlot, otherFood), Optional.empty(), Map.of(3, slot));
+        DiaryDay day = new DiaryDay(DATE, List.of(extra, otherSlot, otherFood), Optional.empty(), Map.of(3, slot), Map.of());
 
         assertThat(day.alternativesOf(extra)).isEmpty();
         assertThat(day.alternativesOf(otherSlot)).isEmpty();
@@ -49,7 +49,7 @@ class DiaryDayTest {
 
     @Test
     void requiresThePlanSlots() {
-        assertThatThrownBy(() -> new DiaryDay(DATE, List.of(), Optional.empty(), null)).isInstanceOf(InvalidInputException.class);
+        assertThatThrownBy(() -> new DiaryDay(DATE, List.of(), Optional.empty(), null, Map.of())).isInstanceOf(InvalidInputException.class);
     }
 
     @Test

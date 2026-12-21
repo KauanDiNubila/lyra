@@ -9,6 +9,7 @@ import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodSource;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
+import app.lyra.food.domain.Product;
 import app.lyra.food.domain.ProductNotFoundException;
 import app.lyra.food.domain.Quantity;
 import app.lyra.shared.domain.ServiceUnavailableException;
@@ -63,7 +64,7 @@ class BarcodeApiTest {
                     case UNKNOWN -> Optional.empty();
                     case INCOMPLETE -> throw ProductNotFoundException.incomplete(barcode);
                     case DOWN -> throw new ServiceUnavailableException("The product source is unavailable, try again later", null);
-                    default -> Optional.of(product("Biscoito de teste (Marca)"));
+                    default -> Optional.of(new Product(product("Biscoito de teste (Marca)"), List.of(), null));
                 };
             };
         }

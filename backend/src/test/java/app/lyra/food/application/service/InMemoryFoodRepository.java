@@ -6,6 +6,8 @@ import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodSearchQuery;
 import app.lyra.food.domain.FoodSource;
 import app.lyra.food.domain.HouseholdMeasure;
+import app.lyra.food.domain.Measure;
+import app.lyra.food.domain.Product;
 import app.lyra.food.domain.SearchText;
 import app.lyra.shared.domain.UserId;
 
@@ -70,14 +72,16 @@ class InMemoryFoodRepository implements FoodRepository {
     }
 
     @Override
-    public Food saveProduct(Barcode barcode, Food product) {
-        if (product.getSource() != FoodSource.OPEN_FOOD_FACTS) {
+    public Food saveProduct(Barcode barcode, Product product) {
+        Food food = product.food();
+        if (food.getSource() != FoodSource.OPEN_FOOD_FACTS) {
             throw new IllegalArgumentException("Only products of the Open Food Facts are saved by barcode");
         }
         return findByBarcode(barcode).orElseGet(() -> {
-            Food stored = new Food(product.getId(), product.getName(), product.getSource(), product.getReferenceAmount(),
-                    product.getNutrients(), barcode.value());
+            Food stored = new Food(food.getId(), food.getName(), food.getSource(), food.getReferenceAmount(),
+                    food.getNutrients(), barcode.value());
             foods.add(new Stored(null, stored, barcode));
+            product.measures().forEach(measure -> seedMeasure(HouseholdMeasure.create(stored.getId(), measure)));
             return stored;
         });
     }

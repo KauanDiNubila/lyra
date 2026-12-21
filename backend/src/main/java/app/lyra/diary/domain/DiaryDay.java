@@ -9,10 +9,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public record DiaryDay(LocalDate date, List<DiaryEntry> entries, Optional<Macros> targets, Map<Integer, PlanSlot> planSlots) {
+public record DiaryDay(LocalDate date, List<DiaryEntry> entries, Optional<Macros> targets, Map<Integer, PlanSlot> planSlots,
+                       Map<String, String> mealNotes) {
 
     public DiaryDay {
-        if (date == null || entries == null || targets == null || planSlots == null) {
+        if (date == null || entries == null || targets == null || planSlots == null || mealNotes == null) {
             throw new InvalidInputException("date and entries are required");
         }
         if (entries.stream().anyMatch(entry -> !entry.getDate().equals(date))) {
@@ -20,10 +21,11 @@ public record DiaryDay(LocalDate date, List<DiaryEntry> entries, Optional<Macros
         }
         entries = List.copyOf(entries);
         planSlots = Map.copyOf(planSlots);
+        mealNotes = Map.copyOf(mealNotes);
     }
 
     public DiaryDay(LocalDate date, List<DiaryEntry> entries, Optional<Macros> targets) {
-        this(date, entries, targets, Map.of());
+        this(date, entries, targets, Map.of(), Map.of());
     }
 
     public DiaryDay(LocalDate date, List<DiaryEntry> entries) {
@@ -47,7 +49,8 @@ public record DiaryDay(LocalDate date, List<DiaryEntry> entries, Optional<Macros
         for (DiaryEntry entry : entries) {
             byName.computeIfAbsent(entry.getMealName(), name -> new ArrayList<>()).add(entry);
         }
-        return byName.entrySet().stream().map(meal -> new Meal(meal.getKey(), meal.getValue())).toList();
+        return byName.entrySet().stream().map(meal -> new Meal(meal.getKey(), meal.getValue(), mealNotes.get(meal.getKey())))
+                .toList();
     }
 
     public Macros total() {
@@ -83,7 +86,7 @@ public record DiaryDay(LocalDate date, List<DiaryEntry> entries, Optional<Macros
         return eaten == counted.size() ? DayStatus.COMPLETE : DayStatus.PARTIAL;
     }
 
-    public record Meal(String name, List<DiaryEntry> entries) {
+    public record Meal(String name, List<DiaryEntry> entries, String notes) {
 
         public Meal {
             entries = List.copyOf(entries);

@@ -1,10 +1,28 @@
 import { describe, expect, it } from 'vitest'
-import { emptyForm, formFromPlan, toRequest, type PlanFormState } from './planDraft.ts'
+import { copyOfPlan, duplicateMeal, emptyForm, formFromPlan, toRequest, type PlanFormState } from './planDraft.ts'
 import { cutting } from './testSupport.ts'
 
 function validForm(): PlanFormState {
   return formFromPlan(cutting)
 }
+
+describe('copies', () => {
+  it('numbers each new copy of a meal, so the names never repeat', () => {
+    const once = duplicateMeal(validForm().meals, validForm().meals[0].key)
+    const form = validForm()
+    const first = duplicateMeal(form.meals, form.meals[0].key)
+    const second = duplicateMeal(first, first[0].key)
+    const copyOfCopy = duplicateMeal(second, second[1].key)
+
+    expect(once).toHaveLength(2)
+    expect(copyOfCopy.map((meal) => meal.name)).toEqual(['Almoço', 'Almoço (cópia 2)', 'Almoço (cópia 3)', 'Almoço (cópia)', 'Jantar'])
+  })
+
+  it('keeps a long plan name up to the limit of a plan', () => {
+    expect(copyOfPlan({ ...cutting, name: 'a'.repeat(100) }).name).toBe(`${'a'.repeat(92)} (cópia)`)
+    expect(copyOfPlan({ ...cutting, name: 'b'.repeat(60) }).name).toBe(`${'b'.repeat(60)} (cópia)`)
+  })
+})
 
 describe('turning the form into a request', () => {
   it('sends the plan the way it was loaded, with trimmed names and times without seconds', () => {
@@ -23,6 +41,7 @@ describe('turning the form into a request', () => {
         {
           name: 'Almoço',
           time: '12:30',
+          notes: null,
           items: [
             {
               foodId: 'rice',
@@ -32,7 +51,7 @@ describe('turning the form into a request', () => {
             },
           ],
         },
-        { name: 'Jantar', time: null, items: [{ foodId: 'milkshake', quantity: { amount: 1, unit: 'PORTION' }, measure: null, alternatives: [] }] },
+        { name: 'Jantar', time: null, notes: null, items: [{ foodId: 'milkshake', quantity: { amount: 1, unit: 'PORTION' }, measure: null, alternatives: [] }] },
       ],
     })
   })

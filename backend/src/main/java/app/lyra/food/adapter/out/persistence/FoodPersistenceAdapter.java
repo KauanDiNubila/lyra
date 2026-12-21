@@ -8,6 +8,7 @@ import app.lyra.food.domain.FoodSource;
 import app.lyra.food.domain.HouseholdMeasure;
 import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.Nutrients;
+import app.lyra.food.domain.Product;
 import app.lyra.food.domain.Quantity;
 import app.lyra.food.domain.SearchText;
 import app.lyra.shared.domain.UserId;
@@ -20,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -146,16 +148,18 @@ class FoodPersistenceAdapter implements FoodRepository {
 
     @Override
     @Transactional
-    public Food saveProduct(Barcode barcode, Food product) {
-        if (product.getSource() != FoodSource.OPEN_FOOD_FACTS) {
+    public Food saveProduct(Barcode barcode, Product product) {
+        if (product.food().getSource() != FoodSource.OPEN_FOOD_FACTS) {
             throw new IllegalArgumentException("Only products of the Open Food Facts are saved by barcode");
         }
         lockProduct(barcode);
         return findByBarcode(barcode).orElseGet(() -> {
-            FoodJpaEntity entity = toEntity(product);
+            FoodJpaEntity entity = toEntity(product.food());
             entity.setSourceReference(PRODUCT_REFERENCE_PREFIX + barcode.value());
             entityManager.persist(entity);
-            return toDomain(entity);
+            Food saved = toDomain(entity);
+            saveProductMeasures(saved, product);
+            return saved;
         });
     }
 
@@ -193,13 +197,7 @@ class FoodPersistenceAdapter implements FoodRepository {
     @Override
     @Transactional
     public void saveMeasure(UserId owner, HouseholdMeasure measure) {
-        HouseholdMeasureJpaEntity entity = new HouseholdMeasureJpaEntity();
-        entity.setId(measure.id());
-        entity.setFoodId(measure.foodId());
-        entity.setUserId(owner.value());
-        entity.setName(measure.measure().name());
-        entity.setPluralName(measure.measure().pluralName());
-        entity.setAmount(measure.measure().amount());
+        HouseholdMeasureJpaEntity entity = measureEntity(measure.id(), measure.foodId(), owner.value(), measure.measure());
         entityManager.persist(entity);
     }
 
@@ -212,6 +210,26 @@ class FoodPersistenceAdapter implements FoodRepository {
                 .setParameter("food", foodId)
                 .setParameter("owner", owner.value())
                 .executeUpdate() == 1;
+    }
+
+    private void saveProductMeasures(Food food, Product product) {
+        for (Measure measure : product.measures()) {
+            HouseholdMeasureJpaEntity entity = measureEntity(UUID.randomUUID(), food.getId(), null, measure);
+            entity.setSourceUrl(product.measuresSource());
+            entity.setCheckedOn(LocalDate.now());
+            entityManager.persist(entity);
+        }
+    }
+
+    private static HouseholdMeasureJpaEntity measureEntity(UUID id, UUID foodId, UUID userId, Measure measure) {
+        HouseholdMeasureJpaEntity entity = new HouseholdMeasureJpaEntity();
+        entity.setId(id);
+        entity.setFoodId(foodId);
+        entity.setUserId(userId);
+        entity.setName(measure.name());
+        entity.setPluralName(measure.pluralName());
+        entity.setAmount(measure.amount());
+        return entity;
     }
 
     private void lockProduct(Barcode barcode) {

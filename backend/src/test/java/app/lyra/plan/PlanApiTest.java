@@ -91,6 +91,8 @@ class PlanApiTest {
                 .andExpect(jsonPath("$.meals[0].time").value("12:30:00"))
                 .andExpect(jsonPath("$.meals[0].items.length()").value(2))
                 .andExpect(jsonPath("$.meals[0].items[0].foodName").isNotEmpty())
+                .andExpect(jsonPath("$.meals[0].items[0].referenceAmount.amount").isNumber())
+                .andExpect(jsonPath("$.meals[0].items[0].nutrients.kcal").isNumber())
                 .andExpect(jsonPath("$.meals[0].items[0].quantity.amount").value(150))
                 .andExpect(jsonPath("$.meals[1].name").value("Jantar"));
 

@@ -19,7 +19,7 @@ final class PlanFixtures {
     }
 
     static PlannedMeal meal(String name) {
-        return new PlannedMeal(name, null, List.of(item("150")));
+        return new PlannedMeal(name, null, List.of(item("150")), null);
     }
 
     static DailyTargets targets() {

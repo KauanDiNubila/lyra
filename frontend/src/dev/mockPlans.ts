@@ -14,7 +14,7 @@ export type MockPlan = {
   startsOn: string | null
   endsOn: string | null
   targets: Macros
-  meals: { name: string; time: string | null; items: PlanItem[] }[]
+  meals: { name: string; time: string | null; notes?: string | null; items: PlanItem[] }[]
 }
 
 export const MOCK_PLAN: MockPlan = {
@@ -25,10 +25,10 @@ export const MOCK_PLAN: MockPlan = {
   endsOn: null,
   targets: { kcal: 2000, protein: 140, carbohydrate: 220, fat: 60 },
   meals: [
-    { name: 'Café da manhã', time: '07:30', items: [{ foodId: 'oats', quantity: { amount: 40, unit: 'GRAM' }, alternatives: [] }, { foodId: 'banana', quantity: { amount: 75, unit: 'GRAM' }, measure: { name: 'unidade', pluralName: 'unidades', amount: 75 }, alternatives: [] }, { foodId: 'egg', quantity: { amount: 100, unit: 'GRAM' }, measure: { name: 'unidade', pluralName: 'unidades', amount: 50 }, alternatives: [] }] },
-    { name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 150, unit: 'GRAM' }, alternatives: [{ foodId: 'potato', quantity: { amount: 370, unit: 'GRAM' } }, { foodId: 'pasta', quantity: { amount: 120, unit: 'GRAM' } }] }, { foodId: 'beans', quantity: { amount: 100, unit: 'GRAM' }, alternatives: [] }, { foodId: 'chicken', quantity: { amount: 150, unit: 'GRAM' }, alternatives: [] }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' }, alternatives: [] }] },
-    { name: 'Lanche', time: '16:00', items: [{ foodId: 'yogurt', quantity: { amount: 170, unit: 'GRAM' }, alternatives: [] }] },
-    { name: 'Jantar', time: '20:00', items: [{ foodId: 'rice', quantity: { amount: 100, unit: 'GRAM' }, alternatives: [] }, { foodId: 'fish', quantity: { amount: 150, unit: 'GRAM' }, alternatives: [{ foodId: 'chicken', quantity: { amount: 120, unit: 'GRAM' } }] }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' }, alternatives: [] }] },
+    { name: 'Café da manhã', time: '07:30', notes: 'Comer devagar e beber um copo de água antes.', items: [{ foodId: 'oats', quantity: { amount: 40, unit: 'GRAM' }, alternatives: [{ foodId: 'bread', quantity: { amount: 50, unit: 'GRAM' }, measure: { name: 'fatia', pluralName: 'fatias', amount: 25 } }, { foodId: 'tapioca', quantity: { amount: 45, unit: 'GRAM' } }] }, { foodId: 'banana', quantity: { amount: 75, unit: 'GRAM' }, measure: { name: 'unidade', pluralName: 'unidades', amount: 75 }, alternatives: [{ foodId: 'apple', quantity: { amount: 130, unit: 'GRAM' }, measure: { name: 'unidade', pluralName: 'unidades', amount: 130 } }, { foodId: 'papaya', quantity: { amount: 180, unit: 'GRAM' } }] }, { foodId: 'egg', quantity: { amount: 100, unit: 'GRAM' }, measure: { name: 'unidade', pluralName: 'unidades', amount: 50 }, alternatives: [{ foodId: 'cottage', quantity: { amount: 120, unit: 'GRAM' } }] }] },
+    { name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 150, unit: 'GRAM' }, alternatives: [{ foodId: 'potato', quantity: { amount: 370, unit: 'GRAM' } }, { foodId: 'pasta', quantity: { amount: 120, unit: 'GRAM' } }] }, { foodId: 'beans', quantity: { amount: 100, unit: 'GRAM' }, alternatives: [{ foodId: 'lentils', quantity: { amount: 90, unit: 'GRAM' } }] }, { foodId: 'chicken', quantity: { amount: 150, unit: 'GRAM' }, alternatives: [{ foodId: 'beef', quantity: { amount: 120, unit: 'GRAM' } }, { foodId: 'fish', quantity: { amount: 180, unit: 'GRAM' } }] }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' }, alternatives: [] }] },
+    { name: 'Lanche', time: '16:00', items: [{ foodId: 'yogurt', quantity: { amount: 170, unit: 'GRAM' }, alternatives: [{ foodId: 'milk', quantity: { amount: 200, unit: 'GRAM' } }, { foodId: 'cottage', quantity: { amount: 80, unit: 'GRAM' } }] }] },
+    { name: 'Jantar', time: '20:00', items: [{ foodId: 'rice', quantity: { amount: 100, unit: 'GRAM' }, alternatives: [{ foodId: 'sweetpotato', quantity: { amount: 150, unit: 'GRAM' } }, { foodId: 'potato', quantity: { amount: 240, unit: 'GRAM' } }] }, { foodId: 'fish', quantity: { amount: 150, unit: 'GRAM' }, alternatives: [{ foodId: 'chicken', quantity: { amount: 120, unit: 'GRAM' } }] }, { foodId: 'salad', quantity: { amount: 50, unit: 'GRAM' }, alternatives: [] }] },
   ],
 }
 
@@ -49,15 +49,18 @@ export function listPlans(state: DiaryState): PlanSummary[] {
 export function planOf(state: DiaryState, id: string): Plan | null {
   const plan = state.plans.find((item) => item.id === id)
   if (!plan) return null
-  const foodName = (foodId: string) => state.foods.find((food) => food.id === foodId)?.name ?? foodId
+  const detailsOf = (foodId: string) => {
+    const food = state.foods.find((item) => item.id === foodId)
+    return { foodName: food?.name ?? foodId, referenceAmount: food?.referenceAmount, nutrients: food?.nutrients }
+  }
   return {
     ...plan,
     meals: plan.meals.map((meal) => ({
       ...meal,
       items: meal.items.map((item) => ({
         ...item,
-        foodName: foodName(item.foodId),
-        alternatives: item.alternatives.map((alternative) => ({ ...alternative, foodName: foodName(alternative.foodId) })),
+        ...detailsOf(item.foodId),
+        alternatives: item.alternatives.map((alternative) => ({ ...alternative, ...detailsOf(alternative.foodId) })),
       })),
     })),
   }
@@ -89,7 +92,7 @@ type MockFile = {
   version: number
   name: string
   targets: Macros
-  meals: { name: string; time: string | null; items: (MockFileQuantity & { alternatives?: MockFileQuantity[] })[] }[]
+  meals: { name: string; time: string | null; notes?: string | null; items: (MockFileQuantity & { alternatives?: MockFileQuantity[] })[] }[]
 }
 
 export function planFileOf(state: DiaryState, id: string): MockFile | null {
@@ -103,6 +106,7 @@ export function planFileOf(state: DiaryState, id: string): MockFile | null {
     meals: plan.meals.map((meal) => ({
       name: meal.name,
       time: meal.time,
+      notes: meal.notes,
       items: meal.items.map((item) => ({
         food: fileFood(item.foodId, item.foodName),
         quantity: item.quantity,
@@ -131,6 +135,7 @@ export function importPlanFile(state: DiaryState, file: MockFile): Plan | string
     meals: file.meals.map((meal) => ({
       name: meal.name,
       time: meal.time,
+      notes: meal.notes ?? null,
       items: meal.items.map((item) => ({
         foodId: foodId(item.food),
         quantity: item.quantity,

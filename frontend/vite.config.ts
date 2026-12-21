@@ -22,6 +22,11 @@ export default defineConfig({
             handler: 'NetworkFirst',
             options: { cacheName: 'lyra-api', cacheableResponse: { statuses: [200] } },
           },
+          {
+            urlPattern: ({ url }) => url.hostname.endsWith('.googleusercontent.com'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'lyra-avatar', cacheableResponse: { statuses: [200] } },
+          },
         ],
         globIgnores: ['**/node_modules/**/*', '**/zxing_reader-*', '**/ponyfill-*'],
       },

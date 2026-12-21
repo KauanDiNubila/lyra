@@ -70,8 +70,18 @@ class HouseholdMeasureServiceTest {
     }
 
     @Test
-    void refusesASecondMeasureWithTheSameNameEvenIfItWasSeeded() {
+    void theUserCanCorrectASeededMeasureWithTheSameName() {
         repository.seedMeasure(new HouseholdMeasure(UUID.randomUUID(), BREAD.getId(), SLICE, false));
+        Measure corrected = new Measure("FATIA", "FATIAS", BigDecimal.TEN);
+
+        HouseholdMeasure added = service.add(USER, BREAD.getId(), corrected);
+
+        assertThat(service.findMeasures(USER, List.of(BREAD.getId())).get(BREAD.getId())).containsExactly(added);
+    }
+
+    @Test
+    void refusesASecondMeasureOfTheUserWithTheSameName() {
+        service.add(USER, BREAD.getId(), SLICE);
         Measure sameName = new Measure("FATIA", "FATIAS", BigDecimal.TEN);
 
         assertThatThrownBy(() -> service.add(USER, BREAD.getId(), sameName))

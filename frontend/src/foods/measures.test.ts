@@ -45,6 +45,13 @@ describe('household measure arithmetic', () => {
     expect(defaultQuantity({ ...rice, measures: [cup] })).toEqual({ amount: 100, measure: null })
   })
 
+  it('starts in the count noun of a product label, but not in a spoon or cup', () => {
+    const cookie = { id: 'b', own: false, name: 'bolacha', pluralName: 'bolachas', amount: 13.3333 }
+    const spoon = { id: 's', own: false, name: 'colher de sopa', pluralName: 'colheres de sopa', amount: 25 }
+    expect(defaultQuantity({ ...rice, measures: [spoon, cookie] })).toEqual({ amount: 13.3333, measure: { name: 'bolacha', pluralName: 'bolachas', amount: 13.3333 } })
+    expect(defaultQuantity({ ...rice, measures: [spoon] })).toEqual({ amount: 100, measure: null })
+  })
+
   it('compares measures by name, ignoring case', () => {
     expect(sameMeasure(slice, { ...slice, name: 'Fatia', amount: 30 })).toBe(true)
     expect(sameMeasure(slice, { ...slice, name: 'unidade' })).toBe(false)

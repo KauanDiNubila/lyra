@@ -124,7 +124,7 @@ class DietPlanTest {
         PlannedItem otherItem = new PlannedItem(other, new Quantity(new BigDecimal("30"), MeasurementUnit.GRAM));
         DietPlan plan = DietPlan.create("Cutting", targets(), List.of(
                 meal("Almoço"),
-                new PlannedMeal("Jantar", null, List.of(item("100"), otherItem))));
+                new PlannedMeal("Jantar", null, List.of(item("100"), otherItem), null)));
 
         assertThat(plan.foodIds()).containsExactly(PlanFixtures.RICE_ID, other);
     }
@@ -134,7 +134,7 @@ class DietPlanTest {
         UUID potato = UUID.randomUUID();
         Quantity grams = new Quantity(new BigDecimal("400"), MeasurementUnit.GRAM);
         PlannedItem rice = new PlannedItem(PlanFixtures.RICE_ID, grams, List.of(new PlannedAlternative(potato, grams)));
-        DietPlan plan = DietPlan.create("Cutting", targets(), List.of(new PlannedMeal("Almoço", null, List.of(rice))));
+        DietPlan plan = DietPlan.create("Cutting", targets(), List.of(new PlannedMeal("Almoço", null, List.of(rice), null)));
 
         assertThat(plan.foodIds()).containsExactly(PlanFixtures.RICE_ID, potato);
     }
@@ -191,7 +191,7 @@ class DietPlanTest {
         PlannedItem rice = new PlannedItem(item("150").foodId(), grams, spoon,
                 List.of(new PlannedAlternative(bread, grams, slice), new PlannedAlternative(UUID.randomUUID(), grams)));
         PlannedItem breadWithoutMeasure = new PlannedItem(bread, grams);
-        DietPlan plan = DietPlan.create("Cutting", targets(), List.of(new PlannedMeal("Almoço", null, List.of(rice, breadWithoutMeasure))));
+        DietPlan plan = DietPlan.create("Cutting", targets(), List.of(new PlannedMeal("Almoço", null, List.of(rice, breadWithoutMeasure), null)));
 
         assertThat(plan.storedMeasuresOf(rice.foodId())).containsExactly(spoon);
         assertThat(plan.storedMeasuresOf(bread)).containsExactly(slice);

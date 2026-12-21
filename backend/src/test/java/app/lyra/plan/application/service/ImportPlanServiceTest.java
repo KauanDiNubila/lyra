@@ -101,7 +101,7 @@ class ImportPlanServiceTest {
         PlanFile file = file(
                 new PlanFileMeal("Almoço", LocalTime.of(12, 30), List.of(new PlanFileItem(RICE_IN_FILE, rice,
                         List.of(new PlanFileAlternative(BISCUIT_IN_FILE, THIRTY_GRAMS),
-                                new PlanFileAlternative(WHOPPER_IN_FILE, new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION)))))),
+                                new PlanFileAlternative(WHOPPER_IN_FILE, new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION))))), null),
                 meal("Lanche", WHEY_IN_FILE),
                 meal("Ceia", WHEY_IN_FILE));
 
@@ -153,7 +153,7 @@ class ImportPlanServiceTest {
     @Test
     void keepsTheRulesOfANewPlan() {
         Quantity portions = new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION);
-        PlanFile file = file(new PlanFileMeal("Almoço", null, List.of(new PlanFileItem(RICE_IN_FILE, portions, null))));
+        PlanFile file = file(new PlanFileMeal("Almoço", null, List.of(new PlanFileItem(RICE_IN_FILE, portions, null)), null));
 
         assertThatThrownBy(() -> service.importPlan(USER, file))
                 .isInstanceOf(InvalidInputException.class)
@@ -169,7 +169,7 @@ class ImportPlanServiceTest {
         PlanFileItem riceInScoops = new PlanFileItem(RICE_IN_FILE, new Quantity(new BigDecimal("170"), MeasurementUnit.GRAM),
                 scoopInFile, List.of(wheyInDoses));
 
-        DietPlan plan = service.importPlan(USER, file(new PlanFileMeal("Almoço", null, List.of(riceInScoops))));
+        DietPlan plan = service.importPlan(USER, file(new PlanFileMeal("Almoço", null, List.of(riceInScoops), null)));
 
         PlannedItem saved = repository.findById(USER, plan.getId()).orElseThrow().getMeals().getFirst().items().getFirst();
         assertThat(saved.measure().amount()).isEqualByComparingTo("85");
@@ -178,8 +178,18 @@ class ImportPlanServiceTest {
                 .containsExactly(tuple(RICE.getId(), false), tuple(WHEY.getId(), true));
     }
 
+    @Test
+    void keepsTheNotesOfEachMeal() {
+        PlanFileMeal lunch = new PlanFileMeal("Almoço", null,
+                List.of(new PlanFileItem(RICE_IN_FILE, THIRTY_GRAMS, List.of())), "Comer devagar");
+
+        DietPlan plan = service.importPlan(USER, file(lunch));
+
+        assertThat(plan.getMeals().getFirst().notes()).isEqualTo("Comer devagar");
+    }
+
     private static PlanFileMeal meal(String name, PlanFileFood food) {
-        return new PlanFileMeal(name, null, List.of(new PlanFileItem(food, THIRTY_GRAMS, List.of())));
+        return new PlanFileMeal(name, null, List.of(new PlanFileItem(food, THIRTY_GRAMS, List.of())), null);
     }
 
     private static PlanFile file(PlanFileMeal... meals) {

@@ -2,6 +2,7 @@ import type { Weight } from './weightApi.ts'
 
 const kilograms = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
 const signedKilograms = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2, signDisplay: 'exceptZero' })
+const decimals = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 })
 const longDate = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 const shortDate = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' })
 
@@ -10,6 +11,18 @@ export const MAX_KILOGRAMS = 500
 
 export function formatKilograms(value: number): string {
   return `${kilograms.format(value)} kg`
+}
+
+export function formatChange(value: number): string {
+  return signedKilograms.format(value)
+}
+
+export function formatDecimals(value: number): string {
+  return decimals.format(value)
+}
+
+export function toFieldText(value: number): string {
+  return value.toFixed(2)
 }
 
 export function formatDate(isoDate: string): string {
@@ -30,7 +43,7 @@ export function newestFirst(weights: Weight[]): WeightRow[] {
   return weights
     .map((weight, index) => {
       const previous = weights[index - 1]
-      const change = previous ? `${signedKilograms.format(weight.kilograms - previous.kilograms)} kg` : null
+      const change = previous ? `${formatChange(weight.kilograms - previous.kilograms)} kg` : null
       return { ...weight, change }
     })
     .reverse()
@@ -41,6 +54,6 @@ export function formatShortDate(isoDate: string): string {
   return shortDate.format(new Date(year, month - 1, day)).replace(' de ', ' ').replace('.', '')
 }
 
-export function roundToTenth(value: number): number {
-  return Math.round(value * 10) / 10
+export function roundToHundredth(value: number): number {
+  return Math.round(value * 100) / 100
 }

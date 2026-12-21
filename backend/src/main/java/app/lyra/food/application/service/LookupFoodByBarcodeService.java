@@ -5,6 +5,7 @@ import app.lyra.food.application.port.out.FoodRepository;
 import app.lyra.food.application.port.out.ProductCatalog;
 import app.lyra.food.domain.Barcode;
 import app.lyra.food.domain.Food;
+import app.lyra.food.domain.Product;
 import app.lyra.food.domain.ProductNotFoundException;
 import app.lyra.shared.domain.UserId;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +25,7 @@ class LookupFoodByBarcodeService implements LookupFoodByBarcodeUseCase {
     }
 
     private Food fetchAndStore(Barcode barcode) {
-        Food product = productCatalog.findByBarcode(barcode).orElseThrow(() -> ProductNotFoundException.missing(barcode));
+        Product product = productCatalog.findByBarcode(barcode).orElseThrow(() -> ProductNotFoundException.missing(barcode));
         return foodRepository.saveProduct(barcode, product);
     }
 }

@@ -28,6 +28,10 @@ public record HouseholdMeasure(UUID id, UUID foodId, Measure measure, boolean ow
         return own && foodId.equals(seeded.foodId) && measure.hasName(seeded.measure.name());
     }
 
+    public static Optional<Measure> ownNamed(List<HouseholdMeasure> measures, String name) {
+        return named(measures.stream().filter(HouseholdMeasure::own).toList(), name);
+    }
+
     public static Optional<Measure> named(List<HouseholdMeasure> measures, String name) {
         return measures.stream().map(HouseholdMeasure::measure).filter(measure -> measure.hasName(name)).findFirst();
     }

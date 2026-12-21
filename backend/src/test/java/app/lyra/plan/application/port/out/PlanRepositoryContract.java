@@ -117,7 +117,7 @@ public interface PlanRepositoryContract {
         PlannedAlternative apple = new PlannedAlternative(savedFoodId(), new Quantity(new BigDecimal("150"), MeasurementUnit.GRAM));
         PlannedItem bread = new PlannedItem(savedFoodId(), new Quantity(new BigDecimal("75"), MeasurementUnit.GRAM), slice,
                 List.of(banana, apple));
-        DietPlan plan = DietPlan.create("Cutting", targets("2000"), List.of(new PlannedMeal("Café", null, List.of(bread))));
+        DietPlan plan = DietPlan.create("Cutting", targets("2000"), List.of(new PlannedMeal("Café", null, List.of(bread), null)));
         repository().save(owner(), plan);
 
         PlannedItem found = repository().findById(owner(), plan.getId()).orElseThrow().getMeals().get(0).items().get(0);
@@ -135,7 +135,7 @@ public interface PlanRepositoryContract {
         PlannedAlternative potato = new PlannedAlternative(savedFoodId(), new Quantity(new BigDecimal("400"), MeasurementUnit.GRAM));
         PlannedAlternative pasta = new PlannedAlternative(savedFoodId(), new Quantity(new BigDecimal("1.5"), MeasurementUnit.PORTION));
         Quantity rice = new Quantity(new BigDecimal("320"), MeasurementUnit.GRAM);
-        PlannedMeal lunch = new PlannedMeal("Almoço", null, List.of(new PlannedItem(riceId, rice, List.of(potato, pasta))));
+        PlannedMeal lunch = new PlannedMeal("Almoço", null, List.of(new PlannedItem(riceId, rice, List.of(potato, pasta))), null);
         DietPlan plan = DietPlan.create("Cutting", targets("2000"), List.of(lunch));
         repository().save(owner(), plan);
 
@@ -146,7 +146,7 @@ public interface PlanRepositoryContract {
         assertThat(found.get(1).quantity().amount()).isEqualByComparingTo("1.5");
         assertThat(found.get(1).quantity().unit()).isEqualTo(MeasurementUnit.PORTION);
 
-        PlannedMeal withoutPasta = new PlannedMeal("Almoço", null, List.of(new PlannedItem(riceId, rice, List.of(potato))));
+        PlannedMeal withoutPasta = new PlannedMeal("Almoço", null, List.of(new PlannedItem(riceId, rice, List.of(potato))), null);
         repository().save(owner(), plan.withContent("Cutting", targets("2000"), List.of(withoutPasta)));
 
         assertThat(repository().findById(owner(), plan.getId()).orElseThrow().getMeals().get(0).items().get(0).alternatives())
@@ -159,7 +159,7 @@ public interface PlanRepositoryContract {
         DietPlan second = plan("Segundo");
         repository().save(owner(), first);
         repository().save(owner(), second);
-        PlannedMeal onlyMeal = new PlannedMeal("Café da manhã", null, List.of(item("50")));
+        PlannedMeal onlyMeal = new PlannedMeal("Café da manhã", null, List.of(item("50")), null);
 
         repository().save(owner(), first.withContent("Novo nome", targets("1800"), List.of(onlyMeal)));
 
@@ -243,8 +243,8 @@ public interface PlanRepositoryContract {
     default DietPlan plan(String name) {
         PlannedMeal lunch = new PlannedMeal("Almoço", LocalTime.of(12, 30), List.of(
                 item("150"),
-                new PlannedItem(savedFoodId(), new Quantity(new BigDecimal("1.5"), MeasurementUnit.PORTION))));
-        PlannedMeal dinner = new PlannedMeal("Jantar", null, List.of(item("100")));
+                new PlannedItem(savedFoodId(), new Quantity(new BigDecimal("1.5"), MeasurementUnit.PORTION))), null);
+        PlannedMeal dinner = new PlannedMeal("Jantar", null, List.of(item("100")), "Comer devagar");
         return DietPlan.create(name, targets("2000"), List.of(lunch, dinner));
     }
 

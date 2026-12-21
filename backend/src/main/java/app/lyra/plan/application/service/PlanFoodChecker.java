@@ -33,7 +33,7 @@ class PlanFoodChecker {
         Map<UUID, List<HouseholdMeasure>> measures = findMeasures.findMeasures(userId, plan.foodIds());
         List<PlannedMeal> meals = plan.getMeals().stream()
                 .map(meal -> new PlannedMeal(meal.name(), meal.time(),
-                        meal.items().stream().map(item -> checkedItem(item, foods, measures, keptMeasures)).toList()))
+                        meal.items().stream().map(item -> checkedItem(item, foods, measures, keptMeasures)).toList(), meal.notes()))
                 .toList();
         return plan.withContent(plan.getName(), plan.getTargets(), meals);
     }

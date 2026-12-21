@@ -1,7 +1,7 @@
 # ADR-024: Cache, leitura offline e marcação sem internet
 
 - **Data**: 2026-12-04
-- **Status**: Proposta
+- **Status**: Proposta. Substituída em parte pela [ADR-035](035-google-picture-cache.md) no cache da foto do Google
 - **Decisores**: Kauan Di Nubila
 - **Tags**: frontend, pwa, offline, cache
 
