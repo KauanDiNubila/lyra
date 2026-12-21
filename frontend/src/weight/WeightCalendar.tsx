@@ -16,20 +16,19 @@ const monthName = new Intl.DateTimeFormat('pt-BR', { month: 'long' })
 
 export function WeightCalendar({ weights }: { weights: Weight[] }) {
   const today = todayIso()
-  const currentMonth = toDate(monthBounds(toDate(today)).first)
   const [open, setOpen] = useState(false)
-  const [month, setMonth] = useState(currentMonth)
+  const [month, setMonth] = useState(() => toDate(today))
   const { first, last } = monthBounds(month)
   const lastDays = [-6, -5, -4, -3, -2, -1, 0].map((offset) => shiftDay(today, offset))
   const weeks = weeksOfMonth(month).filter((week) => week[0] <= today)
   const change = open ? changeBetween(weights, first, last) : changeBetween(weights, lastDays[0], today)
   const byDate = new Map(weights.map((weight) => [weight.date, weight.kilograms]))
   const latest = weights.at(-1)
-  const isCurrentMonth = first === monthBounds(currentMonth).first
+  const isCurrentMonth = last >= today
 
   function toggle() {
+    if (!open) setMonth(toDate(today))
     setOpen(!open)
-    setMonth(currentMonth)
   }
 
   function shiftMonth(months: number) {
@@ -46,17 +45,6 @@ export function WeightCalendar({ weights }: { weights: Weight[] }) {
           </p>
         )}
       </div>
-      {open && (
-        <div className="flex items-center justify-between">
-          <Button variant="ghost" size="icon" aria-label="Mês anterior" onClick={() => shiftMonth(-1)}>
-            <ChevronLeft aria-hidden />
-          </Button>
-          <h2 className="text-sm font-medium">{formatMonth(month)}</h2>
-          <Button variant="ghost" size="icon" aria-label="Próximo mês" disabled={isCurrentMonth} onClick={() => shiftMonth(1)}>
-            <ChevronRight aria-hidden />
-          </Button>
-        </div>
-      )}
       <Reveal open={!open}>
         <div role="table" aria-label="Últimos 7 dias" className="text-center tabular-nums">
           <div role="row" className={cn(DAYS, 'pb-1 text-xs text-muted-foreground')}>
@@ -72,6 +60,15 @@ export function WeightCalendar({ weights }: { weights: Weight[] }) {
         </div>
       </Reveal>
       <Reveal open={open}>
+        <div className="flex items-center justify-between pb-2">
+          <Button variant="ghost" size="icon" aria-label="Mês anterior" onClick={() => shiftMonth(-1)}>
+            <ChevronLeft aria-hidden />
+          </Button>
+          <h2 className="text-sm font-medium">{formatMonth(month)}</h2>
+          <Button variant="ghost" size="icon" aria-label="Próximo mês" disabled={isCurrentMonth} onClick={() => shiftMonth(1)}>
+            <ChevronRight aria-hidden />
+          </Button>
+        </div>
         <div role="table" aria-label="Calendário do mês" className="text-center tabular-nums">
           <div role="row" className={cn(COLUMNS, 'pb-1 text-xs text-muted-foreground')}>
             {WEEKDAYS.map((weekday, index) => (

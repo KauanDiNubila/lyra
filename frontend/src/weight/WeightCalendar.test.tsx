@@ -60,6 +60,18 @@ describe('WeightCalendar', () => {
     expect(total).toBeCloseTo(-0.9)
   })
 
+  it('keeps the shown month while closing and goes back to the current one on reopening', () => {
+    render(<WeightCalendar weights={weights} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Ver o mês' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mês anterior' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver só os últimos 7 dias' }))
+    expect(screen.getByRole('heading', { hidden: true })).toHaveTextContent('Outubro de 2026')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver o mês' }))
+    expect(screen.getByRole('heading')).toHaveTextContent('Novembro de 2026')
+  })
+
   it('leaves out the weeks that have not started yet', () => {
     vi.setSystemTime(new Date(2026, 10, 10, 9, 0))
     render(<WeightCalendar weights={weights.slice(0, 2)} />)
@@ -69,16 +81,14 @@ describe('WeightCalendar', () => {
     expect(within(screen.getByRole('table', { name: 'Calendário do mês' })).getAllByRole('row')).toHaveLength(4)
   })
 
-  it('walks back through the months and returns to the current one when closed', () => {
+  it('walks back through the months, never past the current one', () => {
     render(<WeightCalendar weights={weights} />)
     fireEvent.click(screen.getByRole('button', { name: 'Ver o mês' }))
     expect(screen.getByRole('button', { name: 'Próximo mês' })).toBeDisabled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Mês anterior' }))
-    expect(screen.getByRole('heading', { name: 'Outubro de 2026' })).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ver só os últimos 7 dias' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Ver o mês' }))
-    expect(screen.getByRole('heading', { name: 'Novembro de 2026' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Outubro de 2026' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Próximo mês' })).toBeEnabled()
   })
 })
