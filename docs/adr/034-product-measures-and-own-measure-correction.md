@@ -1,4 +1,4 @@
-# ADR-033: Medidas dos produtos do código de barras e correção pelo usuário
+# ADR-034: Medidas dos produtos do código de barras e correção pelo usuário
 
 - **Data**: 2026-12-19
 - **Status**: Proposta, complementa a [ADR-029](029-household-measures.md) e a [ADR-027](027-brand-food-catalog.md)
