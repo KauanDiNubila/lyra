@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { WeightTrend } from './WeightTrend.tsx'
-import { X } from 'lucide-react'
+import { ChevronDown, X } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Field, FieldDescription, FieldError } from '@/components/ui/field'
 import { Spinner } from '@/components/ui/spinner'
@@ -17,10 +18,13 @@ import { WeightDate } from './WeightDate.tsx'
 import { WeightStepper } from './WeightStepper.tsx'
 import { formatDate, formatKilograms, newestFirst, weightProblem } from './weightRules.ts'
 
+const HISTORY_STEP = 7
+
 export function WeightPage() {
   const [date, setDate] = useState<string>(() => todayIso())
   const [typedText, setTypedText] = useState<string | null>(null)
   const { resource: weights, reload } = useAsyncResource('weights', async (signal) => withPendingWeights(await listWeights(signal)))
+  const [historyCount, setHistoryCount] = useState(HISTORY_STEP)
   const save = useSubmit()
   const remove = useSubmit()
   const history = weights.status === 'success' ? weights.data : []
@@ -96,32 +100,49 @@ export function WeightPage() {
         </Empty>
       )}
       {weights.status === 'success' && weights.data.length > 0 && (
-        <section aria-labelledby="weight-history" className="flex flex-col gap-2">
-          <h2 id="weight-history" className="text-sm font-medium text-muted-foreground">
-            Histórico
+        <Collapsible className="group/history rounded-lg border" onOpenChange={(open) => open && setHistoryCount(HISTORY_STEP)}>
+          <h2>
+            <CollapsibleTrigger className="group flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+              <span className="flex-1 font-medium">Histórico</span>
+              <span className="text-sm text-muted-foreground">
+                {weights.data.length === 1 ? '1 registro' : `${weights.data.length} registros`}
+              </span>
+              <ChevronDown aria-hidden className="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+            </CollapsibleTrigger>
           </h2>
-          <ul className="divide-y rounded-lg border">
-            {newestFirst(weights.data).map((weight) => (
-              <li key={weight.date} className="flex items-center gap-3 px-4 py-3">
-                <div className="flex flex-1 flex-col">
-                  <span className="font-medium tabular-nums">{formatKilograms(weight.kilograms)}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {weight.change ? `${formatDate(weight.date)} · ${weight.change}` : formatDate(weight.date)}
-                  </span>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Apagar o peso de ${formatDate(weight.date)}`}
-                  disabled={remove.isRunning}
-                  onClick={() => removeWeight(weight.date)}
-                >
-                  <X aria-hidden />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
+          <CollapsibleContent forceMount>
+            <div className="invisible grid grid-rows-[0fr] transition-[grid-template-rows,visibility] duration-300 ease-out group-data-[state=open]/history:visible group-data-[state=open]/history:grid-rows-[1fr]">
+              <div className="overflow-hidden">
+                <ul className="divide-y border-t">
+                  {newestFirst(weights.data).slice(0, historyCount).map((weight) => (
+                    <li key={weight.date} className="flex items-center gap-3 px-4 py-3">
+                      <div className="flex flex-1 flex-col">
+                        <span className="font-medium tabular-nums">{formatKilograms(weight.kilograms)}</span>
+                        <span className="text-sm text-muted-foreground">
+                          {weight.change ? `${formatDate(weight.date)} · ${weight.change}` : formatDate(weight.date)}
+                        </span>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Apagar o peso de ${formatDate(weight.date)}`}
+                        disabled={remove.isRunning}
+                        onClick={() => removeWeight(weight.date)}
+                      >
+                        <X aria-hidden />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+                {weights.data.length > historyCount && (
+                  <Button variant="ghost" className="w-full border-t" onClick={() => setHistoryCount(historyCount + HISTORY_STEP)}>
+                    Ver mais
+                  </Button>
+                )}
+              </div>
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
       )}
     </div>
   )

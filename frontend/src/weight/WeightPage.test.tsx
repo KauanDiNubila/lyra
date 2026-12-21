@@ -56,12 +56,37 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+async function openHistory() {
+  fireEvent.click(await screen.findByRole('button', { name: /^Histórico/ }))
+}
+
 describe('WeightPage', () => {
   it('invites to record the first weight when there is none', async () => {
     serveWeights([])
     render(<WeightPage />)
 
     expect(await screen.findByText('Nenhum peso registrado')).toBeInTheDocument()
+  })
+
+  it('keeps the history closed until it is asked for', async () => {
+    serveWeights([{ date: '2026-11-25', kilograms: 81.9 }])
+    render(<WeightPage />)
+
+    const trigger = await screen.findByRole('button', { name: /^Histórico.*1 registro$/ })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(trigger)
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('shows the history a week at a time', async () => {
+    serveWeights(Array.from({ length: 9 }, (_, day) => ({ date: `2026-11-1${day}`, kilograms: 80 + day })))
+    render(<WeightPage />)
+    await openHistory()
+
+    expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(7)
+    fireEvent.click(screen.getByRole('button', { name: 'Ver mais' }))
+    expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(9)
+    expect(screen.queryByRole('button', { name: 'Ver mais' })).not.toBeInTheDocument()
   })
 
   it('lists the weights from the newest, with the change since the previous one', async () => {
@@ -72,7 +97,8 @@ describe('WeightPage', () => {
     ])
     render(<WeightPage />)
 
-    const items = within(await screen.findByRole('list')).getAllByRole('listitem')
+    await openHistory()
+    const items = within(screen.getByRole('list')).getAllByRole('listitem')
     expect(items.map((item) => item.textContent)).toEqual([
       expect.stringContaining('82,1 kg'),
       expect.stringContaining('82,1 kg'),
@@ -92,6 +118,7 @@ describe('WeightPage', () => {
     typeWeight('82.4')
     fireEvent.click(saveButton())
 
+    await openHistory()
     expect(await within(await screen.findByRole('list')).findByText('82,4 kg')).toBeInTheDocument()
     expect(callsWith('PUT')[0]?.[0]).toBe('/api/weights/2026-11-25')
     expect(JSON.parse(String(callsWith('PUT')[0]?.[1]?.body))).toEqual({ kilograms: 82.4 })
@@ -111,6 +138,7 @@ describe('WeightPage', () => {
     typeWeight('82.4')
     fireEvent.click(saveButton())
 
+    await openHistory()
     expect(await within(await screen.findByRole('list')).findByText('82,4 kg')).toBeInTheDocument()
     expect(screen.queryByText('Não foi possível salvar o peso')).not.toBeInTheDocument()
   })
@@ -118,6 +146,7 @@ describe('WeightPage', () => {
   it('starts from the last weight and steps it by a tenth of a kilogram', async () => {
     serveWeights([{ date: '2026-11-24', kilograms: 82.1 }])
     render(<WeightPage />)
+    await openHistory()
     await within(await screen.findByRole('list')).findByText('82,1 kg')
     const field = screen.getByLabelText(/^Peso/)
     expect(field).toHaveDisplayValue('82.1')
@@ -145,6 +174,7 @@ describe('WeightPage', () => {
   it('picks another day in the calendar and shows the weight that day already has', async () => {
     serveWeights([{ date: '2026-11-24', kilograms: 82.1 }])
     render(<WeightPage />)
+    await openHistory()
     await within(await screen.findByRole('list')).findByText('82,1 kg')
 
     fireEvent.click(screen.getByRole('button', { name: /^Hoje, 25 nov/ }))
@@ -167,6 +197,7 @@ describe('WeightPage', () => {
   it('does not warn about a day without weight', async () => {
     serveWeights([{ date: '2026-11-24', kilograms: 82.1 }])
     render(<WeightPage />)
+    await openHistory()
     await within(await screen.findByRole('list')).findByText('82,1 kg')
 
     expect(screen.queryByText(/Já existe/)).not.toBeInTheDocument()
@@ -230,7 +261,8 @@ describe('WeightPage', () => {
       { date: '2026-11-25', kilograms: 81.9 },
     ])
     render(<WeightPage />)
-    const items = within(await screen.findByRole('list')).getAllByRole('listitem')
+    await openHistory()
+    const items = within(screen.getByRole('list')).getAllByRole('listitem')
 
     fireEvent.click(within(items[0]).getByRole('button', { name: 'Apagar o peso de qua., 25 de nov. de 2026' }))
 
@@ -245,7 +277,8 @@ describe('WeightPage', () => {
         ? jsonResponse({ detail: 'Weight not found for 2026-11-25' }, 404)
         : jsonResponse([{ date: '2026-11-25', kilograms: 81.9 }]))
     render(<WeightPage />)
-    const item = within(await screen.findByRole('list')).getByRole('listitem')
+    await openHistory()
+    const item = within(screen.getByRole('list')).getByRole('listitem')
 
     fireEvent.click(within(item).getByRole('button', { name: 'Apagar o peso de qua., 25 de nov. de 2026' }))
 
@@ -262,6 +295,7 @@ describe('WeightPage', () => {
     expect(await screen.findByText('Não foi possível carregar os pesos')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }))
 
+    await openHistory()
     expect(await within(await screen.findByRole('list')).findByText('81,9 kg')).toBeInTheDocument()
   })
 })
