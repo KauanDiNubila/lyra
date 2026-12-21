@@ -31,13 +31,13 @@ record PlanRequest(String name, TargetsJson targets, List<PlanMealRequest> meals
                 .toList();
     }
 
-    record PlanMealRequest(String name, LocalTime time, List<PlanItemRequest> items) {
+    record PlanMealRequest(String name, LocalTime time, List<PlanItemRequest> items, String notes) {
 
         PlannedMeal toDomain() {
             List<PlannedItem> plannedItems = items == null
                     ? null
                     : items.stream().map(item -> required(item, "every item needs its data").toDomain()).toList();
-            return new PlannedMeal(name, time, plannedItems);
+            return new PlannedMeal(name, time, plannedItems, notes);
         }
     }
 

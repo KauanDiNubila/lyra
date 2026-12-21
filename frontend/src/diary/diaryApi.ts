@@ -48,6 +48,7 @@ export type Meal = {
   eatenTotal: Macros
   plannedTotal: Macros
   differenceFromPlan: Macros
+  notes?: string | null
 }
 
 export type DiaryDay = {

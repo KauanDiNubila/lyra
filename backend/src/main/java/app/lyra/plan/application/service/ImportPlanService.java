@@ -60,7 +60,7 @@ class ImportPlanService implements ImportPlanUseCase {
         }
         List<PlannedMeal> meals = file.meals().stream()
                 .map(meal -> new PlannedMeal(meal.name(), meal.time(),
-                        meal.items().stream().map(item -> plannedItemOf(item, foodIds)).toList()))
+                        meal.items().stream().map(item -> plannedItemOf(item, foodIds)).toList(), meal.notes()))
                 .toList();
         return createPlan.create(userId, file.name(), file.targets(), meals, null);
     }

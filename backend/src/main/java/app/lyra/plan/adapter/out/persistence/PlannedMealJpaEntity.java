@@ -30,6 +30,7 @@ class PlannedMealJpaEntity {
     private int mealOrder;
     private String name;
     private LocalTime mealTime;
+    private String notes;
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 50)
     @JoinColumn(name = "meal_id", nullable = false)

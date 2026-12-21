@@ -25,8 +25,8 @@ class PlanFileTest {
         PlanFileItem rice = new PlanFileItem(RICE, GRAMS, List.of(new PlanFileAlternative(POTATO, GRAMS)));
         PlanFileItem beans = new PlanFileItem(BEANS, GRAMS, null);
         PlanFile file = new PlanFile("Cutting", TARGETS, List.of(
-                new PlanFileMeal("Almoço", null, List.of(rice, beans)),
-                new PlanFileMeal("Jantar", null, List.of(new PlanFileItem(POTATO, GRAMS, List.of())))));
+                new PlanFileMeal("Almoço", null, List.of(rice, beans), null),
+                new PlanFileMeal("Jantar", null, List.of(new PlanFileItem(POTATO, GRAMS, List.of())), null)));
 
         assertThat(file.foods()).containsExactly(RICE, POTATO, BEANS);
         assertThat(beans.alternatives()).isEmpty();
@@ -35,7 +35,7 @@ class PlanFileTest {
     @Test
     void copiesItsListsSoTheyCannotChangeLater() {
         List<PlanFileItem> items = new ArrayList<>(List.of(new PlanFileItem(RICE, GRAMS, null)));
-        PlanFileMeal meal = new PlanFileMeal("Almoço", null, items);
+        PlanFileMeal meal = new PlanFileMeal("Almoço", null, items, null);
 
         items.clear();
 
@@ -50,7 +50,7 @@ class PlanFileTest {
                 .hasMessage("targets are required");
         assertThatThrownBy(() -> new PlanFile("Cutting", TARGETS, null)).isInstanceOf(InvalidInputException.class)
                 .hasMessage("meals are required");
-        assertThatThrownBy(() -> new PlanFileMeal("Almoço", null, null)).isInstanceOf(InvalidInputException.class)
+        assertThatThrownBy(() -> new PlanFileMeal("Almoço", null, null, null)).isInstanceOf(InvalidInputException.class)
                 .hasMessage("A meal needs at least one item");
         assertThatThrownBy(() -> new PlanFileItem(null, GRAMS, null)).isInstanceOf(InvalidInputException.class)
                 .hasMessage("Every item of the plan file needs a food");

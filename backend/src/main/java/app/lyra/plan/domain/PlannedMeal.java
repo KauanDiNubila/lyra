@@ -5,9 +5,10 @@ import app.lyra.shared.domain.InvalidInputException;
 import java.time.LocalTime;
 import java.util.List;
 
-public record PlannedMeal(String name, LocalTime time, List<PlannedItem> items) {
+public record PlannedMeal(String name, LocalTime time, List<PlannedItem> items, String notes) {
 
     private static final int MAX_NAME_LENGTH = 50;
+    private static final int MAX_NOTES_LENGTH = 500;
 
     public PlannedMeal {
         name = name == null ? "" : name.trim();
@@ -18,5 +19,9 @@ public record PlannedMeal(String name, LocalTime time, List<PlannedItem> items) 
             throw new InvalidInputException("A meal needs at least one item");
         }
         items = List.copyOf(items);
+        notes = notes == null || notes.isBlank() ? null : notes.trim();
+        if (notes != null && notes.length() > MAX_NOTES_LENGTH) {
+            throw new InvalidInputException("Meal notes must have at most " + MAX_NOTES_LENGTH + " characters");
+        }
     }
 }

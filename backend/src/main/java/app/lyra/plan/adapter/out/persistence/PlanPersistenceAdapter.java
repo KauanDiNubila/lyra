@@ -121,6 +121,7 @@ class PlanPersistenceAdapter implements PlanRepository {
         entity.setMealOrder(order);
         entity.setName(meal.name());
         entity.setMealTime(meal.time());
+        entity.setNotes(meal.notes());
         List<PlannedItem> items = meal.items();
         entity.setItems(IntStream.range(0, items.size())
                 .mapToObj(index -> toEntity(entity.getId(), items.get(index), index)).toList());
@@ -179,7 +180,8 @@ class PlanPersistenceAdapter implements PlanRepository {
         return new PlannedMeal(
                 entity.getName(),
                 entity.getMealTime(),
-                entity.getItems().stream().map(PlanPersistenceAdapter::toDomain).toList());
+                entity.getItems().stream().map(PlanPersistenceAdapter::toDomain).toList(),
+                entity.getNotes());
     }
 
     private static PlannedItem toDomain(PlannedItemJpaEntity entity) {

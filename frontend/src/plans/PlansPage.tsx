@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Download, Plus, Upload } from 'lucide-react'
+import { Copy, Download, Plus, Upload } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import {
   AlertDialog,
@@ -103,6 +103,7 @@ export function PlansPage() {
               plan={plan}
               isBusy={action.isRunning}
               onEdit={() => edit({ kind: 'existing', planId: plan.id })}
+              onDuplicate={() => edit({ kind: 'copy', planId: plan.id })}
               isDownloading={download.isRunning}
               onExport={() => void download.run(() => downloadPlanFile(plan))}
               onActivate={() => run(() => activatePlan(plan.id))}
@@ -119,13 +120,14 @@ type PlanCardProps = {
   plan: PlanSummary
   isBusy: boolean
   onEdit: () => void
+  onDuplicate: () => void
   isDownloading: boolean
   onExport: () => void
   onActivate: () => void
   onDelete: () => void
 }
 
-function PlanCard({ plan, isBusy, onEdit, isDownloading, onExport, onActivate, onDelete }: PlanCardProps) {
+function PlanCard({ plan, isBusy, onEdit, onDuplicate, isDownloading, onExport, onActivate, onDelete }: PlanCardProps) {
   return (
     <Card className="gap-4 px-4">
       <div className="flex items-center justify-between gap-3">
@@ -135,6 +137,10 @@ function PlanCard({ plan, isBusy, onEdit, isDownloading, onExport, onActivate, o
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={onEdit}>
           Editar
+        </Button>
+        <Button variant="outline" aria-label={`Duplicar ${plan.name}`} onClick={onDuplicate}>
+          <Copy aria-hidden />
+          Duplicar
         </Button>
         <Button variant="outline" aria-label={`Exportar ${plan.name}`} disabled={isDownloading} onClick={onExport}>
           <Download aria-hidden />

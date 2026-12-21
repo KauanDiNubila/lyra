@@ -40,7 +40,7 @@ final class PlanTestData {
     }
 
     static PlannedMeal meal(String name, PlannedItem... items) {
-        return new PlannedMeal(name, null, List.of(items));
+        return new PlannedMeal(name, null, List.of(items), null);
     }
 
     static List<PlannedMeal> lunchAndDinner() {

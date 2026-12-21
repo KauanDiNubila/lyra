@@ -66,6 +66,10 @@ export function formatGramsDifference(grams: number): string {
   return `${signedOneDecimal.format(grams)} g`
 }
 
+export function formatDecimal(value: number): string {
+  return oneDecimal.format(value)
+}
+
 export function formatKcal(kcal: number): string {
   return `${oneDecimal.format(kcal)} kcal`
 }

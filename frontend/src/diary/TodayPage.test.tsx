@@ -120,6 +120,16 @@ describe('opening today', () => {
   })
 })
 
+describe('the notes of a meal', () => {
+  it('shows what was written in the plan', async () => {
+    const [first, ...others] = planDay.meals
+    serve({ day: () => ({ ...planDay, meals: [{ ...first, notes: 'Comer devagar' }, ...others] }) })
+    render(<TodayPage />)
+
+    expect(await screen.findByText('Comer devagar')).toBeInTheDocument()
+  })
+})
+
 describe('another day', () => {
   it('fills an empty past day inside the plan period as not eaten yet', async () => {
     serve({ day: (date) => (date === TODAY ? planDay : emptyDay(date)) })

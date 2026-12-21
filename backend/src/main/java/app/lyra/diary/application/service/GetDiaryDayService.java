@@ -13,6 +13,7 @@ import app.lyra.plan.domain.DailyTargets;
 import app.lyra.plan.domain.DietPlan;
 import app.lyra.plan.domain.PlannedAlternative;
 import app.lyra.plan.domain.PlannedItem;
+import app.lyra.plan.domain.PlannedMeal;
 import app.lyra.shared.domain.UserId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -39,7 +40,8 @@ class GetDiaryDayService implements GetDiaryDayUseCase {
         Optional<DietPlan> plan = getActivePlan.getActivePlan(userId);
         Optional<Macros> targets = plan.map(active -> toMacros(active.getTargets()));
         Map<Integer, PlanSlot> planSlots = plan.map(active -> planSlotsOf(userId, active)).orElse(Map.of());
-        return new DiaryDay(date, diaryEntryRepository.findByDate(userId, date), targets, planSlots);
+        Map<String, String> mealNotes = plan.map(GetDiaryDayService::mealNotesOf).orElse(Map.of());
+        return new DiaryDay(date, diaryEntryRepository.findByDate(userId, date), targets, planSlots, mealNotes);
     }
 
     private Map<Integer, PlanSlot> planSlotsOf(UserId userId, DietPlan plan) {
@@ -63,6 +65,12 @@ class GetDiaryDayService implements GetDiaryDayUseCase {
             }
         }
         return planSlots;
+    }
+
+    private static Map<String, String> mealNotesOf(DietPlan plan) {
+        return plan.getMeals().stream()
+                .filter(meal -> meal.notes() != null)
+                .collect(Collectors.toMap(PlannedMeal::name, PlannedMeal::notes));
     }
 
     private static Macros toMacros(DailyTargets targets) {

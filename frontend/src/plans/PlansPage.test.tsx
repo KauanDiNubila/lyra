@@ -32,6 +32,10 @@ function type(container: HTMLElement, label: string, value: string) {
   fireEvent.change(within(container).getByLabelText(label), { target: { value } })
 }
 
+function openMeal(form: HTMLElement, name: string) {
+  fireEvent.click(within(form).getByRole('button', { name: new RegExp(`^${name}`) }))
+}
+
 beforeEach(() => {
   fetchMock.mockReset()
   vi.stubGlobal('fetch', fetchMock)
@@ -122,7 +126,7 @@ describe('the plan editor', () => {
       startsOn: '2026-12-07',
       endsOn: null,
       targets: { kcal: 2200, protein: 150, carbohydrate: 250, fat: 70 },
-      meals: [{ name: 'Almoço', time: '12:30', items: [{ foodId: 'rice', quantity: { amount: 180, unit: 'GRAM' }, measure: null, alternatives: [{ foodId: 'potato', quantity: { amount: 400, unit: 'GRAM' }, measure: null }] }] }],
+      meals: [{ name: 'Almoço', time: '12:30', notes: null, items: [{ foodId: 'rice', quantity: { amount: 180, unit: 'GRAM' }, measure: null, alternatives: [{ foodId: 'potato', quantity: { amount: 400, unit: 'GRAM' }, measure: null }] }] }],
     })
     await waitFor(() => expect(screen.queryByRole('form', { name: 'Plano' })).not.toBeInTheDocument())
   })
@@ -134,7 +138,10 @@ describe('the plan editor', () => {
     const form = await screen.findByRole('form', { name: 'Plano' })
     expect(within(form).getByLabelText('Nome do plano')).toHaveValue('Cutting')
 
-    fireEvent.click(within(form).getAllByRole('button', { name: 'Remover refeição' })[1])
+    fireEvent.click(within(form).getByRole('button', { name: /^Jantar/ }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Remover refeição' }))
+    const confirmation = await screen.findByRole('alertdialog', { name: 'Remover Jantar?' })
+    fireEvent.click(within(confirmation).getByRole('button', { name: 'Remover' }))
     fireEvent.click(within(form).getByRole('button', { name: 'Salvar plano' }))
 
     await waitFor(() => expect(calls('/api/plans/plan-1', 'PUT')).toHaveLength(1))
@@ -146,6 +153,7 @@ describe('the plan editor', () => {
     render(<PlansPage />)
     fireEvent.click((await screen.findAllByRole('button', { name: 'Editar' }))[0])
     const form = await screen.findByRole('form', { name: 'Plano' })
+    openMeal(form, 'Almoço')
     const substitutions = within(form).getByRole('list', { name: 'Substituições de Arroz, tipo 1, cozido' })
     expect(within(substitutions).getByLabelText('Quantidade de Batata, inglesa, cozida (g)')).toHaveValue(400)
 
@@ -188,6 +196,7 @@ describe('the plan editor', () => {
     render(<PlansPage />)
     fireEvent.click((await screen.findAllByRole('button', { name: 'Editar' }))[0])
     const form = await screen.findByRole('form', { name: 'Plano' })
+    openMeal(form, 'Almoço')
 
     fireEvent.click(within(form).getAllByRole('button', { name: 'Adicionar alimento' })[0])
     fireEvent.change(within(form).getByRole('searchbox', { name: 'Buscar alimento' }), { target: { value: 'ovo' } })
@@ -206,11 +215,77 @@ describe('the plan editor', () => {
     render(<PlansPage />)
     fireEvent.click((await screen.findAllByRole('button', { name: 'Editar' }))[0])
     const form = await screen.findByRole('form', { name: 'Plano' })
+    openMeal(form, 'Almoço')
     expect(screen.queryByRole('option', { name: '12:30', hidden: true })).not.toBeInTheDocument()
 
     fireEvent.keyDown(within(form).getAllByRole('combobox', { name: 'Horário' })[0], { key: 'Enter' })
 
     expect(await screen.findByRole('option', { name: '12:30' })).toBeInTheDocument()
+  })
+
+  it('adds up the meals and the day against the targets', async () => {
+    serve()
+    render(<PlansPage />)
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Editar' }))[0])
+    const form = await screen.findByRole('form', { name: 'Plano' })
+
+    expect(within(form).getByRole('status', { name: 'Soma do dia' })).toHaveTextContent('492 de 2.000 kcal')
+    expect(within(form).getByRole('button', { name: /^Almoço/ })).toHaveTextContent('12:30 · 1 alimento · 192 kcal')
+
+    openMeal(form, 'Almoço')
+    type(form, 'Quantidade de Arroz, tipo 1, cozido (g)', '300')
+    expect(within(form).getByRole('status', { name: 'Soma do dia' })).toHaveTextContent('684 de 2.000 kcal')
+  })
+
+  it('says what is missing before the plan can be saved', async () => {
+    serve([])
+    render(<PlansPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Novo plano' }))
+    const form = await screen.findByRole('form', { name: 'Plano' })
+
+    expect(within(form).getByText('Dê um nome ao plano (e mais 3)')).toBeInTheDocument()
+  })
+
+  it('reorders and duplicates meals', async () => {
+    serve()
+    render(<PlansPage />)
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Editar' }))[0])
+    const form = await screen.findByRole('form', { name: 'Plano' })
+    expect(within(form).getByRole('button', { name: 'Subir Almoço' })).toBeDisabled()
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Subir Jantar' }))
+    openMeal(form, 'Almoço')
+    fireEvent.click(within(form).getByRole('button', { name: 'Duplicar' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar plano' }))
+
+    await waitFor(() => expect(calls('/api/plans/plan-1', 'PUT')).toHaveLength(1))
+    expect(body('/api/plans/plan-1', 'PUT').meals.map((meal: { name: string }) => meal.name)).toEqual(['Jantar', 'Almoço', 'Almoço (cópia)'])
+  })
+
+  it('saves the notes of a meal', async () => {
+    serve()
+    render(<PlansPage />)
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Editar' }))[0])
+    const form = await screen.findByRole('form', { name: 'Plano' })
+
+    fireEvent.change(within(form).getAllByLabelText('Observações')[0], { target: { value: ' Comer devagar ' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar plano' }))
+
+    await waitFor(() => expect(calls('/api/plans/plan-1', 'PUT')).toHaveLength(1))
+    expect(body('/api/plans/plan-1', 'PUT').meals[0].notes).toBe('Comer devagar')
+  })
+
+  it('duplicates a plan as a new one', async () => {
+    serve()
+    render(<PlansPage />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Duplicar Cutting' }))
+    const form = await screen.findByRole('form', { name: 'Plano' })
+    expect(within(form).getByLabelText('Nome do plano')).toHaveValue('Cutting (cópia)')
+    fireEvent.click(within(form).getByRole('button', { name: 'Salvar plano' }))
+
+    await waitFor(() => expect(calls('/api/plans', 'POST')).toHaveLength(1))
+    expect(body('/api/plans', 'POST').meals).toHaveLength(2)
   })
 
   it('closes at once when nothing changed', async () => {

@@ -169,7 +169,8 @@ export function dayOf(state: DiaryState, date: string): DiaryDay {
     const total = sum(mealEntries.map((entry) => entry.macros))
     const eatenTotal = sum(mealEntries.filter((entry) => entry.eaten).map((entry) => entry.macros))
     const plannedTotal = sum(mealEntries.map((entry) => entry.planned?.macros ?? zero))
-    return { name, entries: mealEntries, total, eatenTotal, plannedTotal, differenceFromPlan: subtract(total, plannedTotal) }
+    const notes = activePlan(state)?.meals.find((meal) => meal.name === name)?.notes
+    return { name, notes, entries: mealEntries, total, eatenTotal, plannedTotal, differenceFromPlan: subtract(total, plannedTotal) }
   })
   const total = sum(meals.map((meal) => meal.total))
   const eatenTotal = sum(meals.map((meal) => meal.eatenTotal))

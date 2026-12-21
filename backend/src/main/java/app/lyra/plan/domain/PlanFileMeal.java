@@ -5,7 +5,7 @@ import app.lyra.shared.domain.InvalidInputException;
 import java.time.LocalTime;
 import java.util.List;
 
-public record PlanFileMeal(String name, LocalTime time, List<PlanFileItem> items) {
+public record PlanFileMeal(String name, LocalTime time, List<PlanFileItem> items, String notes) {
 
     public PlanFileMeal {
         if (items == null) {

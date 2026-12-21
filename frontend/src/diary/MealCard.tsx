@@ -45,6 +45,7 @@ export function MealCard({ meal, onSelect, onAdd, marking }: Props) {
           Plano {formatKcal(meal.plannedTotal.kcal)} · {formatKcalDifference(meal.differenceFromPlan.kcal)}
         </p>
       )}
+      {meal.notes && <p className="px-4 pt-1 text-sm whitespace-pre-line text-muted-foreground">{meal.notes}</p>}
       <ul className="mt-2 divide-y border-t">
         {meal.entries.map((entry) => (
           <li key={entry.id} className="flex items-center transition-colors hover:bg-muted has-focus-visible:bg-muted">

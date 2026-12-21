@@ -22,7 +22,21 @@ import { useAsyncResource } from '../useAsyncResource.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { MealEditor } from './MealEditor.tsx'
 import { createPlan, fetchPlan, replacePlan } from './planApi.ts'
-import { emptyForm, emptyMeal, formFromPlan, toRequest, type MealDraft, type PlanFormState, type PlanTarget } from './planDraft.ts'
+import {
+  copyOfPlan,
+  duplicateMeal,
+  emptyForm,
+  emptyMeal,
+  formFromPlan,
+  moveMeal,
+  problemsOf,
+  toRequest,
+  type MealDraft,
+  type PlanFormState,
+  type PlanTarget,
+} from './planDraft.ts'
+import { PlanSummaryBar } from './PlanSummaryBar.tsx'
+import { dayTotals } from './planTotals.ts'
 
 type Props = {
   target: PlanTarget
@@ -48,7 +62,7 @@ export function PlanEditor({ target, isOpen, onClose, onSaved }: Props) {
   const [isConfirmingDiscard, setIsConfirmingDiscard] = useState(false)
 
   const side = usePanelSide()
-  const title = target.kind === 'new' ? 'Novo plano' : 'Editar plano'
+  const title = target.kind === 'existing' ? 'Editar plano' : 'Novo plano'
 
   function requestClose() {
     if (isDirty) setIsConfirmingDiscard(true)
@@ -71,8 +85,9 @@ export function PlanEditor({ target, isOpen, onClose, onSaved }: Props) {
           <PlanForm initial={emptyForm()} planId={null} title={title} onCancel={requestClose} onDirtyChange={setIsDirty} onSaved={onSaved} />
         ) : (
           <ExistingPlan
-            key={target.planId}
+            key={`${target.kind}:${target.planId}`}
             planId={target.planId}
+            isCopy={target.kind === 'copy'}
             title={title}
             onCancel={requestClose}
             onDirtyChange={setIsDirty}
@@ -105,9 +120,12 @@ type FormHandlers = {
   onSaved: () => void
 }
 
-function EditorHeader({ title, onCancel, saveButton }: { title: string; onCancel: () => void; saveButton?: ReactNode }) {
+type HeaderProps = { title: string; onCancel: () => void; saveButton?: ReactNode; children?: ReactNode }
+
+function EditorHeader({ title, onCancel, saveButton, children }: HeaderProps) {
   return (
-    <SheetHeader className="glass sticky top-0 z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-x-0 border-t-0 px-2 py-2">
+    <div className="glass sticky top-0 z-10 border-x-0 border-t-0">
+    <SheetHeader className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 py-2">
       <Button type="button" variant="ghost" className="justify-self-start" onClick={onCancel}>
         Cancelar
       </Button>
@@ -115,17 +133,19 @@ function EditorHeader({ title, onCancel, saveButton }: { title: string; onCancel
       <SheetDescription className="sr-only">As metas do dia e o que comer em cada refeição.</SheetDescription>
       <div className="justify-self-end">{saveButton}</div>
     </SheetHeader>
+      {children}
+    </div>
   )
 }
 
-function ExistingPlan({ planId, title, onCancel, onDirtyChange, onSaved }: FormHandlers & { planId: string }) {
+function ExistingPlan({ planId, isCopy, title, onCancel, onDirtyChange, onSaved }: FormHandlers & { planId: string; isCopy: boolean }) {
   const { resource: plan, reload } = useAsyncResource(`plan:${planId}`, (signal) => fetchPlan(planId, signal))
 
   if (plan.status === 'success') {
     return (
       <PlanForm
-        initial={formFromPlan(plan.data)}
-        planId={planId}
+        initial={isCopy ? copyOfPlan(plan.data) : formFromPlan(plan.data)}
+        planId={isCopy ? null : planId}
         title={title}
         onCancel={onCancel}
         onDirtyChange={onDirtyChange}
@@ -154,7 +174,7 @@ function PlanForm({ initial, planId, title, onCancel, onDirtyChange, onSaved }: 
   const [start] = useState(initial)
   const [form, setForm] = useState(initial)
   const { run, isRunning, error } = useSubmit()
-  const request = toRequest(form)
+  const problems = problemsOf(form)
   const isDirty = JSON.stringify(form) !== JSON.stringify(start)
 
   useEffect(() => {
@@ -172,6 +192,7 @@ function PlanForm({ initial, planId, title, onCancel, onDirtyChange, onSaved }: 
 
   function save(event: FormEvent) {
     event.preventDefault()
+    const request = toRequest(form)
     if (request) void run(async () => {
       await (planId === null ? createPlan(request) : replacePlan(planId, request))
       onSaved()
@@ -184,12 +205,14 @@ function PlanForm({ initial, planId, title, onCancel, onDirtyChange, onSaved }: 
         title={title}
         onCancel={onCancel}
         saveButton={
-          <Button type="submit" aria-label="Salvar plano" disabled={!request || isRunning}>
+          <Button type="submit" aria-label="Salvar plano" disabled={problems.length > 0 || isRunning}>
             {isRunning && <Spinner aria-hidden />}
             Salvar
           </Button>
         }
-      />
+      >
+        <PlanSummaryBar totals={dayTotals(form.meals)} targets={form} problems={problems} />
+      </EditorHeader>
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 p-4 pb-(--sheet-bottom-space)">
         {error && <ErrorAlert title="Não foi possível salvar o plano">{error}</ErrorAlert>}
         <Field>
@@ -252,9 +275,11 @@ function PlanForm({ initial, planId, title, onCancel, onDirtyChange, onSaved }: 
               key={meal.key}
               meal={meal}
               position={index + 1}
-              canRemove={form.meals.length > 1}
+              count={form.meals.length}
               onChange={(update) => updateMeal(meal.key, update)}
               onRemove={() => removeMeal(meal.key)}
+              onDuplicate={() => setForm((current) => ({ ...current, meals: duplicateMeal(current.meals, meal.key) }))}
+              onMove={(step) => setForm((current) => ({ ...current, meals: moveMeal(current.meals, meal.key, step) }))}
             />
           ))}
           <Button type="button" variant="outline" onClick={() => setForm((current) => ({ ...current, meals: [...current.meals, emptyMeal()] }))}>
@@ -262,12 +287,6 @@ function PlanForm({ initial, planId, title, onCancel, onDirtyChange, onSaved }: 
             Adicionar refeição
           </Button>
         </section>
-        {!request && (
-          <p className="text-center text-sm text-muted-foreground">
-            Para salvar: dê um nome, preencha as quatro metas, o fim do período não pode vir sem o início nem antes dele, e cada refeição precisa de um nome diferente das outras e de pelo menos um
-            alimento com quantidade.
-          </p>
-        )}
       </div>
     </form>
   )
