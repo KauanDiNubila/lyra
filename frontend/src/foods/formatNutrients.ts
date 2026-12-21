@@ -23,7 +23,7 @@ export function measureCount(quantity: Quantity, measure: Measure): number {
 }
 
 export function measureLabel(count: number, measure: Measure): string {
-  return count > 1 ? measure.pluralName : measure.name
+  return Number(count.toFixed(1)) > 1 ? measure.pluralName : measure.name
 }
 
 export function formatMeasureCount(quantity: Quantity, measure: Measure): string {

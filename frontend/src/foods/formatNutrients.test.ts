@@ -22,6 +22,7 @@ describe('formatQuantity', () => {
     [25, '1 fatia (25g)'],
     [37.5, '1,5 fatias (37,5g)'],
     [12.5, '0,5 fatia (12,5g)'],
+    [26, '1 fatia (26g)'],
   ])('writes %d g with a slice measure as %s', (amount, expected) => {
     expect(formatQuantity({ amount, unit: 'GRAM' }, slice)).toBe(expected)
   })
