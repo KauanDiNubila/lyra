@@ -30,7 +30,7 @@ export function WeightPage() {
   const history = weights.status === 'success' ? weights.data : []
   const existing = history.find((weight) => weight.date === date)
   const startingWeight = existing ?? newestFirst(history)[0]
-  const text = typedText ?? (startingWeight ? String(startingWeight.kilograms) : '')
+  const text = typedText ?? (startingWeight ? startingWeight.kilograms.toFixed(2) : '')
   const kilograms = parseNumber(text)
   const problem = weightProblem(kilograms)
 

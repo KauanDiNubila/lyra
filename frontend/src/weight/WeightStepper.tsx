@@ -2,9 +2,10 @@ import { Minus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { parseNumber } from '../numbers.ts'
-import { MAX_KILOGRAMS, MIN_KILOGRAMS, roundToTenth } from './weightRules.ts'
+import { MAX_KILOGRAMS, MIN_KILOGRAMS, roundToHundredth } from './weightRules.ts'
 
 const FIRST_KILOGRAMS = 70
+const STEP_KILOGRAMS = 0.05
 
 type Props = {
   text: string
@@ -18,8 +19,8 @@ export function WeightStepper({ text, invalid, describedBy, onChange }: Props) {
   const isUnreadable = text.trim() !== '' && current === null
 
   function shift(direction: 1 | -1) {
-    const next = roundToTenth((current ?? FIRST_KILOGRAMS) + direction * 0.1)
-    onChange(String(Math.min(MAX_KILOGRAMS, Math.max(MIN_KILOGRAMS, next))))
+    const next = roundToHundredth((current ?? FIRST_KILOGRAMS) + direction * STEP_KILOGRAMS)
+    onChange(Math.min(MAX_KILOGRAMS, Math.max(MIN_KILOGRAMS, next)).toFixed(2))
   }
 
   return (
@@ -29,7 +30,7 @@ export function WeightStepper({ text, invalid, describedBy, onChange }: Props) {
         variant="outline"
         size="icon-lg"
         className="size-12 rounded-full"
-        aria-label="Menos 0,1 kg"
+        aria-label="Menos 0,05 kg"
         disabled={isUnreadable}
         onClick={() => shift(-1)}
       >
@@ -40,23 +41,24 @@ export function WeightStepper({ text, invalid, describedBy, onChange }: Props) {
           id="weight-kilograms"
           type="number"
           inputMode="decimal"
-          step="0.1"
+          step="0.01"
           required
           aria-label="Peso (kg)"
           aria-invalid={invalid}
           aria-describedby={describedBy}
           value={text}
           onChange={(event) => onChange(event.target.value)}
-          className="h-16 rounded-2xl border-0 bg-transparent px-12 text-center text-4xl font-semibold tabular-nums shadow-none [appearance:textfield] focus-visible:ring-0 md:text-4xl dark:bg-transparent [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          onFocus={(event) => event.target.select()}
+          className="h-16 rounded-2xl border-0 bg-transparent px-8 text-center text-3xl min-[360px]:text-4xl font-semibold tabular-nums shadow-none [appearance:textfield] focus-visible:ring-0 md:text-4xl dark:bg-transparent [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
-        <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-muted-foreground">kg</span>
+        <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-sm text-muted-foreground">kg</span>
       </div>
       <Button
         type="button"
         variant="outline"
         size="icon-lg"
         className="size-12 rounded-full"
-        aria-label="Mais 0,1 kg"
+        aria-label="Mais 0,05 kg"
         disabled={isUnreadable}
         onClick={() => shift(1)}
       >

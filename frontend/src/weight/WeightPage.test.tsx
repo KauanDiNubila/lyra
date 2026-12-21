@@ -122,7 +122,7 @@ describe('WeightPage', () => {
     expect(await within(await screen.findByRole('list')).findByText('82,4 kg')).toBeInTheDocument()
     expect(callsWith('PUT')[0]?.[0]).toBe('/api/weights/2026-11-25')
     expect(JSON.parse(String(callsWith('PUT')[0]?.[1]?.body))).toEqual({ kilograms: 82.4 })
-    expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('82.4')
+    expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('82.40')
   })
 
   it('keeps a weight saved without internet in the history', async () => {
@@ -143,22 +143,22 @@ describe('WeightPage', () => {
     expect(screen.queryByText('Não foi possível salvar o peso')).not.toBeInTheDocument()
   })
 
-  it('starts from the last weight and steps it by a tenth of a kilogram', async () => {
+  it('starts from the last weight and steps it by 0.05 kg', async () => {
     serveWeights([{ date: '2026-11-24', kilograms: 82.1 }])
     render(<WeightPage />)
     await openHistory()
     await within(await screen.findByRole('list')).findByText('82,1 kg')
     const field = screen.getByLabelText(/^Peso/)
-    expect(field).toHaveDisplayValue('82.1')
+    expect(field).toHaveDisplayValue('82.10')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Mais 0,1 kg' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Mais 0,1 kg' }))
-    expect(field).toHaveDisplayValue('82.3')
-    fireEvent.click(screen.getByRole('button', { name: 'Menos 0,1 kg' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mais 0,05 kg' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mais 0,05 kg' }))
+    expect(field).toHaveDisplayValue('82.20')
+    fireEvent.click(screen.getByRole('button', { name: 'Menos 0,05 kg' }))
     fireEvent.click(saveButton())
 
     await waitFor(() => expect(callsWith('PUT')).toHaveLength(1))
-    expect(JSON.parse(String(callsWith('PUT')[0]?.[1]?.body))).toEqual({ kilograms: 82.2 })
+    expect(JSON.parse(String(callsWith('PUT')[0]?.[1]?.body))).toEqual({ kilograms: 82.15 })
   })
 
   it('starts the first weight from 70 kg', async () => {
@@ -166,9 +166,9 @@ describe('WeightPage', () => {
     render(<WeightPage />)
     await screen.findByText('Nenhum peso registrado')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Mais 0,1 kg' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mais 0,05 kg' }))
 
-    expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('70.1')
+    expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('70.05')
   })
 
   it('picks another day in the calendar and shows the weight that day already has', async () => {

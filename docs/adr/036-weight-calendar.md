@@ -30,6 +30,7 @@ Opção 1.
 - Fechado, o calendário mostra os últimos 7 dias, com hoje na direita; a semana de segunda a domingo ficaria quase toda vazia no começo da semana. Aberto, mostra o mês até a semana atual, com setas para os meses anteriores.
 - A mudança de uma semana, de um mês ou dos últimos 7 dias é o último peso do intervalo menos o último registrado antes dele. Sem peso anterior, a conta começa no primeiro do intervalo.
 - Os dias mostram uma casa decimal, ou duas quando o peso as tem.
+- No registro, os botões + e − andam de 0,05 kg e o campo mostra duas casas.
 - A mudança não tem cor de bom ou ruim: o app não sabe se a pessoa quer ganhar ou perder peso.
 - O gráfico, a média móvel, os componentes do Evil Charts e a dependência `recharts` saem do projeto.
 - O calendário é uma grade própria, e não o `Calendar` do shadcn: ele precisa da coluna com a mudança de cada semana.

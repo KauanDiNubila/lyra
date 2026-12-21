@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatChange, formatShortDate, formatDecimals, roundToTenth } from './weightRules.ts'
+import { formatChange, formatShortDate, formatDecimals, roundToHundredth } from './weightRules.ts'
 
 describe('formatShortDate', () => {
   it('writes day and month for the date button', () => {
@@ -7,10 +7,10 @@ describe('formatShortDate', () => {
   })
 })
 
-describe('roundToTenth', () => {
-  it('rounds only what is shown', () => {
-    expect(roundToTenth(82.4666)).toBe(82.5)
-    expect(roundToTenth(82.44)).toBe(82.4)
+describe('roundToHundredth', () => {
+  it('drops the noise of decimal sums', () => {
+    expect(roundToHundredth(82.55 + 0.1)).toBe(82.65)
+    expect(roundToHundredth(82.3 - 0.1)).toBe(82.2)
   })
 })
 

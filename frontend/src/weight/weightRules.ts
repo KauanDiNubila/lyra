@@ -50,6 +50,6 @@ export function formatShortDate(isoDate: string): string {
   return shortDate.format(new Date(year, month - 1, day)).replace(' de ', ' ').replace('.', '')
 }
 
-export function roundToTenth(value: number): number {
-  return Math.round(value * 10) / 10
+export function roundToHundredth(value: number): number {
+  return Math.round(value * 100) / 100
 }
