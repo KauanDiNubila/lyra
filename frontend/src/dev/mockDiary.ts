@@ -49,6 +49,15 @@ export const MOCK_FOODS: Food[] = [
   food('chocolate', 'Chocolate ao leite', 'GRAM', 540, 7.2, 59.6, 30.3),
   food('potato', 'Batata inglesa cozida', 'GRAM', 52, 1.2, 11.9, 0),
   food('pasta', 'Macarrão cozido', 'GRAM', 158, 5.8, 30.9, 0.9),
+  food('bread', 'Pão de forma integral', 'GRAM', 253, 9.4, 49.9, 3.7),
+  food('tapioca', 'Goma de tapioca', 'GRAM', 240, 0, 60, 0),
+  food('apple', 'Maçã fuji', 'GRAM', 56, 0.3, 15.2, 0),
+  food('papaya', 'Mamão formosa', 'GRAM', 45, 0.8, 11.6, 0.1),
+  food('cottage', 'Queijo cottage', 'GRAM', 98, 11, 3.4, 4.3),
+  food('lentils', 'Lentilha cozida', 'GRAM', 93, 6.3, 16.3, 0.5),
+  food('beef', 'Patinho grelhado', 'GRAM', 219, 35.9, 0, 7.3),
+  food('milk', 'Leite desnatado', 'GRAM', 35, 3.4, 4.9, 0.1),
+  food('sweetpotato', 'Batata doce cozida', 'GRAM', 77, 0.6, 18.4, 0.1),
 ]
 
 let nextId = 1
