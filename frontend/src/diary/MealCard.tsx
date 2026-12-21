@@ -1,9 +1,9 @@
-import { ArrowLeftRight, Pencil, Plus } from 'lucide-react'
+import { ArrowLeftRight, Pencil, Plus, Replace } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
-import { formatKcal, formatKcalDifference, formatQuantity } from '../foods/formatNutrients.ts'
+import { formatKcal, formatKcalDifference, formatMeasureCount, formatReference } from '../foods/formatNutrients.ts'
 import type { DiaryEntry, Meal } from './diaryApi.ts'
 import { markState, planNote, showsPlanDifference } from './diaryFormat.ts'
 
@@ -84,7 +84,9 @@ function EntryRow({ entry, onSelect }: { entry: DiaryEntry; onSelect: () => void
   const isSkipped = entry.origin === 'SKIPPED'
   const optionCount = entry.alternatives.length
   const optionsNote = optionCount === 1 ? '1 substituição' : `${optionCount} substituições`
-  const note = entry.origin === 'PLANNED' ? (optionCount > 0 ? optionsNote : null) : planNote(entry)
+  const note = entry.origin === 'PLANNED' ? null : planNote(entry)
+  const grams = formatReference(entry.quantity)
+  const measureCountLabel = entry.measure ? formatMeasureCount(entry.quantity, entry.measure) : null
 
   return (
     <button
@@ -100,11 +102,20 @@ function EntryRow({ entry, onSelect }: { entry: DiaryEntry; onSelect: () => void
           {entry.foodName}
         </span>
         {note && <span className="truncate text-xs text-muted-foreground">{note}</span>}
+        {entry.origin === 'PLANNED' && optionCount > 0 && (
+          <Badge variant="secondary" className="mt-0.5 text-muted-foreground">
+            <Replace aria-hidden />
+            {optionsNote}
+          </Badge>
+        )}
       </span>
       <OriginMark entry={entry} />
       <span className="flex shrink-0 flex-col items-end gap-0.5 tabular-nums">
-        <span className="text-sm">{formatKcal(entry.macros.kcal)}</span>
-        <span className="text-xs text-muted-foreground">{formatQuantity(entry.quantity, entry.measure)}</span>
+        <span className="text-[0.9375rem] font-semibold">{measureCountLabel ?? grams}</span>
+        <span className="text-xs text-muted-foreground">
+          {measureCountLabel && `${grams} · `}
+          {formatKcal(entry.macros.kcal)}
+        </span>
       </span>
     </button>
   )

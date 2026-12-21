@@ -306,7 +306,7 @@ describe('changing an entry', () => {
     serve({ day: () => ({ ...planDay, meals: [{ ...planDay.meals[0], entries: [measuredRice] }, ...planDay.meals.slice(1)] }) })
     render(<TodayPage />)
     await screen.findByRole('heading', { name: 'Almoço' })
-    expect(screen.getByRole('button', { name: /^Arroz/ })).toHaveTextContent('10 colheres (250g)')
+    expect(screen.getByRole('button', { name: /^Arroz/ })).toHaveTextContent('10 colheres250g · 320 kcal')
 
     openEntry('Arroz')
     const form = await screen.findByRole('form', { name: 'Editar entrada' })
