@@ -10,6 +10,7 @@ export function UserAvatar({ user, className }: { user: User; className?: string
       <img
         src={user.pictureUrl}
         alt=""
+        crossOrigin="anonymous"
         referrerPolicy="no-referrer"
         onError={() => setFailedUrl(user.pictureUrl)}
         className={cn('shrink-0 rounded-full object-cover', className)}
