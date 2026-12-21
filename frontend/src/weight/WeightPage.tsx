@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { WeightTrend } from './WeightTrend.tsx'
-import { X } from 'lucide-react'
+import { WeightCalendar } from './WeightCalendar.tsx'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
@@ -15,7 +14,8 @@ import { deleteWeight, listWeights } from './weightApi.ts'
 import { parseNumber } from '../numbers.ts'
 import { WeightDate } from './WeightDate.tsx'
 import { WeightStepper } from './WeightStepper.tsx'
-import { formatDate, formatKilograms, newestFirst, weightProblem } from './weightRules.ts'
+import { WeightHistory } from './WeightHistory.tsx'
+import { formatKilograms, newestFirst, toFieldText, weightProblem } from './weightRules.ts'
 
 export function WeightPage() {
   const [date, setDate] = useState<string>(() => todayIso())
@@ -26,7 +26,7 @@ export function WeightPage() {
   const history = weights.status === 'success' ? weights.data : []
   const existing = history.find((weight) => weight.date === date)
   const startingWeight = existing ?? newestFirst(history)[0]
-  const text = typedText ?? (startingWeight ? String(startingWeight.kilograms) : '')
+  const text = typedText ?? (startingWeight ? toFieldText(startingWeight.kilograms) : '')
   const kilograms = parseNumber(text)
   const problem = weightProblem(kilograms)
 
@@ -51,7 +51,7 @@ export function WeightPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <h1 className="text-2xl font-semibold tracking-tight">Peso</h1>
-      {weights.status === 'success' && <WeightTrend weights={weights.data} />}
+      {weights.status === 'success' && weights.data.length > 0 && <WeightCalendar weights={weights.data} />}
       <form onSubmit={submit} aria-label="Registrar peso" className="flex flex-col gap-4">
         {save.error && (
           <ErrorAlert title="Não foi possível salvar o peso">{save.error}</ErrorAlert>
@@ -96,32 +96,7 @@ export function WeightPage() {
         </Empty>
       )}
       {weights.status === 'success' && weights.data.length > 0 && (
-        <section aria-labelledby="weight-history" className="flex flex-col gap-2">
-          <h2 id="weight-history" className="text-sm font-medium text-muted-foreground">
-            Histórico
-          </h2>
-          <ul className="divide-y rounded-lg border">
-            {newestFirst(weights.data).map((weight) => (
-              <li key={weight.date} className="flex items-center gap-3 px-4 py-3">
-                <div className="flex flex-1 flex-col">
-                  <span className="font-medium tabular-nums">{formatKilograms(weight.kilograms)}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {weight.change ? `${formatDate(weight.date)} · ${weight.change}` : formatDate(weight.date)}
-                  </span>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Apagar o peso de ${formatDate(weight.date)}`}
-                  disabled={remove.isRunning}
-                  onClick={() => removeWeight(weight.date)}
-                >
-                  <X aria-hidden />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <WeightHistory weights={weights.data} removing={remove.isRunning} onRemove={removeWeight} />
       )}
     </div>
   )
