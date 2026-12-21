@@ -1,7 +1,7 @@
 # ADR-020: Gráfico de peso com o Evil Charts
 
 - **Data**: 2026-11-30
-- **Status**: Proposta
+- **Status**: Substituída pela [ADR-036](036-weight-calendar.md)
 - **Decisores**: Kauan Di Nubila
 - **Tags**: frontend, peso, dependências
 

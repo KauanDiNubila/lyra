@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { WeightTrend } from './WeightTrend.tsx'
+import { WeightCalendar } from './WeightCalendar.tsx'
 import { ChevronDown, X } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
@@ -55,7 +55,7 @@ export function WeightPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <h1 className="text-2xl font-semibold tracking-tight">Peso</h1>
-      {weights.status === 'success' && <WeightTrend weights={weights.data} />}
+      {weights.status === 'success' && weights.data.length > 0 && <WeightCalendar weights={weights.data} />}
       <form onSubmit={submit} aria-label="Registrar peso" className="flex flex-col gap-4">
         {save.error && (
           <ErrorAlert title="Não foi possível salvar o peso">{save.error}</ErrorAlert>
