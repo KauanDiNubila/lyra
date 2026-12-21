@@ -6,7 +6,7 @@ import { Reveal } from '@/components/Reveal'
 import { cn } from '@/lib/utils'
 import { formatDayOfMonth, formatMonth, formatWeekday, monthBounds, shiftDay, todayIso, toDate } from '../diary/dates.ts'
 import type { Weight } from './weightApi.ts'
-import { changeBetween, weeksOfMonth } from './weightCalendar.ts'
+import { changeBetween, oldestBaselineFor, weeksOfMonth } from './weightCalendar.ts'
 import { formatChange, formatKilograms, formatDecimals } from './weightRules.ts'
 
 const COLUMNS = 'grid grid-cols-[repeat(7,minmax(0,1fr))_2.25rem] gap-0.5'
@@ -80,7 +80,9 @@ export function WeightCalendar({ weights }: { weights: Weight[] }) {
             <span role="columnheader" className="text-right">Sem.</span>
           </div>
           {weeks.map((week) => {
-            const weekChange = changeBetween(weights, week[0], week[6])
+            const from = week[0] < first ? first : week[0]
+            const to = week[6] > last ? last : week[6]
+            const weekChange = changeBetween(weights, from, to, oldestBaselineFor(first))
             return (
               <div role="row" key={week[0]} className={cn(COLUMNS, 'pb-0.5')}>
                 {week.map((date) => (

@@ -28,7 +28,7 @@ Opção 1.
 
 - O topo mostra o último peso registrado e a mudança do período na tela: os últimos 7 dias ou o mês.
 - Fechado, o calendário mostra os últimos 7 dias, com hoje na direita; a semana de segunda a domingo ficaria quase toda vazia no começo da semana. Aberto, mostra o mês até a semana atual, com setas para os meses anteriores.
-- A mudança de uma semana, de um mês ou dos últimos 7 dias é o último peso do intervalo menos o último registrado antes dele. Sem peso anterior, a conta começa no primeiro do intervalo.
+- A mudança de uma semana, de um mês ou dos últimos 7 dias é o último peso do intervalo menos o último registrado antes dele, desde que esse tenha no máximo 7 dias antes do começo do intervalo. Sem um peso recente, a conta começa no primeiro do intervalo. No mês, cada semana conta só os dias do mês, para a soma das semanas bater com o mês.
 - Os dias mostram uma casa decimal, ou duas quando o peso as tem.
 - No registro, os botões + e − andam de 0,05 kg e o campo mostra duas casas.
 - A mudança não tem cor de bom ou ruim: o app não sabe se a pessoa quer ganhar ou perder peso.

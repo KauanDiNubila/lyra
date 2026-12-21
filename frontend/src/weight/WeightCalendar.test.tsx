@@ -27,7 +27,7 @@ describe('WeightCalendar', () => {
     render(<WeightCalendar weights={weights} />)
 
     expect(screen.getByText('82,1 kg')).toBeInTheDocument()
-    expect(screen.getByText('-1,9 kg nos últimos 7 dias')).toBeInTheDocument()
+    expect(screen.getByText('-0,35 kg nos últimos 7 dias')).toBeInTheDocument()
     expect(days()).toHaveLength(7)
     expect(days()[0]).toHaveTextContent('19·')
     expect(days()[6]).toHaveTextContent('2582,1')
@@ -46,6 +46,18 @@ describe('WeightCalendar', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Ver só os últimos 7 dias' }))
     expect(days()).toHaveLength(7)
+  })
+
+  it('adds up the weeks of the month to the change of the month', () => {
+    render(<WeightCalendar weights={[{ date: '2026-10-31', kilograms: 83 }, { date: '2026-11-01', kilograms: 85 }, ...weights.slice(1)]} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver o mês' }))
+
+    const month = screen.getByRole('table', { name: 'Calendário do mês' })
+    const changes = within(month).getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[7].textContent)
+    const total = changes.reduce((sum, text) => sum + Number((text || '0').replace(',', '.')), 0)
+    expect(screen.getByText('-0,9 kg em novembro')).toBeInTheDocument()
+    expect(total).toBeCloseTo(-0.9)
   })
 
   it('leaves out the weeks that have not started yet', () => {

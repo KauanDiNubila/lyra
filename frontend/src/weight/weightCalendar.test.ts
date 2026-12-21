@@ -26,6 +26,15 @@ describe('changeBetween', () => {
     expect(changeBetween(weights, '2026-10-01', '2026-11-05')).toBe(-1)
   })
 
+  it('ignores a previous weight older than a week before the range', () => {
+    expect(changeBetween(weights, '2026-11-15', '2026-11-30')).toBeNull()
+    expect(changeBetween([...weights, { date: '2026-11-25', kilograms: 82 }], '2026-11-15', '2026-11-30')).toBe(-1)
+  })
+
+  it('accepts an older previous weight when the caller allows it', () => {
+    expect(changeBetween(weights, '2026-11-15', '2026-11-30', '2026-11-01')).toBe(-1)
+  })
+
   it('has no change without a weight in the range', () => {
     expect(changeBetween(weights, '2026-11-04', '2026-11-19')).toBeNull()
   })
