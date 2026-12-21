@@ -2312,6 +2312,12 @@
           },
           "measure" : {
             "$ref" : "#/components/schemas/MeasureJson"
+          },
+          "referenceAmount" : {
+            "$ref" : "#/components/schemas/QuantityJson"
+          },
+          "nutrients" : {
+            "$ref" : "#/components/schemas/NutrientsJson"
           }
         }
       },
@@ -2336,6 +2342,12 @@
           },
           "measure" : {
             "$ref" : "#/components/schemas/MeasureJson"
+          },
+          "referenceAmount" : {
+            "$ref" : "#/components/schemas/QuantityJson"
+          },
+          "nutrients" : {
+            "$ref" : "#/components/schemas/NutrientsJson"
           }
         }
       },
@@ -2423,7 +2435,7 @@
             "$ref" : "#/components/schemas/QuantityJson"
           },
           "nutrients" : {
-            "$ref" : "#/components/schemas/PlanFileNutrientsJson"
+            "$ref" : "#/components/schemas/NutrientsJson"
           }
         }
       },
@@ -2483,29 +2495,6 @@
             "items" : {
               "$ref" : "#/components/schemas/PlanFileItemJson"
             }
-          }
-        }
-      },
-      "PlanFileNutrientsJson" : {
-        "type" : "object",
-        "properties" : {
-          "kcal" : {
-            "type" : "number"
-          },
-          "protein" : {
-            "type" : "number"
-          },
-          "carbohydrate" : {
-            "type" : "number"
-          },
-          "fat" : {
-            "type" : "number"
-          },
-          "fiber" : {
-            "type" : "number"
-          },
-          "sodium" : {
-            "type" : "number"
           }
         }
       },

@@ -39,17 +39,22 @@ class PlanResponseFactory {
     }
 
     private PlanResponse.PlanItemResponse itemOf(PlannedItem item, Map<UUID, Food> foods) {
+        Food food = foods.get(item.foodId());
         return new PlanResponse.PlanItemResponse(
                 item.foodId(),
-                foods.get(item.foodId()).getName(),
+                food.getName(),
                 QuantityJson.from(item.quantity()),
                 MeasureJson.from(item.measure()),
-                item.alternatives().stream().map(alternative -> alternativeOf(alternative, foods)).toList());
+                item.alternatives().stream().map(alternative -> alternativeOf(alternative, foods)).toList(),
+                QuantityJson.from(food.getReferenceAmount()),
+                NutrientsJson.from(food.getNutrients()));
     }
 
     private PlanResponse.PlanAlternativeResponse alternativeOf(PlannedAlternative alternative, Map<UUID, Food> foods) {
+        Food food = foods.get(alternative.foodId());
         return new PlanResponse.PlanAlternativeResponse(
-                alternative.foodId(), foods.get(alternative.foodId()).getName(), QuantityJson.from(alternative.quantity()),
-                MeasureJson.from(alternative.measure()));
+                alternative.foodId(), food.getName(), QuantityJson.from(alternative.quantity()),
+                MeasureJson.from(alternative.measure()), QuantityJson.from(food.getReferenceAmount()),
+                NutrientsJson.from(food.getNutrients()));
     }
 }
