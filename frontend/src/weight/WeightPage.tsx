@@ -15,7 +15,7 @@ import { parseNumber } from '../numbers.ts'
 import { WeightDate } from './WeightDate.tsx'
 import { WeightStepper } from './WeightStepper.tsx'
 import { WeightHistory } from './WeightHistory.tsx'
-import { formatKilograms, newestFirst, weightProblem } from './weightRules.ts'
+import { formatKilograms, newestFirst, toFieldText, weightProblem } from './weightRules.ts'
 
 export function WeightPage() {
   const [date, setDate] = useState<string>(() => todayIso())
@@ -26,7 +26,7 @@ export function WeightPage() {
   const history = weights.status === 'success' ? weights.data : []
   const existing = history.find((weight) => weight.date === date)
   const startingWeight = existing ?? newestFirst(history)[0]
-  const text = typedText ?? (startingWeight ? startingWeight.kilograms.toFixed(2) : '')
+  const text = typedText ?? (startingWeight ? toFieldText(startingWeight.kilograms) : '')
   const kilograms = parseNumber(text)
   const problem = weightProblem(kilograms)
 

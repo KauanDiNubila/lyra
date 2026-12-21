@@ -2,7 +2,7 @@ import { Minus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { parseNumber } from '../numbers.ts'
-import { MAX_KILOGRAMS, MIN_KILOGRAMS, roundToHundredth } from './weightRules.ts'
+import { MAX_KILOGRAMS, MIN_KILOGRAMS, roundToHundredth, toFieldText } from './weightRules.ts'
 
 const FIRST_KILOGRAMS = 70
 const STEP_KILOGRAMS = 0.05
@@ -20,7 +20,7 @@ export function WeightStepper({ text, invalid, describedBy, onChange }: Props) {
 
   function shift(direction: 1 | -1) {
     const next = roundToHundredth((current ?? FIRST_KILOGRAMS) + direction * STEP_KILOGRAMS)
-    onChange(Math.min(MAX_KILOGRAMS, Math.max(MIN_KILOGRAMS, next)).toFixed(2))
+    onChange(toFieldText(Math.min(MAX_KILOGRAMS, Math.max(MIN_KILOGRAMS, next))))
   }
 
   return (

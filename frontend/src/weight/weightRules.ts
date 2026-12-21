@@ -21,6 +21,10 @@ export function formatDecimals(value: number): string {
   return decimals.format(value)
 }
 
+export function toFieldText(value: number): string {
+  return value.toFixed(2)
+}
+
 export function formatDate(isoDate: string): string {
   const [year, month, day] = isoDate.split('-').map(Number)
   return longDate.format(new Date(year, month - 1, day))
