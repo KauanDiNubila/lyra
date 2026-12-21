@@ -1,5 +1,5 @@
 import { downloadFile, ensureOk, readJson, send } from '../http.ts'
-import type { Measure, Quantity } from '../foods/foodApi.ts'
+import type { Measure, Nutrients, Quantity } from '../foods/foodApi.ts'
 
 export type Targets = {
   kcal: number
@@ -19,6 +19,8 @@ export type PlanAlternative = {
   foodName: string
   quantity: Quantity
   measure?: Measure | null
+  referenceAmount?: Quantity
+  nutrients?: Nutrients
 }
 
 export type PlanItem = PlanAlternative & {
@@ -29,6 +31,7 @@ export type PlanMeal = {
   name: string
   time: string | null
   items: PlanItem[]
+  notes?: string | null
 }
 
 export type Plan = PlanSummary & {
@@ -46,6 +49,7 @@ export type PlanRequest = {
   meals: {
     name: string
     time: string | null
+    notes: string | null
     items: {
       foodId: string
       quantity: Quantity

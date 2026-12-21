@@ -16,14 +16,16 @@ export const cutting: Plan = {
           foodId: 'rice',
           foodName: 'Arroz, tipo 1, cozido',
           quantity: { amount: 150, unit: 'GRAM' },
-          alternatives: [{ foodId: 'potato', foodName: 'Batata, inglesa, cozida', quantity: { amount: 400, unit: 'GRAM' } }],
+          referenceAmount: { amount: 100, unit: 'GRAM' },
+          nutrients: { kcal: 128, protein: 2, carbohydrate: 28, fat: 0.2, fiber: null, sodium: null },
+          alternatives: [{ foodId: 'potato', foodName: 'Batata, inglesa, cozida', quantity: { amount: 400, unit: 'GRAM' }, referenceAmount: { amount: 100, unit: 'GRAM' }, nutrients: { kcal: 52, protein: 1, carbohydrate: 12, fat: 0, fiber: null, sodium: null } }],
         },
       ],
     },
     {
       name: 'Jantar',
       time: null,
-      items: [{ foodId: 'milkshake', foodName: 'Milkshake de morango', quantity: { amount: 1, unit: 'PORTION' }, alternatives: [] }],
+      items: [{ foodId: 'milkshake', foodName: 'Milkshake de morango', quantity: { amount: 1, unit: 'PORTION' }, referenceAmount: { amount: 1, unit: 'PORTION' }, nutrients: { kcal: 300, protein: 8, carbohydrate: 50, fat: 7, fiber: null, sodium: null }, alternatives: [] }],
     },
   ],
 }
