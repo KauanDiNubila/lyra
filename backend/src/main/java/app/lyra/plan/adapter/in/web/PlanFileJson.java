@@ -30,15 +30,17 @@ record PlanFileJson(Integer version, String name, TargetsJson targets, List<Plan
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record PlanFileMealJson(String name, LocalTime time, List<PlanFileItemJson> items) {
+    record PlanFileMealJson(String name, LocalTime time, List<PlanFileItemJson> items, String notes) {
 
         static PlanFileMealJson from(PlanFileMeal meal) {
-            return new PlanFileMealJson(meal.name(), meal.time(), meal.items().stream().map(PlanFileItemJson::from).toList());
+            return new PlanFileMealJson(meal.name(), meal.time(), meal.items().stream().map(PlanFileItemJson::from).toList(),
+                    meal.notes());
         }
 
         PlanFileMeal toDomain() {
             return new PlanFileMeal(name, time,
-                    items == null ? null : items.stream().map(item -> required(item, "every item needs its data").toDomain()).toList());
+                    items == null ? null : items.stream().map(item -> required(item, "every item needs its data").toDomain()).toList(),
+                    notes);
         }
     }
 

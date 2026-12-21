@@ -2240,6 +2240,9 @@
             "items" : {
               "$ref" : "#/components/schemas/PlanItemRequest"
             }
+          },
+          "notes" : {
+            "type" : "string"
           }
         }
       },
@@ -2366,6 +2369,9 @@
             "items" : {
               "$ref" : "#/components/schemas/PlanItemResponse"
             }
+          },
+          "notes" : {
+            "type" : "string"
           }
         }
       },
@@ -2495,6 +2501,9 @@
             "items" : {
               "$ref" : "#/components/schemas/PlanFileItemJson"
             }
+          },
+          "notes" : {
+            "type" : "string"
           }
         }
       },
@@ -2747,6 +2756,9 @@
           },
           "differenceFromPlan" : {
             "$ref" : "#/components/schemas/MacrosJson"
+          },
+          "notes" : {
+            "type" : "string"
           }
         }
       },
@@ -3046,6 +3058,9 @@
             "items" : {
               "$ref" : "#/components/schemas/ExportItemJson"
             }
+          },
+          "notes" : {
+            "type" : "string"
           }
         }
       },

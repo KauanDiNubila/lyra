@@ -42,8 +42,8 @@ class FillDayFromPlanServiceTest {
     private static final DietPlan PLAN = DietPlan.create("Cutting",
             new DailyTargets(new BigDecimal("2000"), new BigDecimal("140"), new BigDecimal("200"), new BigDecimal("60")),
             List.of(
-                    new PlannedMeal("Almoço", null, List.of(item(RICE, "150"), item(CHICKEN, "100"))),
-                    new PlannedMeal("Jantar", null, List.of(item(RICE, "100")))))
+                    new PlannedMeal("Almoço", null, List.of(item(RICE, "150"), item(CHICKEN, "100")), null),
+                    new PlannedMeal("Jantar", null, List.of(item(RICE, "100")), null)))
             .activated();
 
     private final InMemoryDiaryEntryRepository repository = new InMemoryDiaryEntryRepository();
@@ -183,7 +183,7 @@ class FillDayFromPlanServiceTest {
         Measure spoon = new Measure("colher de sopa", "colheres de sopa", new BigDecimal("25"));
         DietPlan inSpoons = DietPlan.create("Cutting", PLAN.getTargets(),
                 List.of(new PlannedMeal("Almoço", null, List.of(new PlannedItem(RICE.getId(), grams("75"), spoon, List.of()),
-                        item(CHICKEN, "100"))))).activated();
+                        item(CHICKEN, "100")), null))).activated();
 
         DiaryDay day = service(Optional.of(inSpoons)).fillDay(USER, DATE, false, false);
 

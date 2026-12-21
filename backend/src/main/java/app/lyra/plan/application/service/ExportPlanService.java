@@ -33,7 +33,7 @@ class ExportPlanService implements ExportPlanUseCase {
         Map<UUID, Food> foods = findFoods.findByIds(userId, plan.foodIds());
         List<PlanFileMeal> meals = plan.getMeals().stream()
                 .map(meal -> new PlanFileMeal(meal.name(), meal.time(),
-                        meal.items().stream().map(item -> fileItemOf(item, foods)).toList()))
+                        meal.items().stream().map(item -> fileItemOf(item, foods)).toList(), meal.notes()))
                 .toList();
         return new PlanFile(plan.getName(), plan.getTargets(), meals);
     }

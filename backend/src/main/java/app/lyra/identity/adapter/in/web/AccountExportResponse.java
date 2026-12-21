@@ -109,10 +109,11 @@ record AccountExportResponse(
         }
     }
 
-    record ExportMealJson(String name, LocalTime time, List<ExportItemJson> items) {
+    record ExportMealJson(String name, LocalTime time, List<ExportItemJson> items, String notes) {
 
         static ExportMealJson from(PlannedMeal meal) {
-            return new ExportMealJson(meal.name(), meal.time(), meal.items().stream().map(ExportItemJson::from).toList());
+            return new ExportMealJson(meal.name(), meal.time(), meal.items().stream().map(ExportItemJson::from).toList(),
+                    meal.notes());
         }
     }
 

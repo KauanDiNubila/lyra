@@ -73,9 +73,9 @@ class PlanControllerTest extends SignedInControllerTest {
     private static final DietPlan PLAN = new DietPlan(PLAN_ID, "Cutting", TARGETS, List.of(
             new PlannedMeal("Almoço", LocalTime.of(12, 30), List.of(
                     new PlannedItem(RICE_ID, new Quantity(new BigDecimal("150"), MeasurementUnit.GRAM)),
-                    new PlannedItem(RICE_ID, new Quantity(new BigDecimal("50"), MeasurementUnit.GRAM)))),
+                    new PlannedItem(RICE_ID, new Quantity(new BigDecimal("50"), MeasurementUnit.GRAM))), null),
             new PlannedMeal("Jantar", null, List.of(
-                    new PlannedItem(RICE_ID, new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM))))), false, null);
+                    new PlannedItem(RICE_ID, new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM))), null)), false, null);
 
     private static final List<PlanFile> IMPORTED = new ArrayList<>();
     private static final PlanFile FILE = new PlanFile("Cutting", TARGETS, List.of(
@@ -88,7 +88,7 @@ class PlanControllerTest extends SignedInControllerTest {
                     new PlanFileItem(new PlanFileFood.Custom("Whey", new Quantity(new BigDecimal("30"), MeasurementUnit.GRAM),
                             new Nutrients(new BigDecimal("120"), new BigDecimal("24"), new BigDecimal("3"), new BigDecimal("1.5"),
                                     null, new BigDecimal("50"))),
-                            new Quantity(new BigDecimal("30"), MeasurementUnit.GRAM), List.of())))));
+                            new Quantity(new BigDecimal("30"), MeasurementUnit.GRAM), List.of())), null)));
 
     private static final String VALID_FILE = """
             {"version": 1, "name": "Importado",

@@ -101,7 +101,7 @@ class PlanPersistenceAdapterTest implements PlanRepositoryContract {
     void rejectsAnItemOfAFoodThatDoesNotExist() {
         PlannedItem orphan = new PlannedItem(UUID.randomUUID(), new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM));
         DietPlan plan = DietPlan.create("Cutting", plan("Modelo").getTargets(),
-                List.of(new PlannedMeal("Almoço", null, List.of(orphan))));
+                List.of(new PlannedMeal("Almoço", null, List.of(orphan), null)));
 
         assertThatThrownBy(() -> adapter.save(owner, plan)).hasMessageContaining("planned_item_food_id_fkey");
     }
@@ -114,7 +114,7 @@ class PlanPersistenceAdapterTest implements PlanRepositoryContract {
         assertThat(count("planned_meal")).isEqualTo(2);
         assertThat(count("planned_item")).isEqualTo(3);
 
-        adapter.save(owner, plan.withContent("Cutting", plan.getTargets(), List.of(new PlannedMeal("Almoço", null, List.of(item("50"))))));
+        adapter.save(owner, plan.withContent("Cutting", plan.getTargets(), List.of(new PlannedMeal("Almoço", null, List.of(item("50")), null))));
 
         assertThat(count("planned_meal")).isEqualTo(1);
         assertThat(count("planned_item")).isEqualTo(1);
