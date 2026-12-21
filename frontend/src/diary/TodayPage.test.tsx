@@ -301,12 +301,19 @@ describe('changing an entry', () => {
     expect(within(form).getByRole('button', { name: 'Menos 1 g' })).toBeDisabled()
   })
 
+  it('shows the amount before the calories for an entry without a measure', async () => {
+    serve({ day: () => ({ ...planDay, meals: [{ ...planDay.meals[0], entries: [adjustedRice] }, ...planDay.meals.slice(1)] }) })
+    render(<TodayPage />)
+
+    expect(await screen.findByRole('button', { name: /^Arroz/ })).toHaveTextContent('250g320 kcal')
+  })
+
   it('counts an entry in its household measure and steps one measure at a time', async () => {
     const measuredRice = { ...adjustedRice, measure: spoon, planned: adjustedRice.planned && { ...adjustedRice.planned, measure: spoon } }
     serve({ day: () => ({ ...planDay, meals: [{ ...planDay.meals[0], entries: [measuredRice] }, ...planDay.meals.slice(1)] }) })
     render(<TodayPage />)
     await screen.findByRole('heading', { name: 'Almoço' })
-    expect(screen.getByRole('button', { name: /^Arroz/ })).toHaveTextContent('10 colheres (250g)')
+    expect(screen.getByRole('button', { name: /^Arroz/ })).toHaveTextContent('10 colheres250g · 320 kcal')
 
     openEntry('Arroz')
     const form = await screen.findByRole('form', { name: 'Editar entrada' })
