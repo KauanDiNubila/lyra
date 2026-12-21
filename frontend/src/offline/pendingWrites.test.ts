@@ -124,7 +124,7 @@ describe('writeOrQueue with writes already queued', () => {
 })
 
 describe('forgetOfflineData', () => {
-  it('drops the queue and the saved answers of the API', async () => {
+  it('drops the queue, the saved answers of the API and the saved picture', async () => {
     offline()
     await writeOrQueue({ kind: 'weight', date: '2026-11-25', kilograms: 82.4 })
     const deleteCache = vi.fn(async () => true)
@@ -134,5 +134,6 @@ describe('forgetOfflineData', () => {
 
     expect(pendingWrites()).toEqual([])
     expect(deleteCache).toHaveBeenCalledWith('lyra-api')
+    expect(deleteCache).toHaveBeenCalledWith('lyra-avatar')
   })
 })

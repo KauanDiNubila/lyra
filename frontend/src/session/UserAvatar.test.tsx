@@ -13,12 +13,13 @@ describe('UserAvatar', () => {
     expect(container.querySelector('img')).toBeNull()
   })
 
-  it('shows the picture Google sent, without sending the referrer', () => {
+  it('shows the picture Google sent, without sending the referrer and in a way the service worker can save', () => {
     const { container } = render(<UserAvatar user={{ ...USER, pictureUrl: PICTURE }} />)
 
     const image = container.querySelector('img')
     expect(image).toHaveAttribute('src', PICTURE)
     expect(image).toHaveAttribute('referrerpolicy', 'no-referrer')
+    expect(image).toHaveAttribute('crossorigin', 'anonymous')
   })
 
   it('falls back to the letter when the picture cannot be loaded', () => {

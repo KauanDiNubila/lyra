@@ -11,7 +11,7 @@ export type PendingWrite =
 type QueuedWrite = PendingWrite & { id: string }
 
 const STORAGE_KEY = 'lyra:pending-writes'
-const API_CACHE = 'lyra-api'
+const PERSONAL_CACHES = ['lyra-api', 'lyra-avatar']
 
 const refusals = new Map<string, ApiError>()
 let flushing: Promise<unknown> = Promise.resolve()
@@ -90,5 +90,5 @@ async function sendAll(): Promise<boolean> {
 export async function forgetOfflineData() {
   store([])
   refusals.clear()
-  if ('caches' in window) await caches.delete(API_CACHE)
+  if ('caches' in window) await Promise.all(PERSONAL_CACHES.map((name) => caches.delete(name)))
 }
