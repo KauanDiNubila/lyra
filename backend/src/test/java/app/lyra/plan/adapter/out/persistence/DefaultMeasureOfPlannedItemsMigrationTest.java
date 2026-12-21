@@ -37,6 +37,7 @@ class DefaultMeasureOfPlannedItemsMigrationTest {
     private UUID cheeseAlternative;
     private UUID riceItem;
     private UUID ownMeasureItem;
+    private UUID tinyItem;
 
     @BeforeEach
     void planWithItemsInGrams() {
@@ -57,6 +58,8 @@ class DefaultMeasureOfPlannedItemsMigrationTest {
         jdbc.sql("""
                 update planned_item set measure_name = 'porção', measure_plural_name = 'porções', measure_amount = 50 where id = :id
                 """).param("id", ownMeasureItem).update();
+        tinyItem = item(meal, 3, cheese);
+        jdbc.sql("update planned_item set quantity_amount = 5 where id = :id").param("id", tinyItem).update();
         cheeseAlternative = UUID.randomUUID();
         jdbc.sql("""
                 insert into planned_item_alternative (id, item_id, alternative_order, food_id, quantity_amount, quantity_unit)
@@ -91,6 +94,13 @@ class DefaultMeasureOfPlannedItemsMigrationTest {
         migrate();
 
         assertThat(measureOf("planned_item", riceItem)).containsExactly(null, null, null);
+    }
+
+    @Test
+    void aQuantityBelowHalfAMeasureStaysInGrams() throws IOException {
+        migrate();
+
+        assertThat(measureOf("planned_item", tinyItem)).containsExactly(null, null, null);
     }
 
     @Test
