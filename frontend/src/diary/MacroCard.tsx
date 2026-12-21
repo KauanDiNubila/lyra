@@ -23,17 +23,17 @@ export function MacroCard({ title, eaten, target, targetWord, barSuffix, childre
   return (
     <Card className="gap-5 px-5">
       <div className="flex items-end justify-between gap-4">
-        <div>
-          <h2 className="text-sm text-muted-foreground">{title}</h2>
+        <div className="min-w-0">
+          <h2 className="truncate text-sm text-muted-foreground">{title}</h2>
           <p
-            className="text-3xl font-semibold tracking-tight data-[over=true]:text-over-target"
+            className="text-3xl font-semibold tracking-tight whitespace-nowrap data-[over=true]:text-over-target"
             data-over={target !== null && eaten.kcal > target.kcal}
           >
             {formatKcal(eaten.kcal)}
           </p>
         </div>
         {target && (
-          <p className="text-sm text-muted-foreground">
+          <p className="shrink-0 text-sm whitespace-nowrap text-muted-foreground">
             {targetWord} {formatKcal(target.kcal)}
           </p>
         )}

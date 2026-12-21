@@ -1,11 +1,12 @@
 import { useRef, type ChangeEvent } from 'react'
 import { Lock } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
+import { SubpageHeader } from '@/components/SubpageHeader'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { useSubmit } from '../useSubmit.ts'
 import { resizeToSquareJpeg } from './pictureCrop.ts'
-import { SubpageHeader } from './SettingsList.tsx'
+import { profileHash } from './profileRoutes.ts'
 import { removePicture, uploadPicture, type User } from './sessionApi.ts'
 import { UserAvatar } from './UserAvatar.tsx'
 
@@ -39,7 +40,7 @@ export function EditProfilePage({ user, refreshUser }: Props) {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <SubpageHeader title="Editar perfil" />
+      <SubpageHeader title="Editar perfil" backHref={profileHash()} backLabel="Voltar para o perfil" />
       <div className="flex flex-col items-center gap-3">
         <UserAvatar user={user} className={isBusy ? 'size-28 text-5xl opacity-60' : 'size-28 text-5xl'} />
         <div className="flex flex-col items-center gap-1">

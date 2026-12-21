@@ -48,6 +48,14 @@ describe('tabFromHash', () => {
 })
 
 describe('the navigation', () => {
+  it('hides the bottom bar while the food search page is open on a phone', async () => {
+    window.history.replaceState(null, '', '/#hoje/adicionar')
+    render(<App />)
+
+    expect(await screen.findByRole('region', { name: 'Adicionar ao diário' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Principal' })).not.toBeInTheDocument()
+  })
+
   it('opens on today and marks it as the current tab', async () => {
     render(<App />)
 
