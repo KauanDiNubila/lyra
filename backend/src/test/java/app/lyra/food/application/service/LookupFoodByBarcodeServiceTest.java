@@ -4,8 +4,10 @@ import app.lyra.food.application.port.out.ProductCatalog;
 import app.lyra.food.domain.Barcode;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodSource;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
+import app.lyra.food.domain.Product;
 import app.lyra.food.domain.ProductNotFoundException;
 import app.lyra.food.domain.Quantity;
 import app.lyra.shared.domain.InvalidInputException;
@@ -44,10 +46,18 @@ class LookupFoodByBarcodeServiceTest {
         return new Food(UUID.randomUUID(), name, FoodSource.OPEN_FOOD_FACTS, HUNDRED_GRAMS, NUTRIENTS);
     }
 
+    private static Product withSlice(Food food) {
+        return new Product(food, List.of(new Measure("fatia", "fatias", new BigDecimal("12"))), "https://example.com/product");
+    }
+
+    private static Product withoutMeasures(Food food) {
+        return new Product(food, List.of(), null);
+    }
+
     @Test
     void fetchesTheProductFromTheCatalogStoresItAndReturnsIt() {
         Food product = product("Biscoito");
-        LookupFoodByBarcodeService service = serviceWith(barcode -> Optional.of(product));
+        LookupFoodByBarcodeService service = serviceWith(barcode -> Optional.of(withSlice(product)));
 
         Food found = service.lookup(USER, CODE);
 
@@ -58,7 +68,7 @@ class LookupFoodByBarcodeServiceTest {
 
     @Test
     void asksTheCatalogOnlyOnceForTheSameCode() {
-        LookupFoodByBarcodeService service = serviceWith(barcode -> Optional.of(product("Biscoito")));
+        LookupFoodByBarcodeService service = serviceWith(barcode -> Optional.of(withSlice(product("Biscoito"))));
 
         Food first = service.lookup(USER, CODE);
         Food second = service.lookup(UserId.random(), CODE);
@@ -71,8 +81,8 @@ class LookupFoodByBarcodeServiceTest {
     void returnsTheProductThatWonTheRaceWhenAnotherRequestStoredItFirst() {
         Food winner = product("Biscoito do vencedor");
         LookupFoodByBarcodeService service = serviceWith(barcode -> {
-            repository.saveProduct(barcode, winner);
-            return Optional.of(product("Biscoito do perdedor"));
+            repository.saveProduct(barcode, withoutMeasures(winner));
+            return Optional.of(withoutMeasures(product("Biscoito do perdedor")));
         });
 
         Food found = service.lookup(USER, CODE);
@@ -114,11 +124,21 @@ class LookupFoodByBarcodeServiceTest {
 
     @Test
     void refusesAnInvalidCodeWithoutAskingTheCatalog() {
-        LookupFoodByBarcodeService service = serviceWith(barcode -> Optional.of(product("Biscoito")));
+        LookupFoodByBarcodeService service = serviceWith(barcode -> Optional.of(withoutMeasures(product("Biscoito"))));
 
         assertThatThrownBy(() -> service.lookup(USER, "12ab"))
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Barcode must have between 8 and 14 digits");
         assertThat(asked).isEmpty();
+    }
+
+    @Test
+    void storesTheMeasuresOfTheProductWithIt() {
+        LookupFoodByBarcodeService service = serviceWith(barcode -> Optional.of(withSlice(product("Mortadela"))));
+
+        Food found = service.lookup(USER, CODE);
+
+        assertThat(repository.findMeasures(UserId.random(), List.of(found.getId())))
+                .extracting(measure -> measure.measure().name()).containsExactly("fatia");
     }
 }

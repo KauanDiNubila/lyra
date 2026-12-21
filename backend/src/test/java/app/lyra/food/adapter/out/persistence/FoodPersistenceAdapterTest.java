@@ -12,6 +12,7 @@ import app.lyra.food.domain.HouseholdMeasure;
 import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
+import app.lyra.food.domain.Product;
 import app.lyra.food.domain.Quantity;
 import app.lyra.food.domain.SearchText;
 import app.lyra.shared.domain.UserId;
@@ -160,7 +161,7 @@ class FoodPersistenceAdapterTest implements FoodRepositoryContract {
                             new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM),
                             new Nutrients(BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, null, null));
                     bothAreReady.await();
-                    return adapter.saveProduct(barcode, product);
+                    return adapter.saveProduct(barcode, new Product(product, List.of(), null));
                 };
                 Future<Food> first = pool.submit(store);
                 Future<Food> second = pool.submit(store);

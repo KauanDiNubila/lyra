@@ -3,12 +3,15 @@ package app.lyra.food.adapter.out.openfoodfacts;
 import app.lyra.food.domain.Barcode;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodSource;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.MeasurementUnit;
+import app.lyra.food.domain.Product;
 import app.lyra.food.domain.ProductNotFoundException;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,8 +30,22 @@ class OpenFoodFactsProductMapperTest {
             """;
 
     private static Optional<Food> map(String json) {
+        return product(json).map(Product::food);
+    }
+
+    private static Optional<Product> product(String json) {
         JsonNode body = JSON.readTree(json);
-        return OpenFoodFactsProductMapper.toFood(BARCODE, body);
+        return OpenFoodFactsProductMapper.toProduct(BARCODE, body);
+    }
+
+    private static List<Measure> measuresOf(String servingSize, String unit) {
+        String fields = "\"product_name\": \"Mortadela\", \"product_quantity_unit\": \"" + unit + "\", \"serving_size\": \"" + servingSize + "\",";
+        return product(productWith(fields, ALL_MACROS)).orElseThrow().measures();
+    }
+
+    private static List<Measure> measuresWithCategories(String servingSize, String categories) {
+        String fields = "\"product_name\": \"Mortadela\", \"serving_size\": \"" + servingSize + "\", \"categories_tags\": " + categories + ",";
+        return product(productWith(fields, ALL_MACROS)).orElseThrow().measures();
     }
 
     private static String productWith(String productFields, String nutriments) {
@@ -53,6 +70,34 @@ class OpenFoodFactsProductMapperTest {
         assertThat(food.getNutrients().carbohydrate()).isEqualByComparingTo("57.5");
         assertThat(food.getNutrients().fat()).isEqualByComparingTo("30.9");
         assertThat(food.getNutrients().fiber()).isEqualByComparingTo("0");
+    }
+
+    @Test
+    void aSlicedCategoryWithoutACountGetsItsTypicalSlice() {
+        List<Measure> measures = measuresWithCategories("40 g", "[\"en:meats\", \"en:mortadella\"]");
+
+        assertThat(measures).hasSize(1);
+        assertThat(measures.getFirst().name()).isEqualTo("fatia");
+        assertThat(measures.getFirst().amount()).isEqualByComparingTo("15");
+    }
+
+    @Test
+    void theCountOfTheLabelWinsOverTheTypicalSlice() {
+        List<Measure> measures = measuresWithCategories("40 g (4 fatias)", "[\"en:mortadella\"]");
+
+        assertThat(measures.getFirst().amount()).isEqualByComparingTo("10");
+    }
+
+    @Test
+    void aCategoryWithoutATypicalSliceGetsNoMeasure() {
+        assertThat(measuresWithCategories("40 g", "[\"en:biscuits\"]")).isEmpty();
+    }
+
+    @Test
+    void aLiquidNeverGetsATypicalSlice() {
+        String fields = "\"product_name\": \"Mortadela\", \"product_quantity_unit\": \"ml\", \"categories_tags\": [\"en:mortadella\"],";
+
+        assertThat(product(productWith(fields, ALL_MACROS)).orElseThrow().measures()).isEmpty();
     }
 
     @Test
@@ -187,5 +232,74 @@ class OpenFoodFactsProductMapperTest {
     @Test
     void refusesAnAnswerWithoutAProduct() {
         assertThatThrownBy(() -> map("{\"status\": 1}")).isInstanceOf(ProductNotFoundException.class);
+    }
+
+    @Test
+    void turnsAServingWithAFractionalCountIntoAMeasureOfOneItem() {
+        List<Measure> measures = measuresOf("3,5 fatias (40 g)", "g");
+
+        assertThat(measures).hasSize(1);
+        assertThat(measures.getFirst().name()).isEqualTo("fatia");
+        assertThat(measures.getFirst().pluralName()).isEqualTo("fatias");
+        assertThat(measures.getFirst().amount()).isEqualByComparingTo("11.4285714286");
+    }
+
+    @Test
+    void readsAHalfWrittenInWords() {
+        assertThat(measuresOf("3 e meia fatias (40 g)", "g").getFirst().amount()).isEqualByComparingTo("11.4285714286");
+        assertThat(measuresOf("3 1/2 fatias (40g)", "g").getFirst().amount()).isEqualByComparingTo("11.4285714286");
+    }
+
+    @Test
+    void readsTheWeightBeforeTheCount() {
+        List<Measure> measures = measuresOf("40 g (3 bolachas)", "g");
+
+        assertThat(measures.getFirst().name()).isEqualTo("bolacha");
+        assertThat(measures.getFirst().pluralName()).isEqualTo("bolachas");
+        assertThat(measures.getFirst().amount()).isEqualByComparingTo("13.3333333333");
+    }
+
+    @Test
+    void keepsTheNameOfASingleItemAndBuildsItsPlural() {
+        Measure measure = measuresOf("1 unidade (30 g)", "g").getFirst();
+
+        assertThat(measure.name()).isEqualTo("unidade");
+        assertThat(measure.pluralName()).isEqualTo("unidades");
+        assertThat(measure.amount()).isEqualByComparingTo("30");
+    }
+
+    @Test
+    void singularizesNamesWithTwoWords() {
+        Measure measure = measuresOf("2 colheres de sopa (30 g)", "g").getFirst();
+
+        assertThat(measure.name()).isEqualTo("colher de sopa");
+        assertThat(measure.pluralName()).isEqualTo("colheres de sopa");
+        assertThat(measure.amount()).isEqualByComparingTo("15");
+    }
+
+    @Test
+    void makesNoMeasureWhenTheServingHasOnlyAWeight() {
+        assertThat(measuresOf("40 g", "g")).isEmpty();
+        assertThat(measuresOf("40gm", "g")).isEmpty();
+    }
+
+    @Test
+    void makesNoMeasureWhenTheServingUnitDiffersFromTheFoodUnit() {
+        assertThat(measuresOf("1 copo (200 ml)", "g")).isEmpty();
+    }
+
+    @Test
+    void makesAMeasureInMillilitersForALiquid() {
+        assertThat(measuresOf("1 copo (200 ml)", "ml").getFirst().amount()).isEqualByComparingTo("200");
+    }
+
+    @Test
+    void makesNoMeasureWhenTheCountIsZero() {
+        assertThat(measuresOf("0 fatias (40 g)", "g")).isEmpty();
+    }
+
+    @Test
+    void makesNoMeasureWhenTheProductHasNoServing() {
+        assertThat(product(COMPLETE).orElseThrow().measures()).isEmpty();
     }
 }

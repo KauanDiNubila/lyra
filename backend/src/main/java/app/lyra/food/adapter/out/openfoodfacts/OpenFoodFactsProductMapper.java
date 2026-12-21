@@ -3,20 +3,24 @@ package app.lyra.food.adapter.out.openfoodfacts;
 import app.lyra.food.domain.Barcode;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodSource;
+import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
+import app.lyra.food.domain.Product;
 import app.lyra.food.domain.ProductNotFoundException;
 import app.lyra.food.domain.Quantity;
 import app.lyra.shared.domain.InvalidInputException;
 import tools.jackson.databind.JsonNode;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
 final class OpenFoodFactsProductMapper {
 
+    private static final String PRODUCT_PAGE = "https://world.openfoodfacts.org/product/";
     private static final BigDecimal HUNDRED = new BigDecimal("100");
     private static final BigDecimal MILLIGRAMS_PER_GRAM = new BigDecimal("1000");
     private static final BigDecimal MAX_KCAL = new BigDecimal("900");
@@ -25,7 +29,7 @@ final class OpenFoodFactsProductMapper {
     private OpenFoodFactsProductMapper() {
     }
 
-    static Optional<Food> toFood(Barcode barcode, JsonNode body) {
+    static Optional<Product> toProduct(Barcode barcode, JsonNode body) {
         if (body.path("status").asInt() != 1) {
             return Optional.empty();
         }
@@ -47,8 +51,14 @@ final class OpenFoodFactsProductMapper {
         BigDecimal sodium = sodiumInGrams == null ? null : sodiumInGrams.multiply(MILLIGRAMS_PER_GRAM);
         try {
             Nutrients nutrients = new Nutrients(kcal, protein, carbohydrate, fat, fiber, sodium);
-            Quantity reference = new Quantity(HUNDRED, unit(product));
-            return Optional.of(new Food(UUID.randomUUID(), name, FoodSource.OPEN_FOOD_FACTS, reference, nutrients, barcode.value()));
+            MeasurementUnit unit = unit(product);
+            Food food = new Food(UUID.randomUUID(), name, FoodSource.OPEN_FOOD_FACTS, new Quantity(HUNDRED, unit), nutrients, barcode.value());
+            Optional<Measure> label = OpenFoodFactsServing.toMeasure(text(product, "serving_size"), unit);
+            if (label.isPresent()) {
+                return Optional.of(new Product(food, List.of(label.get()), PRODUCT_PAGE + barcode.value()));
+            }
+            List<Measure> typical = OpenFoodFactsTypicalSlice.toMeasure(product.path("categories_tags"), unit).stream().toList();
+            return Optional.of(new Product(food, typical, OpenFoodFactsTypicalSlice.SOURCE));
         } catch (InvalidInputException invalidData) {
             throw ProductNotFoundException.incomplete(barcode);
         }
