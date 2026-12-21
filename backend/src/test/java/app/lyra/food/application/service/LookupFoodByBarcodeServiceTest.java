@@ -47,11 +47,11 @@ class LookupFoodByBarcodeServiceTest {
     }
 
     private static Product withSlice(Food food) {
-        return new Product(food, List.of(new Measure("fatia", "fatias", new BigDecimal("12"))));
+        return new Product(food, List.of(new Measure("fatia", "fatias", new BigDecimal("12"))), "https://example.com/product");
     }
 
     private static Product withoutMeasures(Food food) {
-        return new Product(food, List.of());
+        return new Product(food, List.of(), null);
     }
 
     @Test
@@ -140,29 +140,5 @@ class LookupFoodByBarcodeServiceTest {
 
         assertThat(repository.findMeasures(UserId.random(), List.of(found.getId())))
                 .extracting(measure -> measure.measure().name()).containsExactly("fatia");
-    }
-
-    @Test
-    void addsTheMeasuresToAProductStoredBeforeTheyWereRead() {
-        Food stored = product("Mortadela antiga");
-        repository.saveProduct(new Barcode(CODE), withoutMeasures(stored));
-        LookupFoodByBarcodeService service = serviceWith(barcode -> Optional.of(withSlice(product("Mortadela nova"))));
-
-        Food found = service.lookup(USER, CODE);
-
-        assertThat(found).isEqualTo(stored);
-        assertThat(repository.findMeasures(USER, List.of(stored.getId())))
-                .extracting(measure -> measure.measure().name()).containsExactly("fatia");
-    }
-
-    @Test
-    void returnsTheStoredProductWhenTheCatalogIsDownWhileAddingMeasures() {
-        Food stored = product("Mortadela antiga");
-        repository.saveProduct(new Barcode(CODE), withoutMeasures(stored));
-        LookupFoodByBarcodeService service = serviceWith(barcode -> {
-            throw new ServiceUnavailableException("The product source is unavailable, try again later", null);
-        });
-
-        assertThat(service.lookup(USER, CODE)).isEqualTo(stored);
     }
 }

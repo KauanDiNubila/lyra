@@ -4,7 +4,6 @@ import app.lyra.food.domain.Barcode;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodSearchQuery;
 import app.lyra.food.domain.HouseholdMeasure;
-import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.Product;
 import app.lyra.shared.domain.UserId;
 
@@ -32,8 +31,6 @@ public interface FoodRepository {
     Optional<Food> findCatalog(String slug);
 
     Food saveProduct(Barcode barcode, Product product);
-
-    void saveProductMeasures(Food food, List<Measure> measures);
 
     List<HouseholdMeasure> findMeasures(UserId user, Collection<UUID> foodIds);
 

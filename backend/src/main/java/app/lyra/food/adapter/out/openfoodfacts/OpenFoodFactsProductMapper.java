@@ -20,6 +20,7 @@ import java.util.UUID;
 
 final class OpenFoodFactsProductMapper {
 
+    private static final String PRODUCT_PAGE = "https://world.openfoodfacts.org/product/";
     private static final BigDecimal HUNDRED = new BigDecimal("100");
     private static final BigDecimal MILLIGRAMS_PER_GRAM = new BigDecimal("1000");
     private static final BigDecimal MAX_KCAL = new BigDecimal("900");
@@ -52,10 +53,12 @@ final class OpenFoodFactsProductMapper {
             Nutrients nutrients = new Nutrients(kcal, protein, carbohydrate, fat, fiber, sodium);
             MeasurementUnit unit = unit(product);
             Food food = new Food(UUID.randomUUID(), name, FoodSource.OPEN_FOOD_FACTS, new Quantity(HUNDRED, unit), nutrients, barcode.value());
-            List<Measure> measures = OpenFoodFactsServing.toMeasure(text(product, "serving_size"), unit)
-                    .or(() -> OpenFoodFactsTypicalSlice.toMeasure(product.path("categories_tags"), unit))
-                    .stream().toList();
-            return Optional.of(new Product(food, measures));
+            Optional<Measure> label = OpenFoodFactsServing.toMeasure(text(product, "serving_size"), unit);
+            if (label.isPresent()) {
+                return Optional.of(new Product(food, List.of(label.get()), PRODUCT_PAGE + barcode.value()));
+            }
+            List<Measure> typical = OpenFoodFactsTypicalSlice.toMeasure(product.path("categories_tags"), unit).stream().toList();
+            return Optional.of(new Product(food, typical, OpenFoodFactsTypicalSlice.SOURCE));
         } catch (InvalidInputException invalidData) {
             throw ProductNotFoundException.incomplete(barcode);
         }

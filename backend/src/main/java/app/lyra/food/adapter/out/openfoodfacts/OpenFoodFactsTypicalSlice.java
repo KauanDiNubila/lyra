@@ -10,6 +10,9 @@ import java.util.Optional;
 
 final class OpenFoodFactsTypicalSlice {
 
+    static final String SOURCE =
+            "https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2008_2009/Tabela_de_Medidas_Referidas_para_os_Alimentos_Consumidos_no_Brasil/tabelamedidas_bd.zip";
+
     private static final Map<String, BigDecimal> GRAMS_BY_CATEGORY = Map.of(
             "en:mortadella", new BigDecimal("15"),
             "en:hams", new BigDecimal("15"),

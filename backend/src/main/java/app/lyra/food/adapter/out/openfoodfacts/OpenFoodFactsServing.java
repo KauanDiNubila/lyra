@@ -52,7 +52,7 @@ final class OpenFoodFactsServing {
         String singular = plural ? singular(parts[0]) : parts[0];
         String pluralName = plural ? parts[0] : plural(parts[0]);
         try {
-            return Optional.of(new Measure(singular + tail, pluralName + tail, weight.divide(count, 4, RoundingMode.HALF_UP)));
+            return Optional.of(new Measure(singular + tail, pluralName + tail, weight.divide(count, 10, RoundingMode.HALF_UP)));
         } catch (InvalidInputException unusable) {
             return Optional.empty();
         }

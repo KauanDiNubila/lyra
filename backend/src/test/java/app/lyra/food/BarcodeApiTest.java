@@ -7,7 +7,6 @@ import app.lyra.food.application.port.out.ProductCatalog;
 import app.lyra.food.domain.Barcode;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.FoodSource;
-import app.lyra.food.domain.Measure;
 import app.lyra.food.domain.MeasurementUnit;
 import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.Product;
@@ -65,8 +64,7 @@ class BarcodeApiTest {
                     case UNKNOWN -> Optional.empty();
                     case INCOMPLETE -> throw ProductNotFoundException.incomplete(barcode);
                     case DOWN -> throw new ServiceUnavailableException("The product source is unavailable, try again later", null);
-                    default -> Optional.of(new Product(product("Biscoito de teste (Marca)"),
-                            List.of(new Measure("fatia", "fatias", new BigDecimal("12")))));
+                    default -> Optional.of(new Product(product("Biscoito de teste (Marca)"), List.of(), null));
                 };
             };
         }

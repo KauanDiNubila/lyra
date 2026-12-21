@@ -24,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public interface FoodRepositoryContract {
 
+    String SOURCE = "https://example.com/product";
     AtomicInteger LAST_TEST_TACO_NUMBER = new AtomicInteger();
 
     FoodRepository repository();
@@ -200,7 +201,7 @@ public interface FoodRepositoryContract {
         Barcode barcode = new Barcode("7891000100103");
         Food product = food("Quimera biscoito", FoodSource.OPEN_FOOD_FACTS);
 
-        Food saved = repository().saveProduct(barcode, new Product(product, List.of()));
+        Food saved = repository().saveProduct(barcode, new Product(product, List.of(), null));
 
         assertThat(saved).isEqualTo(product);
         assertThat(repository().findByBarcode(barcode)).contains(product);
@@ -214,9 +215,9 @@ public interface FoodRepositoryContract {
     default void savingTheSameBarcodeAgainKeepsTheFirstProduct() {
         Barcode barcode = new Barcode("7891000100103");
         Food first = food("Quimera primeiro", FoodSource.OPEN_FOOD_FACTS);
-        repository().saveProduct(barcode, new Product(first, List.of()));
+        repository().saveProduct(barcode, new Product(first, List.of(), null));
 
-        Food second = repository().saveProduct(barcode, new Product(food("Quimera segundo", FoodSource.OPEN_FOOD_FACTS), List.of()));
+        Food second = repository().saveProduct(barcode, new Product(food("Quimera segundo", FoodSource.OPEN_FOOD_FACTS), List.of(), null));
 
         assertThat(second).isEqualTo(first);
         assertThat(repository().findByBarcode(barcode).orElseThrow().getName()).isEqualTo("Quimera primeiro");
@@ -227,8 +228,8 @@ public interface FoodRepositoryContract {
     default void twoBarcodesAreTwoProducts() {
         Food first = food("Quimera um", FoodSource.OPEN_FOOD_FACTS);
         Food second = food("Quimera dois", FoodSource.OPEN_FOOD_FACTS);
-        repository().saveProduct(new Barcode("7891000100103"), new Product(first, List.of()));
-        repository().saveProduct(new Barcode("7891000100110"), new Product(second, List.of()));
+        repository().saveProduct(new Barcode("7891000100103"), new Product(first, List.of(), null));
+        repository().saveProduct(new Barcode("7891000100110"), new Product(second, List.of(), null));
 
         assertThat(repository().findByBarcode(new Barcode("7891000100110"))).contains(second);
     }
@@ -237,7 +238,7 @@ public interface FoodRepositoryContract {
     default void refusesToSaveAsAProductAFoodThatIsNotFromTheOpenFoodFacts() {
         Food custom = food("Quimera caseiro", FoodSource.CUSTOM);
 
-        assertThatThrownBy(() -> repository().saveProduct(new Barcode("7891000100103"), new Product(custom, List.of())))
+        assertThatThrownBy(() -> repository().saveProduct(new Barcode("7891000100103"), new Product(custom, List.of(), null)))
                 .isInstanceOf(IllegalArgumentException.class);
     }
     @Test
@@ -273,7 +274,7 @@ public interface FoodRepositoryContract {
         Barcode barcode = new Barcode("7891000100110");
         Food product = food("Quimera produto", FoodSource.OPEN_FOOD_FACTS);
         Food custom = food("Quimera caseira", FoodSource.CUSTOM);
-        Food saved = repository().saveProduct(barcode, new Product(product, List.of()));
+        Food saved = repository().saveProduct(barcode, new Product(product, List.of(), null));
         repository().save(owner(), custom);
 
         assertThat(product.getReference()).isNull();
@@ -287,25 +288,13 @@ public interface FoodRepositoryContract {
         Food product = food("Quimera fatiada", FoodSource.OPEN_FOOD_FACTS);
         Measure slice = new Measure("fatia", "fatias", new BigDecimal("12.5"));
 
-        Food saved = repository().saveProduct(new Barcode("7891000100103"), new Product(product, List.of(slice)));
+        Food saved = repository().saveProduct(new Barcode("7891000100103"), new Product(product, List.of(slice), SOURCE));
 
         for (UserId user : List.of(owner(), otherOwner())) {
             List<HouseholdMeasure> found = repository().findMeasures(user, List.of(saved.getId()));
             assertThat(found).extracting(measure -> measure.measure().name()).containsExactly("fatia");
             assertThat(found).extracting(HouseholdMeasure::own).containsExactly(false);
         }
-    }
-
-    @Test
-    default void savingTheMeasuresOfAProductAgainDoesNotRepeatAMeasureWithTheSameName() {
-        Food product = food("Quimera repetida", FoodSource.OPEN_FOOD_FACTS);
-        Measure slice = new Measure("fatia", "fatias", new BigDecimal("12.5"));
-        Food saved = repository().saveProduct(new Barcode("7891000100103"), new Product(product, List.of()));
-
-        repository().saveProductMeasures(saved, List.of(slice));
-        repository().saveProductMeasures(saved, List.of(new Measure("Fatia", "Fatias", new BigDecimal("20"))));
-
-        assertThat(repository().findMeasures(owner(), List.of(saved.getId()))).hasSize(1);
     }
 
     @Test

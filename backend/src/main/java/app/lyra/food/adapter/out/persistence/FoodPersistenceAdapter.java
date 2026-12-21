@@ -24,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -35,7 +34,6 @@ class FoodPersistenceAdapter implements FoodRepository {
 
     private static final char LIKE_ESCAPE = '\\';
     private static final String PRODUCT_REFERENCE_PREFIX = "off:";
-    private static final String PRODUCT_PAGE = "https://world.openfoodfacts.org/product/";
     private static final String TACO_REFERENCE_PREFIX = "taco:";
     private static final String CATALOG_REFERENCE_PREFIX = "catalog:";
     private static final int PRODUCT_LOCK_NAMESPACE = 7_403;
@@ -160,28 +158,9 @@ class FoodPersistenceAdapter implements FoodRepository {
             entity.setSourceReference(PRODUCT_REFERENCE_PREFIX + barcode.value());
             entityManager.persist(entity);
             Food saved = toDomain(entity);
-            saveProductMeasures(saved, product.measures());
+            saveProductMeasures(saved, product);
             return saved;
         });
-    }
-
-    @Override
-    @Transactional
-    public void saveProductMeasures(Food food, List<Measure> measures) {
-        for (Measure measure : measures) {
-            boolean missing = entityManager
-                    .createQuery("select m.id from HouseholdMeasureJpaEntity m where m.foodId = :food and m.userId is null and lower(m.name) = :name",
-                            UUID.class)
-                    .setParameter("food", food.getId())
-                    .setParameter("name", measure.name().toLowerCase(Locale.ROOT))
-                    .getResultList().isEmpty();
-            if (missing) {
-                HouseholdMeasureJpaEntity entity = measureEntity(UUID.randomUUID(), food.getId(), null, measure);
-                entity.setSourceUrl(PRODUCT_PAGE + food.getReference());
-                entity.setCheckedOn(LocalDate.now());
-                entityManager.persist(entity);
-            }
-        }
     }
 
     @Override
@@ -231,6 +210,15 @@ class FoodPersistenceAdapter implements FoodRepository {
                 .setParameter("food", foodId)
                 .setParameter("owner", owner.value())
                 .executeUpdate() == 1;
+    }
+
+    private void saveProductMeasures(Food food, Product product) {
+        for (Measure measure : product.measures()) {
+            HouseholdMeasureJpaEntity entity = measureEntity(UUID.randomUUID(), food.getId(), null, measure);
+            entity.setSourceUrl(product.measuresSource());
+            entity.setCheckedOn(LocalDate.now());
+            entityManager.persist(entity);
+        }
     }
 
     private static HouseholdMeasureJpaEntity measureEntity(UUID id, UUID foodId, UUID userId, Measure measure) {

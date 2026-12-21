@@ -241,13 +241,13 @@ class OpenFoodFactsProductMapperTest {
         assertThat(measures).hasSize(1);
         assertThat(measures.getFirst().name()).isEqualTo("fatia");
         assertThat(measures.getFirst().pluralName()).isEqualTo("fatias");
-        assertThat(measures.getFirst().amount()).isEqualByComparingTo("11.4286");
+        assertThat(measures.getFirst().amount()).isEqualByComparingTo("11.4285714286");
     }
 
     @Test
     void readsAHalfWrittenInWords() {
-        assertThat(measuresOf("3 e meia fatias (40 g)", "g").getFirst().amount()).isEqualByComparingTo("11.4286");
-        assertThat(measuresOf("3 1/2 fatias (40g)", "g").getFirst().amount()).isEqualByComparingTo("11.4286");
+        assertThat(measuresOf("3 e meia fatias (40 g)", "g").getFirst().amount()).isEqualByComparingTo("11.4285714286");
+        assertThat(measuresOf("3 1/2 fatias (40g)", "g").getFirst().amount()).isEqualByComparingTo("11.4285714286");
     }
 
     @Test
@@ -256,7 +256,7 @@ class OpenFoodFactsProductMapperTest {
 
         assertThat(measures.getFirst().name()).isEqualTo("bolacha");
         assertThat(measures.getFirst().pluralName()).isEqualTo("bolachas");
-        assertThat(measures.getFirst().amount()).isEqualByComparingTo("13.3333");
+        assertThat(measures.getFirst().amount()).isEqualByComparingTo("13.3333333333");
     }
 
     @Test

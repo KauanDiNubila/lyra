@@ -81,20 +81,9 @@ class InMemoryFoodRepository implements FoodRepository {
             Food stored = new Food(food.getId(), food.getName(), food.getSource(), food.getReferenceAmount(),
                     food.getNutrients(), barcode.value());
             foods.add(new Stored(null, stored, barcode));
-            saveProductMeasures(stored, product.measures());
+            product.measures().forEach(measure -> seedMeasure(HouseholdMeasure.create(stored.getId(), measure)));
             return stored;
         });
-    }
-
-    @Override
-    public void saveProductMeasures(Food food, List<Measure> productMeasures) {
-        for (Measure measure : productMeasures) {
-            boolean missing = measures.stream().noneMatch(stored -> stored.owner() == null
-                    && stored.measure().foodId().equals(food.getId()) && stored.measure().measure().hasName(measure.name()));
-            if (missing) {
-                seedMeasure(HouseholdMeasure.create(food.getId(), measure));
-            }
-        }
     }
 
     @Override
