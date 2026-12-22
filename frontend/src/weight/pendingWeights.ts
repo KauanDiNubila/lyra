@@ -1,12 +1,20 @@
 import { pendingWrites } from '../offline/pendingWrites.ts'
 import type { Weight } from './weightApi.ts'
 
+function pendingWeights(): Weight[] {
+  return pendingWrites().flatMap((write) =>
+    write.kind === 'weight' ? [{ date: write.date, kilograms: write.kilograms }] : [])
+}
+
+export function isWeightPending(date: string): boolean {
+  return pendingWeights().some((weight) => weight.date === date)
+}
+
+export function withWeight(weights: Weight[], added: Weight): Weight[] {
+  return [...weights.filter((weight) => weight.date !== added.date), added]
+    .sort((a, b) => a.date.localeCompare(b.date))
+}
+
 export function withPendingWeights(weights: Weight[]): Weight[] {
-  const pending = pendingWrites().flatMap((write) => (write.kind === 'weight' ? [write] : []))
-  if (pending.length === 0) return weights
-  const dates = new Set(pending.map((write) => write.date))
-  return [
-    ...weights.filter((weight) => !dates.has(weight.date)),
-    ...pending.map(({ date, kilograms }) => ({ date, kilograms })),
-  ].sort((a, b) => a.date.localeCompare(b.date))
+  return pendingWeights().reduce(withWeight, weights)
 }
