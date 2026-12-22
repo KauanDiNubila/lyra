@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPendingWrites, pendingWrites } from '../offline/pendingWrites.ts'
 import type { Weight } from './weightApi.ts'
 import { WeightPage } from './WeightPage.tsx'
 
@@ -24,6 +25,10 @@ function typeWeight(value: string) {
 
 function saveButton() {
   return screen.getByRole('button', { name: 'Salvar peso' })
+}
+
+function updateButton() {
+  return screen.getByRole('button', { name: 'Atualizar peso' })
 }
 
 function serveWeights(weights: Weight[]) {
@@ -141,6 +146,8 @@ describe('WeightPage', () => {
     await openHistory()
     expect(await within(await screen.findByRole('list')).findByText('82,4 kg')).toBeInTheDocument()
     expect(screen.queryByText('Não foi possível salvar o peso')).not.toBeInTheDocument()
+    expect(screen.getByText('Salvo só neste aparelho. Ainda não foi enviado.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Peso salvo' })).not.toBeInTheDocument()
   })
 
   it('starts from the last weight and steps it by 0.05 kg', async () => {
@@ -181,26 +188,219 @@ describe('WeightPage', () => {
     const sheet = await screen.findByRole('dialog', { name: 'Calendário' })
     fireEvent.click(within(sheet).getByRole('button', { name: 'terça-feira, 24 de novembro, peso registrado' }))
 
-    expect(await screen.findByText('Já existe 82,1 kg neste dia. Salvar troca o valor.')).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Calendário' })).not.toBeInTheDocument())
-    fireEvent.click(saveButton())
+    expect(updateButton()).toBeDisabled()
+    typeWeight('82.3')
+    fireEvent.click(updateButton())
     await waitFor(() => expect(callsWith('PUT')[0]?.[0]).toBe('/api/weights/2026-11-24'))
   })
 
-  it('warns that saving replaces the weight the chosen day already has', async () => {
+  it('says which weight will be replaced only after the value changes', async () => {
     serveWeights([{ date: '2026-11-25', kilograms: 82.1 }])
     render(<WeightPage />)
 
-    expect(await screen.findByText('Já existe 82,1 kg neste dia. Salvar troca o valor.')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Atualizar peso' })).toBeDisabled()
+    expect(screen.queryByText(/Vai trocar/)).not.toBeInTheDocument()
+
+    typeWeight('82.35')
+
+    expect(screen.getByText('Vai trocar 82,1 kg por 82,35 kg.')).toBeInTheDocument()
+    expect(updateButton()).toBeEnabled()
   })
 
-  it('does not warn about a day without weight', async () => {
+  it('does not talk about replacing on a day without weight', async () => {
     serveWeights([{ date: '2026-11-24', kilograms: 82.1 }])
     render(<WeightPage />)
     await openHistory()
-    await within(await screen.findByRole('list')).findByText('82,1 kg')
 
-    expect(screen.queryByText(/Já existe/)).not.toBeInTheDocument()
+    typeWeight('82.35')
+
+    expect(screen.queryByText(/Vai trocar/)).not.toBeInTheDocument()
+    expect(saveButton()).toBeEnabled()
+  })
+
+  it('confirms the saved weight and then offers to update it', async () => {
+    serveWeights([])
+    render(<WeightPage />)
+    await screen.findByText('Nenhum peso registrado')
+
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+
+    expect(await screen.findByRole('button', { name: 'Peso salvo' })).toBeDisabled()
+    expect(screen.getByRole('status')).toHaveTextContent('Peso salvo')
+    expect(screen.queryByText(/Vai trocar/)).not.toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Atualizar peso' })).toBeDisabled()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  it('lets the user correct the weight while it is still confirming', async () => {
+    serveWeights([])
+    render(<WeightPage />)
+    await screen.findByText('Nenhum peso registrado')
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+    await screen.findByRole('button', { name: 'Peso salvo' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mais 0,05 kg' }))
+
+    expect(screen.getByText('Vai trocar 82,4 kg por 82,45 kg.')).toBeInTheDocument()
+    fireEvent.click(updateButton())
+    await waitFor(() => expect(callsWith('PUT')).toHaveLength(2))
+    expect(await screen.findByRole('button', { name: 'Peso salvo' })).toBeInTheDocument()
+  })
+
+  it('keeps what the user types while the weight is being saved', async () => {
+    let answerPut: (response: Response) => void = () => {}
+    let weights: Weight[] = []
+    fetchMock.mockImplementation(async (_url, init) =>
+      init?.method === 'PUT' ? new Promise<Response>((resolve) => { answerPut = resolve }) : jsonResponse(weights))
+    render(<WeightPage />)
+    await screen.findByText('Nenhum peso registrado')
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(callsWith('PUT')).toHaveLength(1))
+
+    typeWeight('83')
+    weights = [{ date: '2026-11-25', kilograms: 82.4 }]
+    await act(async () => answerPut(jsonResponse(weights[0])))
+
+    expect(screen.getByText('Vai trocar 82,4 kg por 83 kg.')).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('83')
+    expect(updateButton()).toBeEnabled()
+  })
+
+  it('lets the user send again a weight the server could not save', async () => {
+    let isServerDown = true
+    let weights: Weight[] = []
+    fetchMock.mockImplementation(async (_url, init) => {
+      if (init?.method !== 'PUT') return jsonResponse(weights)
+      if (isServerDown) return jsonResponse({}, 500)
+      weights = [{ date: '2026-11-25', kilograms: 82.4 }]
+      return jsonResponse(weights[0])
+    })
+    render(<WeightPage />)
+    await screen.findByText('Nenhum peso registrado')
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+
+    const retry = await screen.findByRole('button', { name: 'Tentar enviar' })
+    expect(retry).toBeEnabled()
+    expect(screen.getByRole('status')).toHaveTextContent('Peso guardado só neste aparelho')
+    isServerDown = false
+    fireEvent.click(retry)
+
+    expect(await screen.findByRole('button', { name: 'Peso salvo' })).toBeInTheDocument()
+    expect(screen.queryByText(/Salvo só neste aparelho/)).not.toBeInTheDocument()
+    expect(pendingWrites()).toEqual([])
+  })
+
+  it('keeps a queued weight ready to send when it cannot be deleted', async () => {
+    fetchMock.mockImplementation(async (_url, init) => {
+      if (init?.method) throw new TypeError('Failed to fetch')
+      return jsonResponse([])
+    })
+    render(<WeightPage />)
+    await screen.findByText('Nenhum peso registrado')
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+    await screen.findByRole('button', { name: 'Tentar enviar' })
+
+    await openHistory()
+    fireEvent.click(screen.getByRole('button', { name: 'Apagar o peso de qua., 25 de nov. de 2026' }))
+
+    expect(await screen.findByText('Não foi possível apagar o peso')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tentar enviar' })).toBeEnabled()
+    expect(pendingWrites()).toHaveLength(1)
+  })
+
+  it('deletes a queued weight the server never received', async () => {
+    fetchMock.mockImplementation(async (_url, init) => {
+      if (init?.method === 'PUT') throw new TypeError('Failed to fetch')
+      return init?.method === 'DELETE' ? jsonResponse({ detail: 'Weight not found' }, 404) : jsonResponse([])
+    })
+    render(<WeightPage />)
+    await screen.findByText('Nenhum peso registrado')
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+    await screen.findByRole('button', { name: 'Tentar enviar' })
+
+    await openHistory()
+    fireEvent.click(screen.getByRole('button', { name: 'Apagar o peso de qua., 25 de nov. de 2026' }))
+
+    expect(await screen.findByText('Nenhum peso registrado')).toBeInTheDocument()
+    expect(screen.queryByText('Não foi possível apagar o peso')).not.toBeInTheDocument()
+    expect(pendingWrites()).toEqual([])
+  })
+
+  it('confirms a saved weight even when the list cannot be loaded', async () => {
+    fetchMock.mockImplementation(async (_url, init) =>
+      init?.method === 'PUT' ? jsonResponse({ date: '2026-11-25', kilograms: 82.4 }) : jsonResponse({}, 500))
+    render(<WeightPage />)
+    await screen.findByText('Não foi possível carregar os pesos')
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+
+    expect(await screen.findByRole('button', { name: 'Peso salvo' })).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('82.4')
+  })
+
+  it('lets the user send again a queued weight when the list cannot be loaded', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse({}, 500))
+    render(<WeightPage />)
+    await screen.findByText('Não foi possível carregar os pesos')
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+
+    expect(await screen.findByRole('button', { name: 'Tentar enviar' })).toBeEnabled()
+    expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('82.4')
+  })
+
+  it('stops showing a queued weight the server refuses later', async () => {
+    let answerPut = async (): Promise<Response> => { throw new TypeError('Failed to fetch') }
+    fetchMock.mockImplementation(async (_url, init) => (init?.method === 'PUT' ? answerPut() : jsonResponse([])))
+    render(<WeightPage />)
+    await screen.findByText('Nenhum peso registrado')
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+    await screen.findByRole('button', { name: 'Tentar enviar' })
+
+    answerPut = async () => jsonResponse({ detail: 'refused' }, 400)
+    await act(async () => flushPendingWrites())
+
+    expect(await screen.findByText('Nenhum peso registrado')).toBeInTheDocument()
+    expect(saveButton()).toBeInTheDocument()
+    expect(screen.queryByText(/Salvo só neste aparelho/)).not.toBeInTheDocument()
+  })
+
+  it('shows the saved value everywhere while the list is still reloading', async () => {
+    fetchMock.mockImplementation(async (_url, init) => {
+      if (init?.method === 'PUT') return jsonResponse({ date: '2026-11-25', kilograms: 82.4 })
+      if (callsWith('PUT').length > 0) return new Promise<Response>(() => {})
+      return jsonResponse([{ date: '2026-11-25', kilograms: 82.1 }])
+    })
+    render(<WeightPage />)
+    await screen.findByRole('button', { name: 'Atualizar peso' })
+    typeWeight('82.4')
+    fireEvent.click(updateButton())
+
+    await screen.findByRole('button', { name: 'Peso salvo' })
+    expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('82.40')
+    await openHistory()
+    expect(within(screen.getByRole('list')).getByText('82,4 kg')).toBeInTheDocument()
+    expect(screen.queryByText('82,1 kg')).not.toBeInTheDocument()
+  })
+
+  it('offers to save again after the saved weight is deleted', async () => {
+    serveWeights([{ date: '2026-11-24', kilograms: 82.1 }])
+    render(<WeightPage />)
+    await openHistory()
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Apagar o peso de qua., 25 de nov. de 2026' }))
+
+    await waitFor(() => expect(saveButton()).toBeEnabled())
   })
 
   it.each([

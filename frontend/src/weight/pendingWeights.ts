@@ -1,12 +1,31 @@
-import { pendingWrites } from '../offline/pendingWrites.ts'
-import type { Weight } from './weightApi.ts'
+import { ApiError } from '../http.ts'
+import { cancelPendingWeight, pendingWrites } from '../offline/pendingWrites.ts'
+import { deleteWeight, type Weight } from './weightApi.ts'
+
+function pendingWeights(): Weight[] {
+  return pendingWrites().flatMap((write) =>
+    write.kind === 'weight' ? [{ date: write.date, kilograms: write.kilograms }] : [])
+}
+
+export function pendingWeightOn(date: string): Weight | undefined {
+  return pendingWeights().find((weight) => weight.date === date)
+}
+
+export async function deleteWeightAndPending(date: string): Promise<void> {
+  try {
+    await deleteWeight(date)
+  } catch (cause) {
+    const wasNeverSent = cause instanceof ApiError && cause.status === 404 && pendingWeightOn(date) !== undefined
+    if (!wasNeverSent) throw cause
+  }
+  cancelPendingWeight(date)
+}
+
+export function withWeight(weights: Weight[], added: Weight): Weight[] {
+  return [...weights.filter((weight) => weight.date !== added.date), added]
+    .sort((a, b) => a.date.localeCompare(b.date))
+}
 
 export function withPendingWeights(weights: Weight[]): Weight[] {
-  const pending = pendingWrites().flatMap((write) => (write.kind === 'weight' ? [write] : []))
-  if (pending.length === 0) return weights
-  const dates = new Set(pending.map((write) => write.date))
-  return [
-    ...weights.filter((weight) => !dates.has(weight.date)),
-    ...pending.map(({ date, kilograms }) => ({ date, kilograms })),
-  ].sort((a, b) => a.date.localeCompare(b.date))
+  return pendingWeights().reduce(withWeight, weights)
 }
