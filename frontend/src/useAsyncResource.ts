@@ -32,7 +32,7 @@ export function useAsyncResource<T>(
   key: string | null,
   load: (signal: AbortSignal) => Promise<T>,
   delayMs = 0,
-): { resource: Resource<T>; reload: () => void } {
+): { resource: Resource<T>; reload: () => void; update: (change: (data: T) => T) => void } {
   const [attempt, setAttempt] = useState(0)
   const attemptKey = `${attempt}:${key}`
   const [answer, setAnswer] = useState<Answer<T> | null>(null)
@@ -67,5 +67,12 @@ export function useAsyncResource<T>(
     }
   }, [key, attemptKey, delayMs])
 
-  return { resource: currentResource(key, attemptKey, answer), reload: () => setAttempt((count) => count + 1) }
+  function update(change: (data: T) => T) {
+    if (key === null || !lastData.has(key)) return
+    const data = change(lastData.get(key) as T)
+    lastData.set(key, data)
+    setAnswer({ key, attemptKey, resource: { status: 'success', data } })
+  }
+
+  return { resource: currentResource(key, attemptKey, answer), update, reload: () => setAttempt((count) => count + 1) }
 }
