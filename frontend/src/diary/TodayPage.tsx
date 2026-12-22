@@ -16,7 +16,7 @@ import type { DiaryEntry } from './diaryApi.ts'
 import { MealCard, type Marking } from './MealCard.tsx'
 import { mealForHour } from './meals.ts'
 import { EntrySheet } from './EntrySheet.tsx'
-import { useAddPage } from './useAddPage.ts'
+import { useDayPage } from './useDayPage.ts'
 import { revealKeyOf, useDiaryDay, type LoadedDay } from './useDiaryDay.ts'
 import { writeOrQueue } from '../offline/pendingWrites.ts'
 import { ENTER_CLASS } from '../useDirection.ts'
@@ -34,7 +34,7 @@ export function TodayPage() {
   const marking = useSubmit()
   const isWide = useIsWide()
   const isDesktop = useIsDesktop()
-  const addPage = useAddPage()
+  const { openPage, open, close } = useDayPage()
   const isToday = date === todayIso()
   const isLoading = day.status === 'loading'
   const mealNames = day.status === 'success' ? day.data.day.meals.map((meal) => meal.name) : []
@@ -58,12 +58,12 @@ export function TodayPage() {
       setIsAdding(true)
       return
     }
-    addPage.open()
+    open('adicionar')
   }
 
   function showAdded() {
     setIsAdding(false)
-    if (addPage.isOpen) addPage.close()
+    if (openPage) close()
     reload()
   }
 
@@ -82,8 +82,8 @@ export function TodayPage() {
       markAndReload(() => writeOrQueue({ kind: 'entry-eaten', date: entry.date, entryId: entry.id, eaten })),
   }
 
-  if (addPage.isOpen) {
-    return <AddPage date={date} mealName={addingTo} mealNames={mealNames} onBack={addPage.close} onAdded={showAdded} />
+  if (openPage === 'adicionar') {
+    return <AddPage date={date} mealName={addingTo} mealNames={mealNames} onBack={close} onAdded={showAdded} />
   }
 
   return (
