@@ -96,6 +96,7 @@ export function WeightPage() {
           replacing={existing !== undefined}
           saving={save.isRunning}
           confirmed={isConfirmed}
+          animated={lastSaved !== null}
           disabled={cannotSave}
         />
         <p role="status" className="sr-only">
