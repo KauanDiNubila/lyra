@@ -16,10 +16,14 @@ export function SaveWeightButton({ label, saving, confirmed, disabled }: Props) 
       type="submit"
       size="lg"
       disabled={disabled || saving || confirmed}
-      className={cn(confirmed && 'disabled:opacity-100')}
+      className={cn((saving || confirmed) && 'disabled:opacity-100')}
     >
-      {saving && <Spinner aria-hidden />}
-      <span key={label} className="save-label inline-flex items-center gap-1.5">
+      <span key={label} className="save-label relative inline-flex items-center gap-1.5">
+        {saving && !confirmed && (
+          <span className="save-spinner">
+            <Spinner aria-hidden />
+          </span>
+        )}
         {confirmed && <Check aria-hidden className="save-check" strokeWidth={3} />}
         {label}
       </span>
