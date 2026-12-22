@@ -1,34 +1,39 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useHashSubpage, useHashTab } from '../useHashTab.ts'
-import { ADD_PAGE, ADD_PAGE_HASH, TODAY_HASH } from './addRoutes.ts'
+import { DAY_PAGES, TODAY_HASH, type DayPage } from './dayRoutes.ts'
 
-export function useIsAddPageOpen(): boolean {
+export function useOpenDayPage(): DayPage | null {
   const tab = useHashTab()
   const subpage = useHashSubpage()
-  return tab === 'hoje' && subpage === ADD_PAGE
+  if (tab !== 'hoje') return null
+  return DAY_PAGES.find((page) => page === subpage) ?? null
 }
 
-export function useAddPage() {
-  const isOpen = useIsAddPageOpen()
+export function useDayPage() {
+  const openPage = useOpenDayPage()
   const dayScroll = useRef<number | null>(null)
+  const isClosing = useRef(false)
 
   useLayoutEffect(() => {
-    if (isOpen || dayScroll.current === null) return
+    isClosing.current = false
+    if (openPage || dayScroll.current === null) return
     document.documentElement.scrollTop = dayScroll.current
     dayScroll.current = null
-  }, [isOpen])
+  }, [openPage])
 
-  function open() {
+  function open(page: DayPage) {
     dayScroll.current = document.documentElement.scrollTop
-    window.location.hash = ADD_PAGE_HASH
+    window.location.hash = `${TODAY_HASH}/${page}`
     window.history.replaceState({ openedFromDay: true }, '')
     document.documentElement.scrollTop = 0
   }
 
   function close() {
+    if (isClosing.current) return
+    isClosing.current = true
     if (window.history.state?.openedFromDay) window.history.back()
     else window.location.replace(TODAY_HASH)
   }
 
-  return { isOpen, open, close }
+  return { openPage, open, close }
 }

@@ -16,10 +16,11 @@ No celular, adicionar um alimento abria um bottom sheet com o campo de busca, e 
 
 ## Decisão
 
-Opção 1. "Adicionar" abre a rota `#hoje/adicionar`, sem a barra de navegação. A quantidade é pedida em um sheet curto sobre a página. No desktop o painel lateral continua como está.
+Opção 1. "Adicionar" abre a rota `#hoje/adicionar`, sem a barra de navegação. A quantidade é pedida em um sheet curto sobre a página. "Trocar alimento" abre a rota `#hoje/trocar` do mesmo jeito e, depois da escolha, volta para o sheet da entrada com o alimento novo. No desktop o painel lateral continua como está.
 
 ## Consequências
 
 - A página rola normalmente e não depende da altura do teclado.
 - O voltar do aparelho sai da busca.
-- A troca de alimento (`EntrySheet`) e o editor de plano (`MealEditor`) continuam com o sheet antigo até ganharem a mesma página.
+- Recarregar em `#hoje/trocar`, ou avançar até ela com o sheet da entrada fechado, volta para o dia, porque a entrada escolhida só existe em memória.
+- O editor de plano (`MealEditor`) continua com a busca dentro do sheet até ganhar a mesma página.

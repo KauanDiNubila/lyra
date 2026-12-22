@@ -1,7 +1,7 @@
 import { SubpageHeader } from '@/components/SubpageHeader'
 import { ENTER_CLASS } from '../useDirection.ts'
 import { AddForm } from './AddForm.tsx'
-import { TODAY_HASH } from './addRoutes.ts'
+import { TODAY_HASH } from './dayRoutes.ts'
 import { formatFullDate } from './dates.ts'
 
 type Props = {

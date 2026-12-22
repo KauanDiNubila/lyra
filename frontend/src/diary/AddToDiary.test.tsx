@@ -246,6 +246,19 @@ describe('adding a food on a phone', () => {
     expect(document.documentElement.scrollTop).toBe(400)
   })
 
+  it('leaves the page only once when the back link is tapped twice', async () => {
+    serve()
+    const page = await openPage()
+    const goBack = vi.spyOn(window.history, 'back')
+    const back = within(page).getByRole('link', { name: 'Voltar para o dia' })
+
+    fireEvent.click(back)
+    fireEvent.click(back)
+
+    await screen.findByRole('button', { name: 'Adicionar em Jantar' })
+    expect(goBack).toHaveBeenCalledTimes(1)
+  })
+
   it('replaces the address with the day when the page was opened by its own link', async () => {
     serve()
     setDesktop(false)

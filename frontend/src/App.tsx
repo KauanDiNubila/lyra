@@ -2,7 +2,7 @@ import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { TodayPage } from './diary/TodayPage.tsx'
-import { useIsAddPageOpen } from './diary/useAddPage.ts'
+import { useOpenDayPage } from './diary/useDayPage.ts'
 import { BottomNav, Sidebar } from './Navigation.tsx'
 import { useOnline } from './offline/useOnline.ts'
 import { PlansPage } from './plans/PlansPage.tsx'
@@ -19,7 +19,7 @@ import { WeightPage } from './weight/WeightPage.tsx'
 function App() {
   const { session, retry, refreshUser, signOut, deleteAccount } = useSession()
   const tab = useHashTab()
-  const isAddingFood = useIsAddPageOpen()
+  const isDayPageOpen = useOpenDayPage() !== null
   const direction = useDirection(TABS.indexOf(tab))
   const theme = useTheme()
   const isDesktop = useIsDesktop()
@@ -56,7 +56,7 @@ function App() {
           deleteAccount={deleteAccount}
         />
       ) : (
-        !isAddingFood && <BottomNav tab={tab} />
+        !isDayPageOpen && <BottomNav tab={tab} />
       )}
       <main className="px-4 py-6 lg:px-8">
         {!isOnline && (
