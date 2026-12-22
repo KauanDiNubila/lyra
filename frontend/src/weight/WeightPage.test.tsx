@@ -295,6 +295,44 @@ describe('WeightPage', () => {
     expect(pendingWrites()).toEqual([])
   })
 
+  it('keeps a queued weight ready to send when it cannot be deleted', async () => {
+    fetchMock.mockImplementation(async (_url, init) => {
+      if (init?.method) throw new TypeError('Failed to fetch')
+      return jsonResponse([])
+    })
+    render(<WeightPage />)
+    await screen.findByText('Nenhum peso registrado')
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+    await screen.findByRole('button', { name: 'Tentar enviar' })
+
+    await openHistory()
+    fireEvent.click(screen.getByRole('button', { name: 'Apagar o peso de qua., 25 de nov. de 2026' }))
+
+    expect(await screen.findByText('Não foi possível apagar o peso')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tentar enviar' })).toBeEnabled()
+    expect(pendingWrites()).toHaveLength(1)
+  })
+
+  it('deletes a queued weight the server never received', async () => {
+    fetchMock.mockImplementation(async (_url, init) => {
+      if (init?.method === 'PUT') throw new TypeError('Failed to fetch')
+      return init?.method === 'DELETE' ? jsonResponse({ detail: 'Weight not found' }, 404) : jsonResponse([])
+    })
+    render(<WeightPage />)
+    await screen.findByText('Nenhum peso registrado')
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+    await screen.findByRole('button', { name: 'Tentar enviar' })
+
+    await openHistory()
+    fireEvent.click(screen.getByRole('button', { name: 'Apagar o peso de qua., 25 de nov. de 2026' }))
+
+    expect(await screen.findByText('Nenhum peso registrado')).toBeInTheDocument()
+    expect(screen.queryByText('Não foi possível apagar o peso')).not.toBeInTheDocument()
+    expect(pendingWrites()).toEqual([])
+  })
+
   it('stops showing a queued weight the server refuses later', async () => {
     let answerPut = async (): Promise<Response> => { throw new TypeError('Failed to fetch') }
     fetchMock.mockImplementation(async (_url, init) => (init?.method === 'PUT' ? answerPut() : jsonResponse([])))

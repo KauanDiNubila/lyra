@@ -1,5 +1,6 @@
-import { pendingWrites } from '../offline/pendingWrites.ts'
-import type { Weight } from './weightApi.ts'
+import { ApiError } from '../http.ts'
+import { cancelPendingWeight, pendingWrites } from '../offline/pendingWrites.ts'
+import { deleteWeight, type Weight } from './weightApi.ts'
 
 function pendingWeights(): Weight[] {
   return pendingWrites().flatMap((write) =>
@@ -8,6 +9,16 @@ function pendingWeights(): Weight[] {
 
 export function isWeightPending(date: string): boolean {
   return pendingWeights().some((weight) => weight.date === date)
+}
+
+export async function deleteWeightAndPending(date: string): Promise<void> {
+  try {
+    await deleteWeight(date)
+  } catch (cause) {
+    const wasNeverSent = cause instanceof ApiError && cause.status === 404 && isWeightPending(date)
+    if (!wasNeverSent) throw cause
+  }
+  cancelPendingWeight(date)
 }
 
 export function withWeight(weights: Weight[], added: Weight): Weight[] {

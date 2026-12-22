@@ -8,9 +8,9 @@ import { Spinner } from '@/components/ui/spinner'
 import { todayIso } from '../diary/dates.ts'
 import { useAsyncResource } from '../useAsyncResource.ts'
 import { useSubmit } from '../useSubmit.ts'
-import { cancelPendingWeight, writeOrQueue } from '../offline/pendingWrites.ts'
-import { isWeightPending, withPendingWeights, withWeight } from './pendingWeights.ts'
-import { deleteWeight, listWeights } from './weightApi.ts'
+import { writeOrQueue } from '../offline/pendingWrites.ts'
+import { deleteWeightAndPending, isWeightPending, withPendingWeights, withWeight } from './pendingWeights.ts'
+import { listWeights } from './weightApi.ts'
 import { parseNumber } from '../numbers.ts'
 import { SaveWeightButton } from './SaveWeightButton.tsx'
 import { WeightDate } from './WeightDate.tsx'
@@ -70,8 +70,7 @@ export function WeightPage() {
 
   function removeWeight(weightDate: string) {
     void remove.run(async () => {
-      cancelPendingWeight(weightDate)
-      await deleteWeight(weightDate)
+      await deleteWeightAndPending(weightDate)
       reload()
     })
   }
