@@ -371,6 +371,9 @@ describe('changing an entry', () => {
     openEntry('Arroz')
     const form = await screen.findByRole('form', { name: 'Editar entrada' })
     fireEvent.click(within(form).getByRole('button', { name: 'Trocar alimento' }))
+    expect(await screen.findByRole('region', { name: 'Trocar alimento' })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#hoje/trocar')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar alimento' }), { target: { value: 'ovo' } })
     fireEvent.click(await screen.findByRole('button', { name: /^Ovo cozido/ }))
     const swapped = await screen.findByRole('form', { name: 'Editar entrada' })
@@ -384,6 +387,47 @@ describe('changing an entry', () => {
       quantity: { amount: 45, unit: 'GRAM' },
       measure: unit,
     })
+  })
+
+  it('goes back to the entry when the swap is given up', async () => {
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+    openEntry('Arroz')
+    fireEvent.click(await screen.findByRole('button', { name: 'Trocar alimento' }))
+
+    fireEvent.click(await screen.findByRole('link', { name: 'Voltar para o dia' }))
+
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    expect(within(form).getByRole('heading', { name: adjustedRice.foodName })).toBeInTheDocument()
+    expect(within(form).getByRole('button', { name: 'Salvar' })).toBeDisabled()
+    expect(screen.queryByRole('region', { name: 'Trocar alimento' })).not.toBeInTheDocument()
+  })
+
+  it('forgets an undone swap when the search is opened again and given up', async () => {
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+    openEntry('Arroz')
+    fireEvent.click(await screen.findByRole('button', { name: 'Trocar alimento' }))
+    fireEvent.change(await screen.findByRole('searchbox', { name: 'Buscar alimento' }), { target: { value: 'ovo' } })
+    fireEvent.click(await screen.findByRole('button', { name: /^Ovo cozido/ }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Desfazer a troca' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Trocar alimento' }))
+
+    fireEvent.click(await screen.findByRole('link', { name: 'Voltar para o dia' }))
+
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    expect(within(form).getByRole('heading', { name: adjustedRice.foodName })).toBeInTheDocument()
+  })
+
+  it('shows the day when the swap address is opened without an entry', async () => {
+    serve()
+    window.history.replaceState(null, '', '/#hoje/trocar')
+    render(<TodayPage />)
+
+    expect(await screen.findByRole('heading', { name: 'Almoço' })).toBeInTheDocument()
+    await waitFor(() => expect(window.location.hash).toBe('#hoje'))
   })
 
   it('saves a new quantity and reloads the day', async () => {

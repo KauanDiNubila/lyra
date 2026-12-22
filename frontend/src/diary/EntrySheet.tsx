@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ErrorAlert } from '@/components/ErrorAlert'
-import { SHEET_WITH_SEARCH_STEP_CLASS } from '@/components/phoneSheet'
+import { PANEL_SHEET_CLASS } from '@/components/phoneSheet'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,39 +20,51 @@ import { usePanelSide } from '../useIsDesktop.ts'
 import { FoodPicker } from '../foods/FoodPicker.tsx'
 import { MeasurePicker } from '../foods/MeasurePicker.tsx'
 import { formatGrams, formatGramsDifference, formatKcal, formatKcalDifference, formatQuantity, unitLabels } from '../foods/formatNutrients.ts'
-import { defaultQuantity } from '../foods/measures.ts'
 import { MeasureWeight } from '../foods/MeasureWeight.tsx'
 import { useMeasuredAmount } from '../foods/useMeasuredAmount.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { AmountAndCalories } from './AmountAndCalories.tsx'
 import { changeEntry, removeEntry, type DiaryEntry } from './diaryApi.ts'
 import { MACRO_LABELS, planNote } from './diaryFormat.ts'
-import { buildChange, canRemove, canSkip, planOptionsOf, previewChange, referenceOf, type ChangePreview, type SwapFood } from './entryChange.ts'
+import { buildChange, canRemove, canSkip, pickSwap, planOptionsOf, previewChange, referenceOf, type ChangePreview, type PickedSwap, type SwapFood } from './entryChange.ts'
+import { NoSwapFood } from './NoSwapFood.tsx'
 import { QuantityStepper } from './QuantityStepper.tsx'
 
 type Props = {
   entry: DiaryEntry | null
+  picked: PickedSwap | null
   isOpen: boolean
   onClose: () => void
   onChanged: () => void
+  onOpenSwapPage?: () => void
 }
 
-export function EntrySheet({ entry, isOpen, onClose, onChanged }: Props) {
+export function EntrySheet({ entry, picked, isOpen, onClose, onChanged, onOpenSwapPage }: Props) {
   const side = usePanelSide()
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side={side} className={SHEET_WITH_SEARCH_STEP_CLASS}>
-        {entry && <EntryForm key={entry.id} entry={entry} onChanged={onChanged} />}
+      <SheetContent side={side} className={PANEL_SHEET_CLASS}>
+        {entry && <EntryForm key={entry.id} entry={entry} picked={picked} onChanged={onChanged} onOpenSwapPage={onOpenSwapPage} />}
       </SheetContent>
     </Sheet>
   )
 }
 
-function EntryForm({ entry, onChanged }: { entry: DiaryEntry; onChanged: () => void }) {
+type FormProps = {
+  entry: DiaryEntry
+  picked: PickedSwap | null
+  onChanged: () => void
+  onOpenSwapPage?: () => void
+}
+
+function EntryForm({ entry, picked, onChanged, onOpenSwapPage }: FormProps) {
   const entryMeasure = entry.measure ?? null
-  const { amount, measure, countText, show, typeCount, changeMeasure } = useMeasuredAmount(entry.quantity.amount, entryMeasure)
-  const [swapFor, setSwapFor] = useState<SwapFood | null>(null)
+  const { amount, measure, countText, show, typeCount, changeMeasure } = useMeasuredAmount(
+    picked ? picked.amount : entry.quantity.amount,
+    picked ? picked.food.measure : entryMeasure,
+  )
+  const [swapFor, setSwapFor] = useState<SwapFood | null>(picked?.food ?? null)
   const [isPicking, setIsPicking] = useState(false)
   const { run, isRunning, error } = useSubmit()
   const change = buildChange(entry, amount, swapFor, measure)
@@ -60,7 +72,7 @@ function EntryForm({ entry, onChanged }: { entry: DiaryEntry; onChanged: () => v
   const unit = swapFor?.referenceAmount.unit ?? entry.quantity.unit
   const options = planOptionsOf(entry)
 
-  function pick(food: SwapFood, startAmount = food.referenceAmount.amount) {
+  function pick({ food, amount: startAmount }: PickedSwap) {
     setSwapFor(food)
     show(startAmount, food.measure)
     setIsPicking(false)
@@ -102,15 +114,8 @@ function EntryForm({ entry, onChanged }: { entry: DiaryEntry; onChanged: () => v
         </SheetHeader>
         <div className="flex flex-col gap-3 px-4">
           <FoodPicker
-            onSelect={(food) => {
-              const start = defaultQuantity(food)
-              pick({ ...food, measure: start.measure }, start.amount)
-            }}
-            whenEmpty={
-              <p className="text-sm text-muted-foreground">
-                Nenhum alimento encontrado. Para um alimento novo, use Adicionar no card da refeição e depois exclua esta entrada.
-              </p>
-            }
+            onSelect={(food) => pick(pickSwap(food))}
+            whenEmpty={<NoSwapFood />}
             backLabel="Voltar"
             onBack={() => setIsPicking(false)}
           />
@@ -127,7 +132,7 @@ function EntryForm({ entry, onChanged }: { entry: DiaryEntry; onChanged: () => v
       </SheetHeader>
       <div className="flex flex-col gap-4 px-4">
         {error && <ErrorAlert title="Não foi possível salvar">{error}</ErrorAlert>}
-        {options.length > 0 && <PlanOptions options={options} chosen={swapFor} onChoose={(option) => pick(option)} />}
+        {options.length > 0 && <PlanOptions options={options} chosen={swapFor} onChoose={(option) => pick({ food: option, amount: option.referenceAmount.amount })} />}
         <Field>
           <FieldLabel htmlFor="entry-amount">Quantidade ({measure ? measure.pluralName : unitLabels[unit]})</FieldLabel>
           <div className="flex flex-wrap items-center gap-2">
@@ -159,7 +164,7 @@ function EntryForm({ entry, onChanged }: { entry: DiaryEntry; onChanged: () => v
             Desfazer a troca
           </Button>
         ) : (
-          <Button type="button" variant="outline" onClick={() => setIsPicking(true)}>
+          <Button type="button" variant="outline" onClick={onOpenSwapPage ?? (() => setIsPicking(true))}>
             Trocar alimento
           </Button>
         )}
