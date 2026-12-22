@@ -333,6 +333,29 @@ describe('WeightPage', () => {
     expect(pendingWrites()).toEqual([])
   })
 
+  it('confirms a saved weight even when the list cannot be loaded', async () => {
+    fetchMock.mockImplementation(async (_url, init) =>
+      init?.method === 'PUT' ? jsonResponse({ date: '2026-11-25', kilograms: 82.4 }) : jsonResponse({}, 500))
+    render(<WeightPage />)
+    await screen.findByText('Não foi possível carregar os pesos')
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+
+    expect(await screen.findByRole('button', { name: 'Peso salvo' })).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('82.4')
+  })
+
+  it('lets the user send again a queued weight when the list cannot be loaded', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse({}, 500))
+    render(<WeightPage />)
+    await screen.findByText('Não foi possível carregar os pesos')
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+
+    expect(await screen.findByRole('button', { name: 'Tentar enviar' })).toBeEnabled()
+    expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('82.4')
+  })
+
   it('stops showing a queued weight the server refuses later', async () => {
     let answerPut = async (): Promise<Response> => { throw new TypeError('Failed to fetch') }
     fetchMock.mockImplementation(async (_url, init) => (init?.method === 'PUT' ? answerPut() : jsonResponse([])))

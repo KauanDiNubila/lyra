@@ -29,7 +29,7 @@ export function WeightPage() {
   const remove = useSubmit()
   const history = weights.status === 'success' ? weights.data : []
   const queued = save.isRunning ? undefined : pendingWeightOn(date)
-  const existing = history.find((weight) => weight.date === date)
+  const existing = queued ?? history.find((weight) => weight.date === date)
   const startingWeight = existing ?? newestFirst(history)[0]
   const text = typedText ?? (startingWeight ? toFieldText(startingWeight.kilograms) : '')
   const kilograms = parseNumber(text)
@@ -54,7 +54,7 @@ export function WeightPage() {
     void save.run(async () => {
       await writeOrQueue({ kind: 'weight', date, kilograms })
       update((current) => withWeight(current, { date, kilograms }))
-      setTypedText((current) => (current === typedText ? null : current))
+      if (weights.status === 'success') setTypedText((current) => (current === typedText ? null : current))
       if (pendingWeightOn(date)) return
       setConfirmation({ date, kilograms })
       reload()
