@@ -433,6 +433,26 @@ describe('changing an entry', () => {
     })
   })
 
+  it('shows the amount of a substitution before its calories', async () => {
+    const potato = { foodId: 'potato', foodName: 'Batata', quantity: { amount: 400, unit: 'GRAM' as const }, macros: macros(208) }
+    const bread = {
+      foodId: 'bread',
+      foodName: 'Pão',
+      quantity: { amount: 50, unit: 'GRAM' as const },
+      measure: { name: 'fatia', pluralName: 'fatias', amount: 25 },
+      macros: macros(125),
+    }
+    const rice = { ...adjustedRice, alternatives: [potato, bread] }
+    serve({ day: () => ({ ...planDay, meals: [{ ...planDay.meals[0], entries: [rice] }, ...planDay.meals.slice(1)] }) })
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    openEntry('Arroz')
+    const options = within(await screen.findByRole('region', { name: 'Opções do plano' })).getAllByRole('button')
+
+    expect(options.map((option) => option.textContent)).toEqual(['Batata400g208 kcal', 'Pão2 fatias50g · 125 kcal'])
+  })
+
   it('offers the planned food back after a swap', async () => {
     serve()
     render(<TodayPage />)

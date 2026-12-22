@@ -24,6 +24,7 @@ import { defaultQuantity } from '../foods/measures.ts'
 import { MeasureWeight } from '../foods/MeasureWeight.tsx'
 import { useMeasuredAmount } from '../foods/useMeasuredAmount.ts'
 import { useSubmit } from '../useSubmit.ts'
+import { AmountAndCalories } from './AmountAndCalories.tsx'
 import { changeEntry, removeEntry, type DiaryEntry } from './diaryApi.ts'
 import { MACRO_LABELS, planNote } from './diaryFormat.ts'
 import { buildChange, canRemove, canSkip, planOptionsOf, previewChange, referenceOf, type ChangePreview, type SwapFood } from './entryChange.ts'
@@ -210,11 +211,8 @@ function PlanOptions({ options, chosen, onChoose }: { options: SwapFood[]; chose
               onClick={() => onChoose(option)}
               className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left text-sm transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-muted aria-pressed:bg-muted aria-pressed:font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="min-w-0 flex-1 truncate">{option.name}</span>
-              <span className="flex shrink-0 flex-col items-end tabular-nums">
-                <span>{formatKcal(option.nutrients.kcal)}</span>
-                <span className="text-xs text-muted-foreground">{formatQuantity(option.referenceAmount, option.measure)}</span>
-              </span>
+              <span className="min-w-28 flex-1 truncate">{option.name}</span>
+              <AmountAndCalories quantity={option.referenceAmount} measure={option.measure} kcal={option.nutrients.kcal} />
             </button>
           </li>
         ))}
