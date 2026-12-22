@@ -47,6 +47,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
@@ -419,6 +420,27 @@ describe('changing an entry', () => {
 
     const form = await screen.findByRole('form', { name: 'Editar entrada' })
     expect(within(form).getByRole('heading', { name: adjustedRice.foodName })).toBeInTheDocument()
+  })
+
+  async function openSwapSearch() {
+    serve()
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+    openEntry('Arroz')
+    fireEvent.click(await screen.findByRole('button', { name: 'Trocar alimento' }))
+    fireEvent.change(await screen.findByRole('searchbox', { name: 'Buscar alimento' }), { target: { value: 'ovo' } })
+    return screen.findByRole('button', { name: /^Ovo cozido/ })
+  }
+
+  it('leaves the search only once when a food is tapped twice', async () => {
+    const result = await openSwapSearch()
+    const goBack = vi.spyOn(window.history, 'back')
+
+    fireEvent.click(result)
+    fireEvent.click(result)
+
+    await screen.findByRole('form', { name: 'Editar entrada' })
+    expect(goBack).toHaveBeenCalledTimes(1)
   })
 
   it('shows the day when the swap address is opened without an entry', async () => {

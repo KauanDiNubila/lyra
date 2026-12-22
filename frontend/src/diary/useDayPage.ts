@@ -12,8 +12,10 @@ export function useOpenDayPage(): DayPage | null {
 export function useDayPage() {
   const openPage = useOpenDayPage()
   const dayScroll = useRef<number | null>(null)
+  const isClosing = useRef(false)
 
   useLayoutEffect(() => {
+    isClosing.current = false
     if (openPage || dayScroll.current === null) return
     document.documentElement.scrollTop = dayScroll.current
     dayScroll.current = null
@@ -27,6 +29,8 @@ export function useDayPage() {
   }
 
   function close() {
+    if (isClosing.current) return
+    isClosing.current = true
     if (window.history.state?.openedFromDay) window.history.back()
     else window.location.replace(TODAY_HASH)
   }
