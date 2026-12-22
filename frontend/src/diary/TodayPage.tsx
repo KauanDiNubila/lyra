@@ -31,7 +31,7 @@ export function TodayPage() {
   const [date, setDate] = useState<string>(() => todayIso())
   const [selected, setSelected] = useState<DiaryEntry | null>(null)
   const [isEditing, setIsEditing] = useState(false)
-  const [picked, setPicked] = useState<PickedSwap | null>(null)
+  const [swap, setSwap] = useState<PickedSwap | null>(null)
   const [addingTo, setAddingTo] = useState('')
   const [isAdding, setIsAdding] = useState(false)
   const { day, reload, fill } = useDiaryDay(date)
@@ -53,12 +53,12 @@ export function TodayPage() {
 
   function edit(entry: DiaryEntry) {
     setSelected(entry)
-    setPicked(null)
+    setSwap(null)
     setIsEditing(true)
   }
 
   function openSwapPage() {
-    setPicked(null)
+    setSwap(null)
     open('trocar')
   }
 
@@ -107,7 +107,7 @@ export function TodayPage() {
         foodName={selected.foodName}
         onBack={close}
         onSelect={(food) => {
-          setPicked(pickSwap(food))
+          setSwap(pickSwap(food))
           close()
         }}
       />
@@ -187,7 +187,8 @@ export function TodayPage() {
       </div>
       <EntrySheet
         entry={selected}
-        picked={picked}
+        swap={swap}
+        onSwap={setSwap}
         isOpen={isEditing}
         onClose={() => setIsEditing(false)}
         onChanged={showChanged}

@@ -432,6 +432,19 @@ describe('changing an entry', () => {
     return screen.findByRole('button', { name: /^Ovo cozido/ })
   }
 
+  it('keeps an undone swap undone after going forward and back', async () => {
+    fireEvent.click(await openSwapSearch())
+    fireEvent.click(await screen.findByRole('button', { name: 'Desfazer a troca' }))
+
+    window.history.forward()
+    await screen.findByRole('region', { name: 'Trocar alimento' })
+    window.history.back()
+
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    expect(within(form).getByRole('heading', { name: adjustedRice.foodName })).toBeInTheDocument()
+    expect(within(form).getByRole('button', { name: 'Salvar' })).toBeDisabled()
+  })
+
   it('leaves the search only once when a food is tapped twice', async () => {
     const result = await openSwapSearch()
     const goBack = vi.spyOn(window.history, 'back')

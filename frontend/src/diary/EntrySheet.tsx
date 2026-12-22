@@ -32,39 +32,35 @@ import { QuantityStepper } from './QuantityStepper.tsx'
 
 type Props = {
   entry: DiaryEntry | null
-  picked: PickedSwap | null
+  swap: PickedSwap | null
+  onSwap: (swap: PickedSwap | null) => void
   isOpen: boolean
   onClose: () => void
   onChanged: () => void
   onOpenSwapPage?: () => void
 }
 
-export function EntrySheet({ entry, picked, isOpen, onClose, onChanged, onOpenSwapPage }: Props) {
+export function EntrySheet({ entry, isOpen, onClose, ...form }: Props) {
   const side = usePanelSide()
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent side={side} className={PANEL_SHEET_CLASS}>
-        {entry && <EntryForm key={entry.id} entry={entry} picked={picked} onChanged={onChanged} onOpenSwapPage={onOpenSwapPage} />}
+        {entry && <EntryForm key={entry.id} entry={entry} {...form} />}
       </SheetContent>
     </Sheet>
   )
 }
 
-type FormProps = {
-  entry: DiaryEntry
-  picked: PickedSwap | null
-  onChanged: () => void
-  onOpenSwapPage?: () => void
-}
+type FormProps = Omit<Props, 'entry' | 'isOpen' | 'onClose'> & { entry: DiaryEntry }
 
-function EntryForm({ entry, picked, onChanged, onOpenSwapPage }: FormProps) {
+function EntryForm({ entry, swap, onSwap, onChanged, onOpenSwapPage }: FormProps) {
   const entryMeasure = entry.measure ?? null
   const { amount, measure, countText, show, typeCount, changeMeasure } = useMeasuredAmount(
-    picked ? picked.amount : entry.quantity.amount,
-    picked ? picked.food.measure : entryMeasure,
+    swap ? swap.amount : entry.quantity.amount,
+    swap ? swap.food.measure : entryMeasure,
   )
-  const [swapFor, setSwapFor] = useState<SwapFood | null>(picked?.food ?? null)
+  const swapFor = swap?.food ?? null
   const [isPicking, setIsPicking] = useState(false)
   const { run, isRunning, error } = useSubmit()
   const change = buildChange(entry, amount, swapFor, measure)
@@ -72,14 +68,14 @@ function EntryForm({ entry, picked, onChanged, onOpenSwapPage }: FormProps) {
   const unit = swapFor?.referenceAmount.unit ?? entry.quantity.unit
   const options = planOptionsOf(entry)
 
-  function pick({ food, amount: startAmount }: PickedSwap) {
-    setSwapFor(food)
-    show(startAmount, food.measure)
+  function pick(next: PickedSwap) {
+    onSwap(next)
+    show(next.amount, next.food.measure)
     setIsPicking(false)
   }
 
   function undoSwap() {
-    setSwapFor(null)
+    onSwap(null)
     show(entry.quantity.amount, entryMeasure)
   }
 
