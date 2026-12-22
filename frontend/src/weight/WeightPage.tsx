@@ -8,9 +8,9 @@ import { Spinner } from '@/components/ui/spinner'
 import { todayIso } from '../diary/dates.ts'
 import { useAsyncResource } from '../useAsyncResource.ts'
 import { useSubmit } from '../useSubmit.ts'
-import { cancelPendingWeight, pendingWrites, writeOrQueue } from '../offline/pendingWrites.ts'
-import { withPendingWeights } from './pendingWeights.ts'
-import { deleteWeight, listWeights, type Weight } from './weightApi.ts'
+import { cancelPendingWeight, writeOrQueue } from '../offline/pendingWrites.ts'
+import { isWeightPending, withPendingWeights, withWeight } from './pendingWeights.ts'
+import { deleteWeight, listWeights } from './weightApi.ts'
 import { parseNumber } from '../numbers.ts'
 import { SaveWeightButton } from './SaveWeightButton.tsx'
 import { WeightDate } from './WeightDate.tsx'
@@ -20,40 +20,50 @@ import { formatKilograms, newestFirst, toFieldText, weightProblem } from './weig
 
 const CONFIRMATION_MS = 2000
 
+type SaveState = { isConfirmed: boolean; canRetry: boolean; isReplacing: boolean }
+
+function saveButtonLabel({ isConfirmed, canRetry, isReplacing }: SaveState): string {
+  if (isConfirmed) return 'Peso salvo'
+  if (canRetry) return 'Tentar enviar'
+  if (isReplacing) return 'Atualizar peso'
+  return 'Salvar peso'
+}
+
 export function WeightPage() {
   const [date, setDate] = useState<string>(() => todayIso())
   const [typedText, setTypedText] = useState<string | null>(null)
-  const [lastSaved, setLastSaved] = useState<Weight | null>(null)
-  const [isConfirming, setIsConfirming] = useState(false)
-  const { resource: weights, reload } = useAsyncResource('weights', async (signal) => withPendingWeights(await listWeights(signal)))
+  const [confirmation, setConfirmation] = useState<{ date: string } | null>(null)
+  const { resource: weights, reload, update } = useAsyncResource('weights', async (signal) => withPendingWeights(await listWeights(signal)))
   const save = useSubmit()
   const remove = useSubmit()
   const history = weights.status === 'success' ? weights.data : []
-  const existing = lastSaved?.date === date ? lastSaved : history.find((weight) => weight.date === date)
+  const existing = history.find((weight) => weight.date === date)
   const startingWeight = existing ?? newestFirst(history)[0]
   const text = typedText ?? (startingWeight ? toFieldText(startingWeight.kilograms) : '')
   const kilograms = parseNumber(text)
   const problem = weightProblem(kilograms)
   const isUnchanged = existing !== undefined && existing.kilograms === kilograms
-  const cannotSave = kilograms === null || problem !== null || isUnchanged
-  const isConfirmed = isConfirming && lastSaved?.date === date && typedText === null
-  const isWaitingToSend =
-    !save.isRunning && pendingWrites().some((write) => write.kind === 'weight' && write.date === date)
+  const isPending = !save.isRunning && isWeightPending(date)
+  const canRetry = isUnchanged && isPending
+  const isReplacing = existing !== undefined && !isUnchanged
+  const cannotSave = kilograms === null || problem !== null || (isUnchanged && !isPending)
+  const isConfirmed = isUnchanged && confirmation?.date === date
 
   useEffect(() => {
-    if (!lastSaved) return
-    const timer = setTimeout(() => setIsConfirming(false), CONFIRMATION_MS)
+    if (!confirmation) return
+    const timer = setTimeout(() => setConfirmation(null), CONFIRMATION_MS)
     return () => clearTimeout(timer)
-  }, [lastSaved])
+  }, [confirmation])
 
   function submit(event: FormEvent) {
     event.preventDefault()
     if (cannotSave) return
     void save.run(async () => {
       await writeOrQueue({ kind: 'weight', date, kilograms })
-      setLastSaved({ date, kilograms })
-      setIsConfirming(true)
-      setTypedText(null)
+      update((current) => withWeight(current, { date, kilograms }))
+      setTypedText((current) => (current === typedText ? null : current))
+      if (isWeightPending(date)) return
+      setConfirmation({ date })
       reload()
     })
   }
@@ -62,7 +72,6 @@ export function WeightPage() {
     void remove.run(async () => {
       cancelPendingWeight(weightDate)
       await deleteWeight(weightDate)
-      setLastSaved((saved) => (saved?.date === weightDate ? null : saved))
       reload()
     })
   }
@@ -78,14 +87,14 @@ export function WeightPage() {
         <Field data-invalid={problem !== null}>
           <WeightStepper text={text} invalid={problem !== null} describedBy="weight-kilograms-hint" onChange={setTypedText} />
           <div id="weight-kilograms-hint" className="min-h-5.25 text-center">
-            {existing && !cannotSave && (
+            {isReplacing && !cannotSave && (
               <FieldDescription className="text-center">
                 Vai trocar {formatKilograms(existing.kilograms)} por {formatKilograms(kilograms)}.
               </FieldDescription>
             )}
-            {isUnchanged && isWaitingToSend && (
+            {isPending && !isReplacing && (
               <FieldDescription className="text-center">
-                Salvo no aparelho. Será enviado quando a conexão voltar.
+                Salvo só neste aparelho. Ainda não foi enviado.
               </FieldDescription>
             )}
             {problem && <FieldError>{problem}</FieldError>}
@@ -93,14 +102,14 @@ export function WeightPage() {
         </Field>
         <WeightDate date={date} loggedDates={history.map((weight) => weight.date)} onChange={setDate} />
         <SaveWeightButton
-          replacing={existing !== undefined}
+          label={saveButtonLabel({ isConfirmed, canRetry, isReplacing: existing !== undefined })}
           saving={save.isRunning}
           confirmed={isConfirmed}
-          animated={lastSaved !== null}
           disabled={cannotSave}
         />
         <p role="status" className="sr-only">
           {isConfirmed && 'Peso salvo'}
+          {canRetry && 'Peso guardado só neste aparelho'}
         </p>
       </form>
       {remove.error && (

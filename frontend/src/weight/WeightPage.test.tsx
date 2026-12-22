@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPendingWrites, pendingWrites } from '../offline/pendingWrites.ts'
 import type { Weight } from './weightApi.ts'
 import { WeightPage } from './WeightPage.tsx'
 
@@ -145,7 +146,8 @@ describe('WeightPage', () => {
     await openHistory()
     expect(await within(await screen.findByRole('list')).findByText('82,4 kg')).toBeInTheDocument()
     expect(screen.queryByText('Não foi possível salvar o peso')).not.toBeInTheDocument()
-    expect(screen.getByText('Salvo no aparelho. Será enviado quando a conexão voltar.')).toBeInTheDocument()
+    expect(screen.getByText('Salvo só neste aparelho. Ainda não foi enviado.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Peso salvo' })).not.toBeInTheDocument()
   })
 
   it('starts from the last weight and steps it by 0.05 kg', async () => {
@@ -248,7 +250,69 @@ describe('WeightPage', () => {
     expect(await screen.findByRole('button', { name: 'Peso salvo' })).toBeInTheDocument()
   })
 
-  it('keeps the saved value in the field while the list is still reloading', async () => {
+  it('keeps what the user types while the weight is being saved', async () => {
+    let answerPut: (response: Response) => void = () => {}
+    let weights: Weight[] = []
+    fetchMock.mockImplementation(async (_url, init) =>
+      init?.method === 'PUT' ? new Promise<Response>((resolve) => { answerPut = resolve }) : jsonResponse(weights))
+    render(<WeightPage />)
+    await screen.findByText('Nenhum peso registrado')
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(callsWith('PUT')).toHaveLength(1))
+
+    typeWeight('83')
+    weights = [{ date: '2026-11-25', kilograms: 82.4 }]
+    await act(async () => answerPut(jsonResponse(weights[0])))
+
+    expect(screen.getByText('Vai trocar 82,4 kg por 83 kg.')).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('83')
+    expect(updateButton()).toBeEnabled()
+  })
+
+  it('lets the user send again a weight the server could not save', async () => {
+    let isServerDown = true
+    let weights: Weight[] = []
+    fetchMock.mockImplementation(async (_url, init) => {
+      if (init?.method !== 'PUT') return jsonResponse(weights)
+      if (isServerDown) return jsonResponse({}, 500)
+      weights = [{ date: '2026-11-25', kilograms: 82.4 }]
+      return jsonResponse(weights[0])
+    })
+    render(<WeightPage />)
+    await screen.findByText('Nenhum peso registrado')
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+
+    const retry = await screen.findByRole('button', { name: 'Tentar enviar' })
+    expect(retry).toBeEnabled()
+    expect(screen.getByRole('status')).toHaveTextContent('Peso guardado só neste aparelho')
+    isServerDown = false
+    fireEvent.click(retry)
+
+    expect(await screen.findByRole('button', { name: 'Peso salvo' })).toBeInTheDocument()
+    expect(screen.queryByText(/Salvo só neste aparelho/)).not.toBeInTheDocument()
+    expect(pendingWrites()).toEqual([])
+  })
+
+  it('stops showing a queued weight the server refuses later', async () => {
+    let answerPut = async (): Promise<Response> => { throw new TypeError('Failed to fetch') }
+    fetchMock.mockImplementation(async (_url, init) => (init?.method === 'PUT' ? answerPut() : jsonResponse([])))
+    render(<WeightPage />)
+    await screen.findByText('Nenhum peso registrado')
+    typeWeight('82.4')
+    fireEvent.click(saveButton())
+    await screen.findByRole('button', { name: 'Tentar enviar' })
+
+    answerPut = async () => jsonResponse({ detail: 'refused' }, 400)
+    await act(async () => flushPendingWrites())
+
+    expect(await screen.findByText('Nenhum peso registrado')).toBeInTheDocument()
+    expect(saveButton()).toBeInTheDocument()
+    expect(screen.queryByText(/Salvo só neste aparelho/)).not.toBeInTheDocument()
+  })
+
+  it('shows the saved value everywhere while the list is still reloading', async () => {
     fetchMock.mockImplementation(async (_url, init) => {
       if (init?.method === 'PUT') return jsonResponse({ date: '2026-11-25', kilograms: 82.4 })
       if (callsWith('PUT').length > 0) return new Promise<Response>(() => {})
@@ -261,6 +325,9 @@ describe('WeightPage', () => {
 
     await screen.findByRole('button', { name: 'Peso salvo' })
     expect(screen.getByLabelText(/^Peso/)).toHaveDisplayValue('82.40')
+    await openHistory()
+    expect(within(screen.getByRole('list')).getByText('82,4 kg')).toBeInTheDocument()
+    expect(screen.queryByText('82,1 kg')).not.toBeInTheDocument()
   })
 
   it('offers to save again after the saved weight is deleted', async () => {
