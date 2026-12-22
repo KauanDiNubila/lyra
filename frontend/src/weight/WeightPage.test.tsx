@@ -145,6 +145,7 @@ describe('WeightPage', () => {
     await openHistory()
     expect(await within(await screen.findByRole('list')).findByText('82,4 kg')).toBeInTheDocument()
     expect(screen.queryByText('Não foi possível salvar o peso')).not.toBeInTheDocument()
+    expect(screen.getByText('Salvo no aparelho. Será enviado quando a conexão voltar.')).toBeInTheDocument()
   })
 
   it('starts from the last weight and steps it by 0.05 kg', async () => {

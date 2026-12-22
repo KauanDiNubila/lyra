@@ -8,7 +8,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { todayIso } from '../diary/dates.ts'
 import { useAsyncResource } from '../useAsyncResource.ts'
 import { useSubmit } from '../useSubmit.ts'
-import { cancelPendingWeight, writeOrQueue } from '../offline/pendingWrites.ts'
+import { cancelPendingWeight, pendingWrites, writeOrQueue } from '../offline/pendingWrites.ts'
 import { withPendingWeights } from './pendingWeights.ts'
 import { deleteWeight, listWeights, type Weight } from './weightApi.ts'
 import { parseNumber } from '../numbers.ts'
@@ -37,6 +37,8 @@ export function WeightPage() {
   const isUnchanged = existing !== undefined && existing.kilograms === kilograms
   const cannotSave = kilograms === null || problem !== null || isUnchanged
   const isConfirmed = isConfirming && lastSaved?.date === date && typedText === null
+  const isWaitingToSend =
+    !save.isRunning && pendingWrites().some((write) => write.kind === 'weight' && write.date === date)
 
   useEffect(() => {
     if (!lastSaved) return
@@ -79,6 +81,11 @@ export function WeightPage() {
             {existing && !cannotSave && (
               <FieldDescription className="text-center">
                 Vai trocar {formatKilograms(existing.kilograms)} por {formatKilograms(kilograms)}.
+              </FieldDescription>
+            )}
+            {isUnchanged && isWaitingToSend && (
+              <FieldDescription className="text-center">
+                Salvo no aparelho. Será enviado quando a conexão voltar.
               </FieldDescription>
             )}
             {problem && <FieldError>{problem}</FieldError>}
