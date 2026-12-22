@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { WeightCalendar } from './WeightCalendar.tsx'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
@@ -10,31 +10,47 @@ import { useAsyncResource } from '../useAsyncResource.ts'
 import { useSubmit } from '../useSubmit.ts'
 import { cancelPendingWeight, writeOrQueue } from '../offline/pendingWrites.ts'
 import { withPendingWeights } from './pendingWeights.ts'
-import { deleteWeight, listWeights } from './weightApi.ts'
+import { deleteWeight, listWeights, type Weight } from './weightApi.ts'
 import { parseNumber } from '../numbers.ts'
+import { SaveWeightButton } from './SaveWeightButton.tsx'
 import { WeightDate } from './WeightDate.tsx'
 import { WeightStepper } from './WeightStepper.tsx'
 import { WeightHistory } from './WeightHistory.tsx'
 import { formatKilograms, newestFirst, toFieldText, weightProblem } from './weightRules.ts'
 
+const CONFIRMATION_MS = 2000
+
 export function WeightPage() {
   const [date, setDate] = useState<string>(() => todayIso())
   const [typedText, setTypedText] = useState<string | null>(null)
+  const [lastSaved, setLastSaved] = useState<Weight | null>(null)
+  const [isConfirming, setIsConfirming] = useState(false)
   const { resource: weights, reload } = useAsyncResource('weights', async (signal) => withPendingWeights(await listWeights(signal)))
   const save = useSubmit()
   const remove = useSubmit()
   const history = weights.status === 'success' ? weights.data : []
-  const existing = history.find((weight) => weight.date === date)
+  const existing = lastSaved?.date === date ? lastSaved : history.find((weight) => weight.date === date)
   const startingWeight = existing ?? newestFirst(history)[0]
   const text = typedText ?? (startingWeight ? toFieldText(startingWeight.kilograms) : '')
   const kilograms = parseNumber(text)
   const problem = weightProblem(kilograms)
+  const isUnchanged = existing !== undefined && existing.kilograms === kilograms
+  const cannotSave = kilograms === null || problem !== null || isUnchanged
+  const isConfirmed = isConfirming && lastSaved?.date === date && typedText === null
+
+  useEffect(() => {
+    if (!lastSaved) return
+    const timer = setTimeout(() => setIsConfirming(false), CONFIRMATION_MS)
+    return () => clearTimeout(timer)
+  }, [lastSaved])
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    if (kilograms === null || problem) return
+    if (cannotSave) return
     void save.run(async () => {
       await writeOrQueue({ kind: 'weight', date, kilograms })
+      setLastSaved({ date, kilograms })
+      setIsConfirming(true)
       setTypedText(null)
       reload()
     })
@@ -44,6 +60,7 @@ export function WeightPage() {
     void remove.run(async () => {
       cancelPendingWeight(weightDate)
       await deleteWeight(weightDate)
+      setLastSaved((saved) => (saved?.date === weightDate ? null : saved))
       reload()
     })
   }
@@ -58,20 +75,25 @@ export function WeightPage() {
         )}
         <Field data-invalid={problem !== null}>
           <WeightStepper text={text} invalid={problem !== null} describedBy="weight-kilograms-hint" onChange={setTypedText} />
-          <div id="weight-kilograms-hint" className="text-center">
-            {existing && (
+          <div id="weight-kilograms-hint" className="min-h-5.25 text-center">
+            {existing && !cannotSave && (
               <FieldDescription className="text-center">
-                Já existe {formatKilograms(existing.kilograms)} neste dia. Salvar troca o valor.
+                Vai trocar {formatKilograms(existing.kilograms)} por {formatKilograms(kilograms)}.
               </FieldDescription>
             )}
             {problem && <FieldError>{problem}</FieldError>}
           </div>
         </Field>
         <WeightDate date={date} loggedDates={history.map((weight) => weight.date)} onChange={setDate} />
-        <Button type="submit" size="lg" disabled={kilograms === null || problem !== null || save.isRunning}>
-          {save.isRunning && <Spinner aria-hidden />}
-          Salvar peso
-        </Button>
+        <SaveWeightButton
+          replacing={existing !== undefined}
+          saving={save.isRunning}
+          confirmed={isConfirmed}
+          disabled={cannotSave}
+        />
+        <p role="status" className="sr-only">
+          {isConfirmed && 'Peso salvo'}
+        </p>
       </form>
       {remove.error && (
         <ErrorAlert title="Não foi possível apagar o peso">{remove.error}</ErrorAlert>
