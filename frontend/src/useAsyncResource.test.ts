@@ -43,6 +43,26 @@ describe('useAsyncResource', () => {
     await waitFor(() => expect(second.result.current.resource).toEqual({ status: 'error', message: 'Sem conexão' }))
   })
 
+  it('changes the data in place and keeps it for the next mount', async () => {
+    const first = renderHook(() => useAsyncResource('weights', async () => [70]))
+    await waitFor(() => expect(first.result.current.resource.status).toBe('success'))
+
+    act(() => first.result.current.update((weights) => [...weights, 71]))
+
+    expect(first.result.current.resource).toEqual({ status: 'success', data: [70, 71] })
+    first.unmount()
+    const second = renderHook(() => useAsyncResource('weights', () => new Promise<number[]>(() => {})))
+    expect(second.result.current.resource).toEqual({ status: 'success', data: [70, 71] })
+  })
+
+  it('has nothing to change before the first data arrives', () => {
+    const { result } = renderHook(() => useAsyncResource('weights', () => new Promise<number[]>(() => {})))
+
+    act(() => result.current.update((weights) => [...weights, 71]))
+
+    expect(result.current.resource).toEqual({ status: 'loading' })
+  })
+
   it('does not share data between keys', async () => {
     const first = renderHook(() => useAsyncResource('weights', async () => [70]))
     await waitFor(() => expect(first.result.current.resource.status).toBe('success'))

@@ -91,6 +91,7 @@
     }
   html {
     @apply font-sans;
+    touch-action: pan-x pan-y;
     }
 }
 
@@ -123,5 +124,21 @@
   }
   .calendar-fade-out {
     @apply animate-out fade-out duration-300;
+  }
+  .save-label {
+    @apply animate-in fade-in slide-in-from-bottom-3 blur-in-sm duration-300 ease-out;
+  }
+  .save-spinner {
+    @apply absolute right-full mr-1.5 animate-in fade-in fill-mode-backwards duration-200 delay-400;
+  }
+  .save-check path {
+    stroke-dasharray: 24;
+    animation: save-check-draw 350ms 150ms ease-out backwards;
+  }
+}
+
+@keyframes save-check-draw {
+  from {
+    stroke-dashoffset: -24;
   }
 }

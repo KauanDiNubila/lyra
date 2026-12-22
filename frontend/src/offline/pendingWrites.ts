@@ -70,11 +70,10 @@ export async function flushPendingWrites(): Promise<void> {
 }
 
 async function sendAll(): Promise<boolean> {
-  let isAnySent = false
+  let hasQueueChanged = false
   for (let write = queued()[0]; write; write = queued()[0]) {
     try {
       await send(write)
-      isAnySent = true
     } catch (cause) {
       if (cause instanceof NetworkError) break
       if (!(cause instanceof ApiError)) throw cause
@@ -83,8 +82,9 @@ async function sendAll(): Promise<boolean> {
     }
     const sentId = write.id
     dropWhere((queuedWrite) => queuedWrite.id === sentId)
+    hasQueueChanged = true
   }
-  return isAnySent
+  return hasQueueChanged
 }
 
 export async function forgetOfflineData() {

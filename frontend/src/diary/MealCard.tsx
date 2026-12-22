@@ -3,7 +3,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
-import { formatKcal, formatKcalDifference, formatMeasureCount, formatReference } from '../foods/formatNutrients.ts'
+import { formatKcal, formatKcalDifference } from '../foods/formatNutrients.ts'
+import { AmountAndCalories } from './AmountAndCalories.tsx'
 import type { DiaryEntry, Meal } from './diaryApi.ts'
 import { markState, planNote, showsPlanDifference } from './diaryFormat.ts'
 
@@ -83,8 +84,6 @@ export function MealCard({ meal, onSelect, onAdd, marking }: Props) {
 
 function EntryRow({ entry, onSelect }: { entry: DiaryEntry; onSelect: () => void }) {
   const isSkipped = entry.origin === 'SKIPPED'
-  const amountLabel = formatReference(entry.quantity)
-  const measureCountLabel = entry.measure ? formatMeasureCount(entry.quantity, entry.measure) : null
 
   return (
     <button
@@ -102,13 +101,7 @@ function EntryRow({ entry, onSelect }: { entry: DiaryEntry; onSelect: () => void
         <EntryDetail entry={entry} />
       </span>
       <OriginMark entry={entry} />
-      <span className="flex min-w-0 flex-col items-end gap-0.5 text-right tabular-nums">
-        <span className="text-base font-semibold">{measureCountLabel ?? amountLabel}</span>
-        <span className="text-xs text-muted-foreground">
-          {measureCountLabel && `${amountLabel} · `}
-          {formatKcal(entry.macros.kcal)}
-        </span>
-      </span>
+      <AmountAndCalories quantity={entry.quantity} measure={entry.measure} kcal={entry.macros.kcal} />
     </button>
   )
 }

@@ -1,5 +1,5 @@
 import type { Food, Measure, Quantity } from '../foods/foodApi.ts'
-import { sameMeasure } from '../foods/measures.ts'
+import { defaultQuantity, sameMeasure } from '../foods/measures.ts'
 import { parseNumber } from '../numbers.ts'
 import type { DiaryEntry, EntryChange, Macros, NewEntry, NewQuickEntry } from './diaryApi.ts'
 import { scaleMacros } from '../foods/scaleMacros.ts'
@@ -10,6 +10,13 @@ export type SwapFood = {
   referenceAmount: Quantity
   nutrients: Macros
   measure: Measure | null
+}
+
+export type PickedSwap = { food: SwapFood; amount: number }
+
+export function pickSwap(food: Food): PickedSwap {
+  const { amount, measure } = defaultQuantity(food)
+  return { food: { ...food, measure }, amount }
 }
 
 export function planOptionsOf(entry: DiaryEntry): SwapFood[] {

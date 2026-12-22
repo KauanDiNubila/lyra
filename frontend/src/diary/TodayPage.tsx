@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
@@ -11,12 +11,15 @@ import { DateStrip } from './DateStrip.tsx'
 import { DayCalendar } from './DayCalendar.tsx'
 import { DayPanel } from './DayPanel.tsx'
 import { DaySummary } from './DaySummary.tsx'
+import { TODAY_HASH } from './dayRoutes.ts'
 import { formatFullDate, shiftDay, todayIso } from './dates.ts'
 import type { DiaryEntry } from './diaryApi.ts'
 import { MealCard, type Marking } from './MealCard.tsx'
 import { mealForHour } from './meals.ts'
 import { EntrySheet } from './EntrySheet.tsx'
-import { useAddPage } from './useAddPage.ts'
+import { pickSwap, type PickedSwap } from './entryChange.ts'
+import { SwapPage } from './SwapPage.tsx'
+import { useDayPage } from './useDayPage.ts'
 import { revealKeyOf, useDiaryDay, type LoadedDay } from './useDiaryDay.ts'
 import { writeOrQueue } from '../offline/pendingWrites.ts'
 import { ENTER_CLASS } from '../useDirection.ts'
@@ -28,13 +31,15 @@ export function TodayPage() {
   const [date, setDate] = useState<string>(() => todayIso())
   const [selected, setSelected] = useState<DiaryEntry | null>(null)
   const [isEditing, setIsEditing] = useState(false)
+  const [swap, setSwap] = useState<PickedSwap | null>(null)
   const [addingTo, setAddingTo] = useState('')
   const [isAdding, setIsAdding] = useState(false)
   const { day, reload, fill } = useDiaryDay(date)
   const marking = useSubmit()
   const isWide = useIsWide()
   const isDesktop = useIsDesktop()
-  const addPage = useAddPage()
+  const { openPage, open, close } = useDayPage()
+  const hasNothingToSwap = openPage === 'trocar' && !isEditing
   const isToday = date === todayIso()
   const isLoading = day.status === 'loading'
   const mealNames = day.status === 'success' ? day.data.day.meals.map((meal) => meal.name) : []
@@ -42,9 +47,19 @@ export function TodayPage() {
   const visible = useShownResource(day, revealKeyOf)
   const statusOfDate = visible?.data.day.date === date ? visible.data.day.status : null
 
+  useEffect(() => {
+    if (hasNothingToSwap) window.location.replace(TODAY_HASH)
+  }, [hasNothingToSwap])
+
   function edit(entry: DiaryEntry) {
     setSelected(entry)
+    setSwap(null)
     setIsEditing(true)
+  }
+
+  function openSwapPage() {
+    setSwap(null)
+    open('trocar')
   }
 
   function showChanged() {
@@ -58,12 +73,12 @@ export function TodayPage() {
       setIsAdding(true)
       return
     }
-    addPage.open()
+    open('adicionar')
   }
 
   function showAdded() {
     setIsAdding(false)
-    if (addPage.isOpen) addPage.close()
+    if (openPage) close()
     reload()
   }
 
@@ -82,8 +97,21 @@ export function TodayPage() {
       markAndReload(() => writeOrQueue({ kind: 'entry-eaten', date: entry.date, entryId: entry.id, eaten })),
   }
 
-  if (addPage.isOpen) {
-    return <AddPage date={date} mealName={addingTo} mealNames={mealNames} onBack={addPage.close} onAdded={showAdded} />
+  if (openPage === 'adicionar') {
+    return <AddPage date={date} mealName={addingTo} mealNames={mealNames} onBack={close} onAdded={showAdded} />
+  }
+
+  if (openPage === 'trocar' && isEditing && selected) {
+    return (
+      <SwapPage
+        foodName={selected.foodName}
+        onBack={close}
+        onSelect={(food) => {
+          setSwap(pickSwap(food))
+          close()
+        }}
+      />
+    )
   }
 
   return (
@@ -159,9 +187,12 @@ export function TodayPage() {
       </div>
       <EntrySheet
         entry={selected}
+        swap={swap}
+        onSwap={setSwap}
         isOpen={isEditing}
         onClose={() => setIsEditing(false)}
         onChanged={showChanged}
+        onOpenSwapPage={isDesktop ? undefined : openSwapPage}
       />
       <AddSheet
         date={date}
