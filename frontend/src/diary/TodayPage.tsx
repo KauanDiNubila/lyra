@@ -39,7 +39,7 @@ export function TodayPage() {
   const isWide = useIsWide()
   const isDesktop = useIsDesktop()
   const { openPage, open, close } = useDayPage()
-  const hasNothingToSwap = openPage === 'trocar' && selected === null
+  const hasNothingToSwap = openPage === 'trocar' && !isEditing
   const isToday = date === todayIso()
   const isLoading = day.status === 'loading'
   const mealNames = day.status === 'success' ? day.data.day.meals.map((meal) => meal.name) : []
@@ -101,7 +101,7 @@ export function TodayPage() {
     return <AddPage date={date} mealName={addingTo} mealNames={mealNames} onBack={close} onAdded={showAdded} />
   }
 
-  if (openPage === 'trocar' && selected) {
+  if (openPage === 'trocar' && isEditing && selected) {
     return (
       <SwapPage
         foodName={selected.foodName}

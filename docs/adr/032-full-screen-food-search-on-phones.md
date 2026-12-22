@@ -22,5 +22,5 @@ Opção 1. "Adicionar" abre a rota `#hoje/adicionar`, sem a barra de navegação
 
 - A página rola normalmente e não depende da altura do teclado.
 - O voltar do aparelho sai da busca.
-- Recarregar em `#hoje/trocar` volta para o dia, porque a entrada escolhida só existe em memória.
+- Recarregar em `#hoje/trocar`, ou avançar até ela com o sheet da entrada fechado, volta para o dia, porque a entrada escolhida só existe em memória.
 - O editor de plano (`MealEditor`) continua com a busca dentro do sheet até ganhar a mesma página.

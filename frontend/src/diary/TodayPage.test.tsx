@@ -445,6 +445,20 @@ describe('changing an entry', () => {
     expect(within(form).getByRole('button', { name: 'Salvar' })).toBeDisabled()
   })
 
+  it('goes to the day instead of the search when the entry was closed', async () => {
+    fireEvent.click(await openSwapSearch())
+    await screen.findByRole('form', { name: 'Editar entrada' })
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+
+    const moved = new Promise((resolve) => window.addEventListener('hashchange', resolve, { once: true }))
+    window.history.forward()
+    await moved
+
+    await waitFor(() => expect(window.location.hash).toBe('#hoje'))
+    expect(screen.queryByRole('region', { name: 'Trocar alimento' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Almoço' })).toBeInTheDocument()
+  })
+
   it('leaves the search only once when a food is tapped twice', async () => {
     const result = await openSwapSearch()
     const goBack = vi.spyOn(window.history, 'back')
