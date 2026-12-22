@@ -19,7 +19,7 @@ import { WeightPage } from './weight/WeightPage.tsx'
 function App() {
   const { session, retry, refreshUser, signOut, deleteAccount } = useSession()
   const tab = useHashTab()
-  const isAddingFood = useOpenDayPage() !== null
+  const isDayPageOpen = useOpenDayPage() !== null
   const direction = useDirection(TABS.indexOf(tab))
   const theme = useTheme()
   const isDesktop = useIsDesktop()
@@ -56,7 +56,7 @@ function App() {
           deleteAccount={deleteAccount}
         />
       ) : (
-        !isAddingFood && <BottomNav tab={tab} />
+        !isDayPageOpen && <BottomNav tab={tab} />
       )}
       <main className="px-4 py-6 lg:px-8">
         {!isOnline && (

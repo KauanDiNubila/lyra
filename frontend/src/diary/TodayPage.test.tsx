@@ -396,7 +396,7 @@ describe('changing an entry', () => {
     openEntry('Arroz')
     fireEvent.click(await screen.findByRole('button', { name: 'Trocar alimento' }))
 
-    fireEvent.click(await screen.findByRole('link', { name: 'Voltar para o dia' }))
+    fireEvent.click(await screen.findByRole('link', { name: `Voltar para ${adjustedRice.foodName}` }))
 
     const form = await screen.findByRole('form', { name: 'Editar entrada' })
     expect(within(form).getByRole('heading', { name: adjustedRice.foodName })).toBeInTheDocument()
@@ -415,7 +415,7 @@ describe('changing an entry', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Desfazer a troca' }))
     fireEvent.click(screen.getByRole('button', { name: 'Trocar alimento' }))
 
-    fireEvent.click(await screen.findByRole('link', { name: 'Voltar para o dia' }))
+    fireEvent.click(await screen.findByRole('link', { name: `Voltar para ${adjustedRice.foodName}` }))
 
     const form = await screen.findByRole('form', { name: 'Editar entrada' })
     expect(within(form).getByRole('heading', { name: adjustedRice.foodName })).toBeInTheDocument()

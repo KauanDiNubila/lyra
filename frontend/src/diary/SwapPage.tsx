@@ -17,7 +17,7 @@ export function SwapPage({ foodName, onBack, onSelect }: Props) {
 
   return (
     <section aria-label="Trocar alimento" className={`${ENTER_CLASS.next} mx-auto flex max-w-3xl flex-col gap-4`}>
-      <SubpageHeader title="Trocar alimento" backHref={TODAY_HASH} backLabel="Voltar para o dia" onBack={onBack} />
+      <SubpageHeader title="Trocar alimento" backHref={TODAY_HASH} backLabel={`Voltar para ${foodName}`} onBack={onBack} />
       <p className="text-center text-sm text-muted-foreground">No lugar de {foodName}</p>
       <FoodSearch uncapped query={query} onQueryChange={setQuery} onSelect={onSelect} whenEmpty={<NoSwapFood />} />
     </section>
