@@ -37,6 +37,22 @@ export function weightProblem(value: number | null): string | null {
   return null
 }
 
+export type WeightFormState = 'new' | 'replacing' | 'unchanged' | 'queued' | 'confirmed'
+
+type WeightForm = {
+  kilograms: number | null
+  existing: Weight | undefined
+  isQueued: boolean
+  isConfirmed: boolean
+}
+
+export function weightFormState({ kilograms, existing, isQueued, isConfirmed }: WeightForm): WeightFormState {
+  if (isConfirmed) return 'confirmed'
+  if (!existing) return 'new'
+  if (existing.kilograms !== kilograms) return 'replacing'
+  return isQueued ? 'queued' : 'unchanged'
+}
+
 export type WeightRow = Weight & { change: string | null }
 
 export function newestFirst(weights: Weight[]): WeightRow[] {

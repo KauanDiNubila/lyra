@@ -7,15 +7,15 @@ function pendingWeights(): Weight[] {
     write.kind === 'weight' ? [{ date: write.date, kilograms: write.kilograms }] : [])
 }
 
-export function isWeightPending(date: string): boolean {
-  return pendingWeights().some((weight) => weight.date === date)
+export function pendingWeightOn(date: string): Weight | undefined {
+  return pendingWeights().find((weight) => weight.date === date)
 }
 
 export async function deleteWeightAndPending(date: string): Promise<void> {
   try {
     await deleteWeight(date)
   } catch (cause) {
-    const wasNeverSent = cause instanceof ApiError && cause.status === 404 && isWeightPending(date)
+    const wasNeverSent = cause instanceof ApiError && cause.status === 404 && pendingWeightOn(date) !== undefined
     if (!wasNeverSent) throw cause
   }
   cancelPendingWeight(date)

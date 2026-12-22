@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { pendingWrites, writeOrQueue } from '../offline/pendingWrites.ts'
 import { fetchMock } from '../session/testSupport.ts'
-import { deleteWeightAndPending, isWeightPending, withPendingWeights } from './pendingWeights.ts'
+import { deleteWeightAndPending, pendingWeightOn, withPendingWeights } from './pendingWeights.ts'
 
 function offline() {
   fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
@@ -12,13 +12,13 @@ beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock)
 })
 
-describe('isWeightPending', () => {
-  it('is true only for the day with a queued weight', async () => {
+describe('pendingWeightOn', () => {
+  it('finds the queued weight of that day only', async () => {
     offline()
     await writeOrQueue({ kind: 'weight', date: '2026-11-24', kilograms: 82 })
 
-    expect(isWeightPending('2026-11-24')).toBe(true)
-    expect(isWeightPending('2026-11-25')).toBe(false)
+    expect(pendingWeightOn('2026-11-24')).toEqual({ date: '2026-11-24', kilograms: 82 })
+    expect(pendingWeightOn('2026-11-25')).toBeUndefined()
   })
 })
 
@@ -40,7 +40,7 @@ describe('deleteWeightAndPending', () => {
 
     await expect(deleteWeightAndPending('2026-11-24')).rejects.toThrow()
 
-    expect(isWeightPending('2026-11-24')).toBe(true)
+    expect(pendingWeightOn('2026-11-24')).toEqual({ date: '2026-11-24', kilograms: 82 })
   })
 
   it('reports a weight that is neither on the server nor queued', async () => {
