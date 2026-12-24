@@ -319,6 +319,26 @@ describe('changing an entry', () => {
     expect(await screen.findByRole('button', { name: /^Arroz/ })).toHaveTextContent('250g320 kcal')
   })
 
+  it('opens a broken count of an old day in a valid one and refuses to type another', async () => {
+    const brokenRice = { ...adjustedRice, quantity: { amount: 55, unit: 'GRAM' as const }, measure: spoon }
+    serve({ day: () => ({ ...planDay, meals: [{ ...planDay.meals[0], entries: [brokenRice] }, ...planDay.meals.slice(1)] }) })
+    render(<TodayPage />)
+    await screen.findByRole('heading', { name: 'Almoço' })
+
+    openEntry('Arroz')
+    const form = await screen.findByRole('form', { name: 'Editar entrada' })
+    const amount = within(form).getByLabelText('Quantidade (colheres)')
+    expect(amount).toHaveValue(2)
+    fireEvent.change(amount, { target: { value: '2.2' } })
+    expect(amount).toHaveValue(2)
+    fireEvent.click(within(form).getByRole('button', { name: 'Mais 1 colher' }))
+    expect(amount).toHaveValue(3)
+
+    fireEvent.change(amount, { target: { value: '1.5' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Menos 1 colher' }))
+    expect(amount).toHaveValue(0.5)
+  })
+
   it('counts an entry in its household measure and steps one measure at a time', async () => {
     const measuredRice = { ...adjustedRice, measure: spoon, planned: adjustedRice.planned && { ...adjustedRice.planned, measure: spoon } }
     serve({ day: () => ({ ...planDay, meals: [{ ...planDay.meals[0], entries: [measuredRice] }, ...planDay.meals.slice(1)] }) })
@@ -355,8 +375,7 @@ describe('changing an entry', () => {
 
     openEntry('Arroz')
     const form = await screen.findByRole('form', { name: 'Editar entrada' })
-    expect(within(form).getByLabelText('Quantidade (fatias)')).toHaveValue(2.67)
-    expect(within(form).getByRole('button', { name: 'Salvar' })).toBeDisabled()
+    expect(within(form).getByLabelText('Quantidade (fatias)')).toHaveValue(2.5)
 
     fireEvent.keyDown(within(form).getByRole('combobox', { name: 'Medida de Arroz, tipo 1, cozido' }), { key: 'Enter' })
     fireEvent.click(await screen.findByRole('option', { name: 'g' }))
