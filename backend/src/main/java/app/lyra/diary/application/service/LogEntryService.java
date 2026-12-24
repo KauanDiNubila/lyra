@@ -7,6 +7,7 @@ import app.lyra.food.application.port.in.FindFoodUseCase;
 import app.lyra.food.application.port.in.FindMeasuresUseCase;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.Measure;
+import app.lyra.food.domain.Quantity;
 import app.lyra.shared.domain.UserId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -24,8 +25,10 @@ class LogEntryService implements LogEntryUseCase {
     @Override
     public DiaryEntry log(UserId userId, LogEntryCommand command) {
         Food food = findFood.findById(userId, command.foodId());
-        Measure measure = command.measureName() == null ? null : findMeasures.findNamed(userId, food, command.measureName(), List.of());
-        DiaryEntry entry = DiaryEntry.log(food, command.date(), command.mealName(), command.quantity(), measure);
+        Measure requested = command.measure();
+        Measure measure = requested == null ? null : findMeasures.findNamed(userId, food, requested.name(), List.of());
+        Quantity quantity = Measure.inWholesAndHalves(command.quantity(), requested, measure);
+        DiaryEntry entry = DiaryEntry.log(food, command.date(), command.mealName(), quantity, measure);
         diaryEntryRepository.save(userId, entry);
         return entry;
     }

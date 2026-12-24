@@ -28,12 +28,13 @@ class ChangeEntryService implements ChangeEntryUseCase {
         DiaryEntry changed = entry;
         if (command.foodId() != null) {
             Food food = findFood.findById(userId, command.foodId());
-            changed = changed.withFood(food, command.quantity(), measureOf(userId, entry, food, command.measureName()));
+            Measure measure = measureOf(userId, entry, food, command.measure());
+            changed = changed.withFood(food, Measure.inWholesAndHalves(command.quantity(), command.measure(), measure), measure);
         } else if (command.quantity() != null) {
-            Measure measure = command.measureName() == null
+            Measure measure = command.measure() == null
                     ? null
-                    : measureOf(userId, entry, findFood.findById(userId, entry.getFoodId()), command.measureName());
-            changed = changed.withQuantity(command.quantity(), measure);
+                    : measureOf(userId, entry, findFood.findById(userId, entry.getFoodId()), command.measure());
+            changed = changed.withQuantity(Measure.inWholesAndHalves(command.quantity(), command.measure(), measure), measure);
         }
         if (command.mealName() != null) {
             changed = changed.withMealName(command.mealName());
@@ -45,7 +46,7 @@ class ChangeEntryService implements ChangeEntryUseCase {
         return changed;
     }
 
-    private Measure measureOf(UserId userId, DiaryEntry entry, Food food, String measureName) {
-        return measureName == null ? null : findMeasures.findNamed(userId, food, measureName, entry.storedMeasuresOf(food.getId()));
+    private Measure measureOf(UserId userId, DiaryEntry entry, Food food, Measure requested) {
+        return requested == null ? null : findMeasures.findNamed(userId, food, requested.name(), entry.storedMeasuresOf(food.getId()));
     }
 }
