@@ -18,6 +18,16 @@ class HouseholdMeasuresFileTest {
     }
 
     @Test
+    void potatoesAreWeighedAndNeverCountedInUnitsOrSlices() {
+        List<String> potatoes = List.of("taco:88", "taco:89", "taco:91", "taco:92");
+
+        assertThat(R__Sync_household_measures.rows())
+                .filteredOn(row -> potatoes.contains(row.foodReference()))
+                .extracting(row -> row.measure().name())
+                .doesNotContain("unidade", "fatia");
+    }
+
+    @Test
     void theIdOfAMeasureIgnoresTheCaseOfItsName() {
         R__Sync_household_measures.MeasureRow lower = R__Sync_household_measures.parse(row("taco:52", "fatia"));
         R__Sync_household_measures.MeasureRow upper = R__Sync_household_measures.parse(row("taco:52", "Fatia"));
