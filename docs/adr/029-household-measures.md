@@ -1,7 +1,7 @@
 # ADR-029: Medidas caseiras
 
 - **Data**: 2026-12-07
-- **Status**: Proposta, complementa a [ADR-003](003-nutrient-snapshot-on-log.md), a [ADR-011](011-diet-plan-and-diary-from-plan.md) e a [ADR-026](026-plan-export-and-import.md)
+- **Status**: Proposta, alterada pela [ADR-039](039-whole-and-half-measures.md) (o número de medidas é inteiro ou meio), complementa a [ADR-003](003-nutrient-snapshot-on-log.md), a [ADR-011](011-diet-plan-and-diary-from-plan.md) e a [ADR-026](026-plan-export-and-import.md)
 - **Decisores**: Kauan Di Nubila
 - **Tags**: alimentos, plano, diário, dados, api
 

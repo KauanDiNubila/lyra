@@ -179,6 +179,20 @@ class ImportPlanServiceTest {
     }
 
     @Test
+    void countsWhatComesInTheFileInWholesAndHalves() {
+        Measure scoop = new Measure("escumadeira", "escumadeiras", new BigDecimal("85"));
+        Measure dose = new Measure("dosador", "dosadores", new BigDecimal("30"));
+        PlanFileItem rice = new PlanFileItem(RICE_IN_FILE, HUNDRED_GRAMS, scoop,
+                List.of(new PlanFileAlternative(WHEY_IN_FILE, HUNDRED_GRAMS, dose)));
+
+        DietPlan plan = service.importPlan(USER, file(new PlanFileMeal("Almoço", null, List.of(rice), null)));
+
+        PlannedItem saved = plan.getMeals().getFirst().items().getFirst();
+        assertThat(saved.quantity().amount()).isEqualByComparingTo("85");
+        assertThat(saved.alternatives().getFirst().quantity().amount()).isEqualByComparingTo("105");
+    }
+
+    @Test
     void keepsTheNotesOfEachMeal() {
         PlanFileMeal lunch = new PlanFileMeal("Almoço", null,
                 List.of(new PlanFileItem(RICE_IN_FILE, THIRTY_GRAMS, List.of())), "Comer devagar");

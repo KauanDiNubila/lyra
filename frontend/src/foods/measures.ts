@@ -8,6 +8,15 @@ export function toAmount(count: number, measure: Measure | null): number {
   return measure ? Number((count * measure.amount).toFixed(4)) : count
 }
 
+export function isWholeOrHalf(count: number): boolean {
+  return Number.isInteger(count * 2)
+}
+
+export function closestWholeOrHalf(amount: number, measure: Measure | null): number {
+  if (!measure || isWholeOrHalf(toCount(amount, measure))) return amount
+  return toAmount(Math.max(0.5, Math.round((amount / measure.amount) * 2) / 2), measure)
+}
+
 export function measureValue({ name, pluralName, amount }: Measure): Measure {
   return { name, pluralName, amount }
 }

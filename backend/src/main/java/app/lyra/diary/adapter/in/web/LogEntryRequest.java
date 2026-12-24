@@ -15,6 +15,6 @@ record LogEntryRequest(UUID foodId, String mealName, QuantityJson quantity, Meas
         if (quantity == null) {
             throw new InvalidInputException("quantity is required");
         }
-        return new LogEntryCommand(date, mealName, foodId, quantity.toDomain(), MeasureJson.nameOf(measure));
+        return new LogEntryCommand(date, mealName, foodId, quantity.toDomain(), MeasureJson.toDomain(measure));
     }
 }

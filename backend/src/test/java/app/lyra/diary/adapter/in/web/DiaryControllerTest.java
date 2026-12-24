@@ -121,9 +121,9 @@ class DiaryControllerTest extends SignedInControllerTest {
                 if (!command.foodId().equals(RICE_ID)) {
                     throw new FoodNotFoundException(command.foodId());
                 }
-                Measure measure = command.measureName() == null
+                Measure measure = command.measure() == null
                         ? null
-                        : new Measure(command.measureName(), command.measureName() + "s", new BigDecimal("25"));
+                        : new Measure(command.measure().name(), command.measure().name() + "s", new BigDecimal("25"));
                 return DiaryEntry.log(RICE, command.date(), command.mealName(), command.quantity(), measure);
             };
         }
@@ -437,7 +437,7 @@ class DiaryControllerTest extends SignedInControllerTest {
                                 """))
                 .andExpect(status().isOk());
 
-        assertThat(LAST_CHANGE.get()).isEqualTo(new ChangeEntryCommand(null, grams("50"), "fatia", null, null));
+        assertThat(LAST_CHANGE.get()).isEqualTo(new ChangeEntryCommand(null, grams("50"), new Measure("fatia", "fatias", new BigDecimal("25")), null, null));
     }
 
     @Test
