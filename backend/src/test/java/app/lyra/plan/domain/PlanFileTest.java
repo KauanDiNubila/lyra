@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -40,6 +41,20 @@ class PlanFileTest {
         items.clear();
 
         assertThat(meal.items()).hasSize(1);
+    }
+
+    @Test
+    void refusesMoreFoodsThanAPlanCanHaveBeforeAnyOfThemIsLookedUp() {
+        PlanFileItem twoFoods = new PlanFileItem(RICE, GRAMS, List.of(new PlanFileAlternative(POTATO, GRAMS)));
+        PlanFileMeal lunch = new PlanFileMeal("Almoço", null, Collections.nCopies(150, twoFoods), null);
+        PlanFileMeal dinner = new PlanFileMeal("Jantar", null, List.of(new PlanFileItem(BEANS, GRAMS, null)), null);
+
+        assertThat(new PlanFile("Cutting", TARGETS, List.of(lunch)).meals()).containsExactly(lunch);
+
+        List<PlanFileMeal> oneFoodTooMany = List.of(lunch, dinner);
+        assertThatThrownBy(() -> new PlanFile("Cutting", TARGETS, oneFoodTooMany))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("A plan can have at most 300 foods, alternatives included");
     }
 
     @Test
