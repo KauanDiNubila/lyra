@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import indexHtml from '../index.html?raw'
+import themeScript from '../public/theme.js?raw'
 import { DARK_QUERY, isDark, readThemeChoice, STORAGE_KEY, useTheme } from './theme.ts'
 import { setSystemDark, systemListenerCount } from './mediaQueryTestSupport.ts'
 
@@ -26,10 +27,15 @@ describe('readThemeChoice', () => {
 })
 
 describe('the script that applies the theme before React', () => {
+  it('is loaded from a file, because the content security policy blocks inline scripts', () => {
+    expect(indexHtml).toContain('<script src="/theme.js"></script>')
+    expect(indexHtml).not.toContain('<script>')
+  })
+
   it('reads the same key and query as the app', () => {
-    expect(indexHtml).toContain(`localStorage.getItem('${STORAGE_KEY}')`)
-    expect(indexHtml).toContain(`matchMedia('${DARK_QUERY}')`)
-    expect(indexHtml).toContain("choice === 'dark' || (choice !== 'light'")
+    expect(themeScript).toContain(`localStorage.getItem('${STORAGE_KEY}')`)
+    expect(themeScript).toContain(`matchMedia('${DARK_QUERY}')`)
+    expect(themeScript).toContain("choice === 'dark' || (choice !== 'light'")
   })
 })
 
