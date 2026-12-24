@@ -1,7 +1,7 @@
 # ADR-015: Hospedagem na VM Always Free da Oracle, atrás da Cloudflare
 
 - **Data**: 2026-12-04
-- **Status**: Proposta
+- **Status**: Proposta, alterada pela [ADR-038](038-security-hardening.md) (duração da sessão, conexão com o banco e comando de deploy)
 - **Decisores**: Kauan Di Nubila
 - **Tags**: deploy, infraestrutura, custo, segurança
 

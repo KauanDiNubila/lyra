@@ -10,7 +10,7 @@ record MeasureJson(String name, String pluralName, BigDecimal amount) {
         return measure == null ? null : new MeasureJson(measure.name(), measure.pluralName(), measure.amount());
     }
 
-    static String nameOf(MeasureJson json) {
-        return json == null ? null : json.name();
+    static Measure toDomain(MeasureJson json) {
+        return json == null ? null : new Measure(json.name(), json.pluralName(), json.amount());
     }
 }

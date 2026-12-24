@@ -46,11 +46,13 @@ class PlanFoodChecker {
                 .map(alternative -> {
                     Food alternativeFood = foods.get(alternative.foodId());
                     checkUnit(alternativeFood, alternative.quantity());
-                    return new PlannedAlternative(alternative.foodId(), alternative.quantity(),
-                            storedMeasure(alternativeFood, alternative.measure(), measures, keptMeasures));
+                    Measure measure = storedMeasure(alternativeFood, alternative.measure(), measures, keptMeasures);
+                    return new PlannedAlternative(alternative.foodId(),
+                            Measure.inWholesAndHalves(alternative.quantity(), alternative.measure(), measure), measure);
                 })
                 .toList();
-        return new PlannedItem(item.foodId(), item.quantity(), storedMeasure(food, item.measure(), measures, keptMeasures), alternatives);
+        Measure measure = storedMeasure(food, item.measure(), measures, keptMeasures);
+        return new PlannedItem(item.foodId(), Measure.inWholesAndHalves(item.quantity(), item.measure(), measure), measure, alternatives);
     }
 
     private static void checkUnit(Food food, Quantity quantity) {

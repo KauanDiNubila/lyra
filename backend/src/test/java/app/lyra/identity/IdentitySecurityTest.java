@@ -22,6 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URLDecoder;
@@ -67,6 +68,13 @@ class IdentitySecurityTest {
                 .andExpect(jsonPath("$.status").value(401))
                 .andExpect(jsonPath("$.title").value("Unauthorized"))
                 .andExpect(jsonPath("$.detail").value("Sign in to use the API"));
+    }
+
+    @Test
+    void keepsNoSessionForWhoIsNotSignedIn() throws Exception {
+        MvcResult answer = mvc.perform(get("/api/me")).andExpect(status().isUnauthorized()).andReturn();
+
+        assertThat(answer.getRequest().getSession(false)).isNull();
     }
 
     @Test

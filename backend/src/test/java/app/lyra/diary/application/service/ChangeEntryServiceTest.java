@@ -39,8 +39,9 @@ class ChangeEntryServiceTest {
     private static final Food MILKSHAKE = Food.custom("Milkshake", new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION),
             new Nutrients(new BigDecimal("590"), new BigDecimal("13"), new BigDecimal("98"), new BigDecimal("16"), null, null));
 
+    private static final Measure SPOON = new Measure("colher de sopa", "colheres de sopa", new BigDecimal("25"));
     private static final FindMeasuresUseCase RICE_SPOON = (userId, ids) -> Map.of(RICE.getId(), List.of(
-            new HouseholdMeasure(UUID.randomUUID(), RICE.getId(), new Measure("colher de sopa", "colheres de sopa", new BigDecimal("25")), false)));
+            new HouseholdMeasure(UUID.randomUUID(), RICE.getId(), SPOON, false)));
 
     private final InMemoryDiaryEntryRepository repository = new InMemoryDiaryEntryRepository();
     private final ChangeEntryService service = new ChangeEntryService(foods(), RICE_SPOON, repository);
@@ -186,10 +187,33 @@ class ChangeEntryServiceTest {
     void changesTheQuantityTogetherWithTheMeasure() {
         DiaryEntry entry = saved(DiaryEntry.log(RICE, DATE, "Almoço", grams("150")));
 
-        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(null, grams("50"), "colher de sopa", null, null));
+        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(null, grams("50"), SPOON, null, null));
 
         assertThat(changed.getMeasure().amount()).isEqualByComparingTo("25");
         assertThat(repository.findById(USER, entry.getId()).orElseThrow().getMeasure()).isEqualTo(changed.getMeasure());
+    }
+
+    @Test
+    void countsTheQuantityInWholesAndHalvesOfTheMeasure() {
+        DiaryEntry entry = saved(DiaryEntry.log(RICE, DATE, "Almoço", grams("150")));
+
+        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(null, grams("55"), SPOON, null, null));
+        DiaryEntry swapped = service.change(USER, entry.getId(),
+                new ChangeEntryCommand(RICE.getId(), grams("40"), SPOON, null, null));
+
+        assertThat(changed.getQuantity().amount()).isEqualByComparingTo("50");
+        assertThat(swapped.getQuantity().amount()).isEqualByComparingTo("37.5");
+    }
+
+    @Test
+    void keepsTheCountOfAnEntrySavedBeforeTheMeasureWasCorrected() {
+        Measure oldSpoon = new Measure("colher de sopa", "colheres de sopa", new BigDecimal("20"));
+        DiaryEntry entry = saved(DiaryEntry.log(RICE, DATE, "Almoço", grams("60"), oldSpoon));
+
+        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(null, grams("80"), oldSpoon, null, null));
+
+        assertThat(changed.getMeasure()).isEqualTo(SPOON);
+        assertThat(changed.getQuantity().amount()).isEqualByComparingTo("100");
     }
 
     @Test
@@ -208,7 +232,7 @@ class ChangeEntryServiceTest {
     void swappingTheFoodLooksTheMeasureUpOnTheNewFood() {
         DiaryEntry entry = saved(DiaryEntry.log(RICE, DATE, "Almoço", grams("150")));
         UUID id = entry.getId();
-        ChangeEntryCommand toChickenInSpoons = new ChangeEntryCommand(CHICKEN.getId(), grams("50"), "colher de sopa", null, null);
+        ChangeEntryCommand toChickenInSpoons = new ChangeEntryCommand(CHICKEN.getId(), grams("50"), SPOON, null, null);
 
         assertThatThrownBy(() -> service.change(USER, id, toChickenInSpoons))
                 .isInstanceOf(InvalidInputException.class)
@@ -221,7 +245,7 @@ class ChangeEntryServiceTest {
         Measure cup = new Measure("xícara", "xícaras", new BigDecimal("120"));
         DiaryEntry entry = saved(DiaryEntry.log(RICE, DATE, "Almoço", grams("120"), cup));
 
-        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(null, grams("240"), "Xícara", null, null));
+        DiaryEntry changed = service.change(USER, entry.getId(), new ChangeEntryCommand(null, grams("240"), new Measure("Xícara", "xícaras", new BigDecimal("120")), null, null));
 
         assertThat(changed.getMeasure()).isEqualTo(cup);
         assertThat(changed.getQuantity().amount()).isEqualByComparingTo("240");
@@ -229,7 +253,7 @@ class ChangeEntryServiceTest {
 
     @Test
     void aMeasureWithoutTheQuantityIsRefused() {
-        assertThatThrownBy(() -> new ChangeEntryCommand(null, null, "colher de sopa", null, null))
+        assertThatThrownBy(() -> new ChangeEntryCommand(null, null, SPOON, null, null))
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Changing the measure needs the quantity");
     }

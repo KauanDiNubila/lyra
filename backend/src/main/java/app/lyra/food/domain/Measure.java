@@ -3,10 +3,13 @@ package app.lyra.food.domain;
 import app.lyra.shared.domain.InvalidInputException;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 public record Measure(String name, String pluralName, BigDecimal amount) {
 
     private static final int MAX_NAME_LENGTH = 40;
+    private static final BigDecimal TWO = BigDecimal.valueOf(2);
+    private static final BigDecimal HALF = new BigDecimal("0.5");
 
     public Measure {
         name = validName(name, "name");
@@ -18,6 +21,14 @@ public record Measure(String name, String pluralName, BigDecimal amount) {
 
     public boolean hasName(String other) {
         return other != null && name.equalsIgnoreCase(other.trim());
+    }
+
+    public static Quantity inWholesAndHalves(Quantity quantity, Measure requested, Measure stored) {
+        if (stored == null || quantity.amount().signum() == 0) {
+            return quantity;
+        }
+        BigDecimal halves = quantity.amount().multiply(TWO).divide(requested.amount, 0, RoundingMode.HALF_UP).max(BigDecimal.ONE);
+        return new Quantity(halves.multiply(HALF).multiply(stored.amount), quantity.unit());
     }
 
     private static String validName(String value, String field) {

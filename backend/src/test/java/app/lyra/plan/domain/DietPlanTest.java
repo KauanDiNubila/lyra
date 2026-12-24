@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -180,6 +181,20 @@ class DietPlanTest {
         assertThat(changed.getPeriod()).isEqualTo(week);
         assertThat(changed.covers(LocalDate.of(2026, 12, 10))).isTrue();
         assertThat(changed.covers(LocalDate.of(2026, 12, 14))).isFalse();
+    }
+
+    @Test
+    void hasAtMostThreeHundredFoodsCountingTheAlternatives() {
+        Quantity grams = new Quantity(new BigDecimal("75"), MeasurementUnit.GRAM);
+        PlannedItem twoFoods = new PlannedItem(UUID.randomUUID(), grams, List.of(new PlannedAlternative(UUID.randomUUID(), grams)));
+        PlannedMeal lunch = new PlannedMeal("Almoço", null, Collections.nCopies(150, twoFoods), null);
+
+        assertThat(DietPlan.create("Cutting", targets(), List.of(lunch)).getMeals()).containsExactly(lunch);
+
+        List<PlannedMeal> oneFoodTooMany = List.of(lunch, meal("Jantar"));
+        assertThatThrownBy(() -> DietPlan.create("Cutting", targets(), oneFoodTooMany))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("A plan can have at most 300 foods, alternatives included");
     }
 
     @Test

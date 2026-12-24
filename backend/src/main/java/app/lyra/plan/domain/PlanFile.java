@@ -15,6 +15,10 @@ public record PlanFile(String name, DailyTargets targets, List<PlanFileMeal> mea
             throw new InvalidInputException("meals are required");
         }
         meals = List.copyOf(meals);
+        DietPlan.requireAtMostMaxFoods(meals.stream()
+                .flatMap(meal -> meal.items().stream())
+                .mapToInt(item -> 1 + item.alternatives().size())
+                .sum());
     }
 
     public List<PlanFileFood> foods() {

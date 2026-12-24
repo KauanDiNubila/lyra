@@ -127,6 +127,29 @@ class CreatePlanServiceTest {
     }
 
     @Test
+    void keepsTheCountWhenTheMeasureCameWithAnotherWeight() {
+        Measure lighterSpoon = new Measure(SPOON.name(), SPOON.pluralName(), new BigDecimal("10"));
+        PlannedItem threeSpoons = new PlannedItem(RICE.getId(), riceInGrams("30").quantity(), lighterSpoon, List.of());
+        CreatePlanService service = serviceFinding((userId, ids) -> Map.of(RICE.getId(), RICE));
+
+        DietPlan plan = service.create(USER, "Cutting", targets(), List.of(meal("Almoço", threeSpoons)), null);
+
+        BigDecimal grams = plan.getMeals().getFirst().items().getFirst().quantity().amount();
+        assertThat(grams).isEqualByComparingTo(SPOON.amount().multiply(BigDecimal.valueOf(3)));
+    }
+
+    @Test
+    void countsTheQuantityInWholesAndHalvesOfTheStoredMeasure() {
+        PlannedItem rice = new PlannedItem(RICE.getId(), riceInGrams("55").quantity(), SPOON, List.of());
+        CreatePlanService service = serviceFinding((userId, ids) -> Map.of(RICE.getId(), RICE));
+
+        DietPlan plan = service.create(USER, "Cutting", targets(), List.of(meal("Almoço", rice)), null);
+
+        BigDecimal spoons = plan.getMeals().getFirst().items().getFirst().quantity().amount().divide(SPOON.amount());
+        assertThat(spoons).isEqualByComparingTo("2");
+    }
+
+    @Test
     void savesNothingWhenTheFoodHasNoMeasureWithThatName() {
         Food potato = Food.custom("Batata", new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM), RICE.getNutrients());
         PlannedAlternative inSlices = new PlannedAlternative(potato.getId(), new Quantity(new BigDecimal("400"), MeasurementUnit.GRAM), SPOON);

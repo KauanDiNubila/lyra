@@ -2,6 +2,8 @@ package app.lyra.food.domain;
 
 import app.lyra.shared.domain.InvalidInputException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -48,6 +50,27 @@ class MeasureTest {
         assertThat(slice.hasName(" fatia ")).isTrue();
         assertThat(slice.hasName("fatias")).isFalse();
         assertThat(slice.hasName(null)).isFalse();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"100, 90", "90, 90", "60, 67.5", "56, 45", "5, 22.5", "0, 0"})
+    void countsAQuantityInWholesAndHalves(String grams, String counted) {
+        Measure egg = new Measure("unidade", "unidades", new BigDecimal("45"));
+
+        Quantity quantity = Measure.inWholesAndHalves(new Quantity(new BigDecimal(grams), MeasurementUnit.GRAM), egg, egg);
+
+        assertThat(quantity.amount()).isEqualByComparingTo(counted);
+        assertThat(quantity.unit()).isEqualTo(MeasurementUnit.GRAM);
+    }
+
+    @Test
+    void keepsTheCountWhenTheWeightOfTheMeasureChanged() {
+        Measure oldSlice = new Measure("fatia", "fatias", new BigDecimal("20"));
+        Measure slice = new Measure("fatia", "fatias", new BigDecimal("25"));
+
+        Quantity fourSlices = Measure.inWholesAndHalves(new Quantity(new BigDecimal("80"), MeasurementUnit.GRAM), oldSlice, slice);
+
+        assertThat(fourSlices.amount()).isEqualByComparingTo("100");
     }
 
     @Test

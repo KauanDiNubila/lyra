@@ -19,6 +19,7 @@ import java.util.stream.Stream;
 public class DietPlan {
 
     private static final int MAX_NAME_LENGTH = 100;
+    private static final int MAX_FOODS = 300;
 
     @EqualsAndHashCode.Include
     private final UUID id;
@@ -42,6 +43,10 @@ public class DietPlan {
         if (meals.stream().map(PlannedMeal::name).distinct().count() != meals.size()) {
             throw new InvalidInputException("Meal names must be different inside a plan");
         }
+        requireAtMostMaxFoods(meals.stream()
+                .flatMap(meal -> meal.items().stream())
+                .mapToInt(item -> 1 + item.alternatives().size())
+                .sum());
         this.id = id;
         this.name = trimmed;
         this.targets = targets;
@@ -52,6 +57,12 @@ public class DietPlan {
 
     public static DietPlan create(String name, DailyTargets targets, List<PlannedMeal> meals) {
         return new DietPlan(UUID.randomUUID(), name, targets, meals, false, null);
+    }
+
+    static void requireAtMostMaxFoods(int foods) {
+        if (foods > MAX_FOODS) {
+            throw new InvalidInputException("A plan can have at most " + MAX_FOODS + " foods, alternatives included");
+        }
     }
 
     public DietPlan withContent(String newName, DailyTargets newTargets, List<PlannedMeal> newMeals) {

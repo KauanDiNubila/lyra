@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { rice } from '../diary/testSupport.ts'
-import { defaultQuantity, sameMeasure, switchMeasure, toAmount, toCount } from './measures.ts'
+import { closestWholeOrHalf, defaultQuantity, isWholeOrHalf, sameMeasure, switchMeasure, toAmount, toCount } from './measures.ts'
 
 const slice = { name: 'fatia', pluralName: 'fatias', amount: 25 }
 
@@ -25,6 +25,13 @@ describe('household measure arithmetic', () => {
     expect(switchMeasure(10, egg)).toBe(45)
     expect(switchMeasure(0, egg)).toBe(0)
     expect(switchMeasure(100, null)).toBe(100)
+  })
+
+  it('counts in wholes and halves, never below a half unless it is zero', () => {
+    const egg = { name: 'unidade', pluralName: 'unidades', amount: 45 }
+    expect([100, 60, 67.5, 5, 0].map((grams) => closestWholeOrHalf(grams, egg))).toEqual([90, 67.5, 67.5, 22.5, 0])
+    expect(closestWholeOrHalf(102.3, null)).toBe(102.3)
+    expect([2, 2.5, 2.2, 2.25].map(isWholeOrHalf)).toEqual([true, true, false, false])
   })
 
   it('starts a food in one unit or slice, and in its own unit otherwise', () => {
