@@ -1,7 +1,7 @@
 # ADR-033: Medida padrão nos itens que já estão no plano
 
 - **Data**: 2026-12-19
-- **Status**: Proposta, altera a [ADR-029](029-household-measures.md) quanto aos itens que já estão no plano
+- **Status**: Proposta, altera a [ADR-029](029-household-measures.md) quanto aos itens que já estão no plano e é alterada pela [ADR-039](039-whole-and-half-measures.md), que passa a ajustar a quantidade
 - **Decisores**: Kauan Di Nubila
 - **Tags**: plano, dados, medidas
 
