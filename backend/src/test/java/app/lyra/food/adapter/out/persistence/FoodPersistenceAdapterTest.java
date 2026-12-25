@@ -17,6 +17,7 @@ import app.lyra.food.domain.Quantity;
 import app.lyra.food.domain.SearchText;
 import app.lyra.shared.domain.UserId;
 import db.migration.R__Sync_catalog_foods;
+import db.migration.R__Sync_household_measures;
 import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.api.migration.Context;
 import org.junit.jupiter.api.AfterEach;
@@ -100,6 +101,36 @@ class FoodPersistenceAdapterTest implements FoodRepositoryContract {
                 .param("pluralName", measure.measure().pluralName())
                 .param("amount", measure.measure().amount())
                 .update();
+    }
+
+    @Test
+    void theMeasuresSyncRemovesOldSeededMeasuresAndKeepsTheOnesOfOpenFoodFacts() throws Exception {
+        UUID silverBanana = UUID.nameUUIDFromBytes("taco:182".getBytes(StandardCharsets.UTF_8));
+        Measure slice = new Measure("fatia", "fatias", new BigDecimal("15"));
+        Food ham = adapter.saveProduct(new Barcode("7891000100103"), new Product(
+                new Food(UUID.randomUUID(), "Presunto", FoodSource.OPEN_FOOD_FACTS, new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM),
+                        new Nutrients(BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, null, null), "7891000100103"),
+                List.of(slice), "https://example.com"));
+        seedMeasure(new HouseholdMeasure(UUID.randomUUID(), silverBanana, new Measure("cacho", "cachos", new BigDecimal("900")), false));
+        assertThat(adapter.findMeasures(owner, List.of(ham.getId(), silverBanana))).hasSize(3);
+        Connection connection = DataSourceUtils.getConnection(dataSource);
+
+        new R__Sync_household_measures().migrate(new Context() {
+            @Override
+            public Configuration getConfiguration() {
+                return null;
+            }
+
+            @Override
+            public Connection getConnection() {
+                return connection;
+            }
+        });
+
+        assertThat(adapter.findMeasures(owner, List.of(ham.getId()))).extracting(found -> found.measure().name())
+                .containsExactly("fatia");
+        assertThat(adapter.findMeasures(owner, List.of(silverBanana))).extracting(found -> found.measure().name())
+                .containsExactly("unidade");
     }
 
     @Test
