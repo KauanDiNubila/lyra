@@ -201,6 +201,17 @@ class DiaryApiTest {
     }
 
     @Test
+    void aNumberWithTooManyDigitsIsABadRequestAndIsNotStored() throws Exception {
+        String foodId = createFood();
+
+        perform(post(DAY + "/entries").contentType(MediaType.APPLICATION_JSON).content(entryJson(foodId, "Almoço", "1E131000")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Invalid input"));
+
+        assertThat(count("diary_entry")).isZero();
+    }
+
+    @Test
     void aDayFilledFromThePlanCountsOnlyWhatIsMarkedAsEaten() throws Exception {
         String rice = createFood("Arroz de teste", 100);
         String chicken = createFood("Frango de teste", 200);
