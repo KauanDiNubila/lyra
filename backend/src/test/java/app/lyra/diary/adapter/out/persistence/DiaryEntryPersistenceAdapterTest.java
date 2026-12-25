@@ -1,5 +1,6 @@
 package app.lyra.diary.adapter.out.persistence;
 
+import app.lyra.TestMigrations;
 import app.lyra.TestcontainersConfiguration;
 import app.lyra.TestUsers;
 import app.lyra.diary.application.port.out.DiaryEntryRepository;
@@ -24,11 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.IntStream;
-import java.sql.Connection;
 import javax.sql.DataSource;
-import org.springframework.jdbc.datasource.DataSourceUtils;
-import org.flywaydb.core.api.migration.Context;
-import org.flywaydb.core.api.configuration.Configuration;
 import db.migration.R__Sync_taco_names;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -116,19 +113,8 @@ class DiaryEntryPersistenceAdapterTest implements DiaryEntryRepositoryContract {
         String old = "Nome antigo";
         insertEntryNamed(old, "select id from food where source_reference = 'taco:52'", "Almoço");
         insertEntryNamed(old, "select id from food where id = '" + savedFoodId() + "'", "Ceia");
-        Connection connection = DataSourceUtils.getConnection(dataSource);
 
-        new R__Sync_taco_names().migrate(new Context() {
-            @Override
-            public Configuration getConfiguration() {
-                return null;
-            }
-
-            @Override
-            public Connection getConnection() {
-                return connection;
-            }
-        });
+        TestMigrations.run(new R__Sync_taco_names(), dataSource);
 
         assertThat(namesKeptBy("Almoço")).isEqualTo("Pão de forma integral|Pão de forma integral");
         assertThat(namesKeptBy("Ceia")).isEqualTo(old + "|" + old);
