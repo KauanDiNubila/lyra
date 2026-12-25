@@ -1,6 +1,6 @@
 package app.lyra.plan.application.service;
 
-import app.lyra.food.application.port.in.AddMeasureUseCase;
+import app.lyra.food.application.port.in.AddMissingMeasuresUseCase;
 import app.lyra.food.application.port.in.FindMeasuresUseCase;
 import app.lyra.food.domain.Barcode;
 import app.lyra.food.domain.Food;
@@ -66,10 +66,14 @@ class ImportPlanServiceTest {
     private final FindMeasuresUseCase findMeasures = (userId, ids) -> storedMeasures.stream()
             .filter(measure -> ids.contains(measure.foodId()))
             .collect(Collectors.groupingBy(HouseholdMeasure::foodId));
-    private final AddMeasureUseCase addMeasure = (userId, foodId, measure) -> {
-        HouseholdMeasure created = HouseholdMeasure.create(foodId, measure);
-        storedMeasures.add(created);
-        return created;
+    private final AddMissingMeasuresUseCase addMissingMeasures = (userId, candidates) -> {
+        for (HouseholdMeasure candidate : candidates) {
+            boolean exists = storedMeasures.stream().anyMatch(stored -> stored.foodId().equals(candidate.foodId())
+                    && stored.measure().hasName(candidate.measure().name()));
+            if (!exists) {
+                storedMeasures.add(candidate);
+            }
+        }
     };
 
     private final ImportPlanService service = new ImportPlanService(
@@ -81,19 +85,16 @@ class ImportPlanServiceTest {
                 }
                 return BISCUIT;
             },
-            (userId, name, referenceAmount, nutrients) -> {
-                customFoodsAskedFor.add(name);
-                return WHEY;
-            },
-            findMeasures,
-            addMeasure,
-            new CreatePlanService(repository, new PlanFoodChecker((userId, ids) -> {
+            new ImportedPlanCreator((userId, candidates) -> {
+                candidates.forEach(candidate -> customFoodsAskedFor.add(candidate.getName()));
+                return candidates.stream().collect(Collectors.toMap(candidate -> candidate, candidate -> WHEY));
+            }, addMissingMeasures, new CreatePlanService(repository, new PlanFoodChecker((userId, ids) -> {
                 Map<UUID, Food> found = new HashMap<>();
                 for (UUID id : ids) {
                     found.put(id, Optional.ofNullable(knownFoods.get(id)).orElseThrow(() -> new FoodNotFoundException(id)));
                 }
                 return found;
-            }, findMeasures)));
+            }, findMeasures))));
 
     @Test
     void createsAnInactivePlanFindingEveryKindOfFoodOnce() {

@@ -28,4 +28,11 @@ public record PlanFile(String name, DailyTargets targets, List<PlanFileMeal> mea
                 .distinct()
                 .toList();
     }
+
+    public List<PlanFileFood.Custom> customFoods() {
+        return foods().stream()
+                .filter(PlanFileFood.Custom.class::isInstance)
+                .map(PlanFileFood.Custom.class::cast)
+                .toList();
+    }
 }

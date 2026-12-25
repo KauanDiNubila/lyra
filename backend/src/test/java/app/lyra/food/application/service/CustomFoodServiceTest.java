@@ -10,6 +10,8 @@ import app.lyra.shared.domain.UserId;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -44,9 +46,9 @@ class CustomFoodServiceTest {
     void findsTheCustomFoodOfTheUserWithTheSameData() {
         Food existing = service.create(USER, "Milkshake McDonald's", ONE_PORTION, MILKSHAKE);
 
-        Food found = service.findOrCreate(USER, "milkshake mcdonald's", new Quantity(new BigDecimal("1.0"), MeasurementUnit.PORTION), MILKSHAKE);
+        Food candidate = Food.custom("milkshake mcdonald's", new Quantity(new BigDecimal("1.0"), MeasurementUnit.PORTION), MILKSHAKE);
 
-        assertThat(found).isEqualTo(existing);
+        assertThat(service.findOrCreate(USER, List.of(candidate))).containsExactly(Map.entry(candidate, existing));
         assertThat(repository.all()).containsExactly(existing);
     }
 
@@ -55,16 +57,34 @@ class CustomFoodServiceTest {
         service.create(UserId.random(), "Milkshake McDonald's", ONE_PORTION, MILKSHAKE);
         service.create(USER, "Milkshake McDonald's", new Quantity(new BigDecimal("2"), MeasurementUnit.PORTION), MILKSHAKE);
 
-        Food created = service.findOrCreate(USER, "Milkshake McDonald's", ONE_PORTION, MILKSHAKE);
+        Food candidate = Food.custom("Milkshake McDonald's", ONE_PORTION, MILKSHAKE);
 
-        assertThat(repository.all()).hasSize(3).contains(created);
-        assertThat(service.findOrCreate(USER, "Milkshake McDonald's", ONE_PORTION, MILKSHAKE)).isEqualTo(created);
+        assertThat(service.findOrCreate(USER, List.of(candidate))).containsExactly(Map.entry(candidate, candidate));
+        assertThat(repository.all()).hasSize(3).contains(candidate);
     }
 
     @Test
-    void findOrCreateRefusesAnInvalidFood() {
-        assertThatThrownBy(() -> service.findOrCreate(USER, "", ONE_PORTION, MILKSHAKE)).isInstanceOf(InvalidInputException.class);
+    void createsOnceTwoFoodsOfTheListWithTheSameData() {
+        Food first = Food.custom("Milkshake", ONE_PORTION, MILKSHAKE);
+        Food second = Food.custom("MILKSHAKE", ONE_PORTION, MILKSHAKE);
 
-        assertThat(repository.all()).isEmpty();
+        assertThat(service.findOrCreate(USER, List.of(first, second))).isEqualTo(Map.of(first, first, second, first));
+        assertThat(repository.all()).containsExactly(first);
+    }
+
+    @Test
+    void readsTheStoredFoodsOnceForTheWholeList() {
+        int[] reads = {0};
+        CustomFoodService counting = new CustomFoodService(new InMemoryFoodRepository() {
+            @Override
+            public List<Food> findCustom(UserId user) {
+                reads[0]++;
+                return super.findCustom(user);
+            }
+        });
+
+        counting.findOrCreate(USER, List.of(Food.custom("Milkshake", ONE_PORTION, MILKSHAKE), Food.custom("Sundae", ONE_PORTION, MILKSHAKE)));
+
+        assertThat(reads[0]).isEqualTo(1);
     }
 }
