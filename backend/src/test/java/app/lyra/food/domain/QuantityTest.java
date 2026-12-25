@@ -23,6 +23,13 @@ class QuantityTest {
     }
 
     @Test
+    void refusesAnAmountWithTooManyDigits() {
+        assertThatThrownBy(() -> new Quantity(new BigDecimal("1E131000"), MeasurementUnit.GRAM))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("Quantity amount must have at most 10 digits before the decimal point and 100 after it");
+    }
+
+    @Test
     void isTheSameAmountInTheSameUnitWhateverTheScale() {
         Quantity thirty = new Quantity(new BigDecimal("30"), MeasurementUnit.GRAM);
 

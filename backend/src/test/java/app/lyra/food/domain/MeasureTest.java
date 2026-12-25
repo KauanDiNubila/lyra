@@ -44,6 +44,14 @@ class MeasureTest {
     }
 
     @Test
+    void refusesAnAmountWithTooManyDigits() {
+        assertThatThrownBy(() -> new Measure("fatia", "fatias", new BigDecimal("1E131000")))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("The amount of a household measure must have at most 10 digits before the decimal point and 100 after it");
+        assertThatThrownBy(() -> new Measure("fatia", "fatias", new BigDecimal("1E-16383"))).isInstanceOf(InvalidInputException.class);
+    }
+
+    @Test
     void comparesTheNameIgnoringCaseAndSpaces() {
         Measure slice = new Measure("Fatia", "Fatias", BigDecimal.TEN);
 
@@ -61,6 +69,15 @@ class MeasureTest {
 
         assertThat(quantity.amount()).isEqualByComparingTo(counted);
         assertThat(quantity.unit()).isEqualTo(MeasurementUnit.GRAM);
+    }
+
+    @Test
+    void countsAMeasureWithManyDecimalPlaces() {
+        Measure slice = new Measure("fatia", "fatias", new BigDecimal("0." + "3".repeat(32)));
+
+        Quantity oneSlice = Measure.inWholesAndHalves(new Quantity(slice.amount(), MeasurementUnit.GRAM), slice, slice);
+
+        assertThat(oneSlice.amount()).isEqualByComparingTo(slice.amount());
     }
 
     @Test

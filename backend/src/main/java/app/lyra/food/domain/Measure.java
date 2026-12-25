@@ -17,6 +17,7 @@ public record Measure(String name, String pluralName, BigDecimal amount) {
         if (amount == null || amount.signum() <= 0) {
             throw new InvalidInputException("A household measure must be worth more than zero");
         }
+        DecimalLimit.check(amount, "The amount of a household measure");
     }
 
     public boolean hasName(String other) {
