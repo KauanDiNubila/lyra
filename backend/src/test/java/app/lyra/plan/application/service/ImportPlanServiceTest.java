@@ -13,6 +13,7 @@ import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.ProductNotFoundException;
 import app.lyra.food.domain.Quantity;
 import app.lyra.plan.domain.DietPlan;
+import app.lyra.plan.domain.ImportAlreadyRunningException;
 import app.lyra.plan.domain.PlanFile;
 import app.lyra.plan.domain.PlanFileAlternative;
 import app.lyra.plan.domain.PlanFileFood;
@@ -75,11 +76,14 @@ class ImportPlanServiceTest {
             }
         }
     };
+    private Runnable duringLookup = () -> {
+    };
 
     private final ImportPlanService service = new ImportPlanService(
             number -> number == 3 ? Optional.of(RICE) : Optional.empty(),
             slug -> slug.equals("bk-whopper") ? Optional.of(WHOPPER) : Optional.empty(),
             (userId, code) -> {
+                duringLookup.run();
                 if (!code.equals("7891000100103")) {
                     throw ProductNotFoundException.missing(new Barcode(code));
                 }
@@ -149,6 +153,33 @@ class ImportPlanServiceTest {
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Product not found: 7891000100110");
         assertThat(repository.findAll(USER)).isEmpty();
+    }
+
+    @Test
+    void refusesASecondImportOfTheSameUserOnlyWhileTheFirstRuns() {
+        PlanFile withBarcode = file(meal("Lanche", BISCUIT_IN_FILE));
+        PlanFile simple = file(meal("Lanche", RICE_IN_FILE));
+        UserId other = UserId.random();
+        duringLookup = () -> {
+            assertThatThrownBy(() -> service.importPlan(USER, simple)).isInstanceOf(ImportAlreadyRunningException.class);
+            service.importPlan(other, simple);
+        };
+
+        service.importPlan(USER, withBarcode);
+        service.importPlan(USER, simple);
+
+        assertThat(repository.findAll(USER)).hasSize(2);
+        assertThat(repository.findAll(other)).hasSize(1);
+    }
+
+    @Test
+    void anImportThatFailsDoesNotBlockTheNextOne() {
+        PlanFile unknown = file(meal("Lanche", new PlanFileFood.Taco(9999, "Inventado")));
+        assertThatThrownBy(() -> service.importPlan(USER, unknown)).isInstanceOf(InvalidInputException.class);
+
+        service.importPlan(USER, file(meal("Lanche", RICE_IN_FILE)));
+
+        assertThat(repository.findAll(USER)).hasSize(1);
     }
 
     @Test

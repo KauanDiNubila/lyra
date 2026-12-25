@@ -6,6 +6,7 @@ import app.lyra.food.application.port.in.LookupFoodByBarcodeUseCase;
 import app.lyra.food.domain.ProductNotFoundException;
 import app.lyra.plan.application.port.in.ImportPlanUseCase;
 import app.lyra.plan.domain.DietPlan;
+import app.lyra.plan.domain.ImportAlreadyRunningException;
 import app.lyra.plan.domain.PlanFile;
 import app.lyra.plan.domain.PlanFileFood;
 import app.lyra.shared.domain.InvalidInputException;
@@ -15,7 +16,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -25,10 +28,18 @@ class ImportPlanService implements ImportPlanUseCase {
     private final FindCatalogFoodUseCase findCatalogFood;
     private final LookupFoodByBarcodeUseCase lookupFoodByBarcode;
     private final ImportedPlanCreator importedPlanCreator;
+    private final Set<UserId> usersImporting = ConcurrentHashMap.newKeySet();
 
     @Override
     public DietPlan importPlan(UserId userId, PlanFile file) {
-        return importedPlanCreator.create(userId, file, sharedFoodIds(userId, file));
+        if (!usersImporting.add(userId)) {
+            throw new ImportAlreadyRunningException();
+        }
+        try {
+            return importedPlanCreator.create(userId, file, sharedFoodIds(userId, file));
+        } finally {
+            usersImporting.remove(userId);
+        }
     }
 
     private Map<PlanFileFood, UUID> sharedFoodIds(UserId userId, PlanFile file) {

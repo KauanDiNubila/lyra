@@ -81,10 +81,12 @@ class PlanImportApiTest {
     private HikariDataSource dataSource;
 
     private UserId ana;
+    private UserId bruno;
 
     @BeforeEach
-    void signInAUser() {
+    void twoUsers() {
         ana = TestUsers.insert(jdbc);
+        bruno = TestUsers.insert(jdbc);
         duringLookup = barcode -> {
         };
     }
@@ -117,6 +119,22 @@ class PlanImportApiTest {
     }
 
     @Test
+    void refusesASecondImportOfTheSameUserWhileTheFirstRuns() throws Exception {
+        int[] statuses = new int[2];
+        duringLookup = barcode -> {
+            duringLookup = other -> {
+            };
+            statuses[0] = statusOf(ana);
+            statuses[1] = statusOf(bruno);
+        };
+
+        importPlan(ana, product(BISCUIT)).andExpect(status().isCreated());
+
+        assertThat(statuses).containsExactly(409, 201);
+        importPlan(ana, product(BISCUIT)).andExpect(status().isCreated());
+    }
+
+    @Test
     void eachItemKeepsItsOwnCustomFood() throws Exception {
         importPlan(ana, custom("Whey")).andExpect(status().isCreated());
 
@@ -138,6 +156,14 @@ class PlanImportApiTest {
         importPlan(ana, items).andExpect(status().isCreated());
 
         assertThat(count("household_measure where user_id is not null")).isEqualTo(100);
+    }
+
+    private int statusOf(UserId user) {
+        try {
+            return importPlan(user, custom("Whey")).andReturn().getResponse().getStatus();
+        } catch (Exception failure) {
+            throw new IllegalStateException(failure);
+        }
     }
 
     private ResultActions importPlan(UserId user, String... items) throws Exception {
