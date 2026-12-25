@@ -32,6 +32,15 @@ class DailyTargetsTest {
     }
 
     @Test
+    void rejectsATargetWithTooManyDigitsNamingIt() {
+        BigDecimal huge = new BigDecimal("1E131000");
+
+        assertThatThrownBy(() -> new DailyTargets(ONE, ONE, ONE, huge))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("The fat target must have at most 10 digits before the decimal point and 100 after it");
+    }
+
+    @Test
     void rejectsEveryMissingOrNegativeTarget() {
         List<ThrowingCallable> invalid = List.of(
                 () -> new DailyTargets(null, ONE, ONE, ONE),
