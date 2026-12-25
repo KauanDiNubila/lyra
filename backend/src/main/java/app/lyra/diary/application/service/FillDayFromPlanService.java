@@ -18,6 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -42,14 +44,14 @@ class FillDayFromPlanService implements FillDayFromPlanUseCase {
             return getDiaryDay.getDay(userId, date);
         }
         Map<UUID, Food> foods = findFoods.findByIds(userId, plan.foodIds());
-        int slot = 0;
+        List<DiaryEntry> entries = new ArrayList<>();
         for (PlannedMeal meal : plan.getMeals()) {
             for (PlannedItem item : meal.items()) {
                 Food food = foods.get(item.foodId());
-                diaryEntryRepository.save(userId, DiaryEntry.fromPlan(food, date, meal.name(), item.quantity(), item.measure(), slot, eaten));
-                slot++;
+                entries.add(DiaryEntry.fromPlan(food, date, meal.name(), item.quantity(), item.measure(), entries.size(), eaten));
             }
         }
+        diaryEntryRepository.addAll(userId, entries);
         return getDiaryDay.getDay(userId, date);
     }
 }

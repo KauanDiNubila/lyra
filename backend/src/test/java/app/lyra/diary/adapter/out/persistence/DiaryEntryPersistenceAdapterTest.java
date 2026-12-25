@@ -6,6 +6,9 @@ import app.lyra.diary.application.port.out.DiaryEntryRepository;
 import app.lyra.diary.application.port.out.DiaryEntryRepositoryContract;
 import app.lyra.diary.domain.DiaryEntry;
 import app.lyra.shared.domain.UserId;
+import jakarta.persistence.EntityManagerFactory;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,7 +21,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import java.sql.Connection;
 import javax.sql.DataSource;
 import org.springframework.jdbc.datasource.DataSourceUtils;
@@ -43,6 +48,9 @@ class DiaryEntryPersistenceAdapterTest implements DiaryEntryRepositoryContract {
 
     @Autowired
     private DataSource dataSource;
+
+    @Autowired
+    private EntityManagerFactory entityManagerFactory;
 
     private UserId owner;
     private UserId otherOwner;
@@ -84,6 +92,23 @@ class DiaryEntryPersistenceAdapterTest implements DiaryEntryRepositoryContract {
     @AfterEach
     void removeWhatTheTestCreated() {
         TestUsers.deleteEverything(jdbc);
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void addsALargeDayWithFewRoundTripsToTheDatabase() {
+        UUID foodId = savedFoodId();
+        List<DiaryEntry> day = IntStream.range(0, 300)
+                .mapToObj(slot -> planEntry(DATE, "Almoço", foodId, foodId, slot, "100"))
+                .toList();
+        Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        statistics.setStatisticsEnabled(true);
+        statistics.clear();
+
+        adapter.addAll(owner, day);
+
+        assertThat(statistics.getPrepareStatementCount()).isLessThanOrEqualTo(10);
+        assertThat(adapter.findByDate(owner, DATE)).hasSize(300);
     }
 
     @Test
