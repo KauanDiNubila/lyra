@@ -34,12 +34,10 @@ class InMemoryDiaryEntryRepository implements DiaryEntryRepository {
 
     @Override
     public void addAll(UserId owner, List<DiaryEntry> newEntries) {
-        for (DiaryEntry entry : newEntries) {
-            if (entries.containsKey(entry.getId())) {
-                throw new IllegalStateException("The entry already exists");
-            }
-            entries.put(entry.getId(), new Stored(owner, entry));
+        if (newEntries.stream().anyMatch(entry -> entries.containsKey(entry.getId()))) {
+            throw new IllegalStateException("The entry already exists");
         }
+        newEntries.forEach(entry -> entries.put(entry.getId(), new Stored(owner, entry)));
     }
 
     @Override

@@ -101,12 +101,14 @@ public interface DiaryEntryRepositoryContract {
     }
 
     @Test
-    default void refusesToAddAnEntryThatAlreadyExists() {
+    default void addsNothingWhenOneOfTheEntriesAlreadyExists() {
         DiaryEntry saved = entry(DATE, "Almoço", "100", nutrients(null, null));
+        DiaryEntry added = entry(DATE, "Jantar", "100", nutrients(null, null));
         repository().save(owner(), saved);
 
-        assertThatThrownBy(() -> repository().addAll(otherOwner(), List.of(saved))).isInstanceOf(RuntimeException.class);
-        assertThat(repository().findById(owner(), saved.getId())).isPresent();
+        assertThatThrownBy(() -> repository().addAll(owner(), List.of(added, saved))).isInstanceOf(RuntimeException.class);
+
+        assertThat(repository().findByDate(owner(), DATE)).containsExactly(saved);
     }
 
     @Test
