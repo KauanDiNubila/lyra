@@ -76,12 +76,15 @@ Opção 2.
 
 ### Importar
 
-1. Resolve cada alimento diferente do arquivo uma vez só:
+1. Fora de transação, resolve cada alimento compartilhado do arquivo uma vez só. Nenhuma conexão com o banco fica presa durante uma chamada ao Open Food Facts, e um produto encontrado é gravado na hora:
    - TACO: pelo número; se não existe, `400` dizendo qual número.
    - Código de barras: pela busca por código; produto inexistente vira `400` dizendo qual código. Falha do Open Food Facts continua `503`.
-   - Personalizado: usa um alimento personalizado da conta com o mesmo nome (sem diferenciar maiúsculas), porção de referência e nutrientes; se não houver, cria um. A comparação é `Food.hasSameDataAs`, no domínio de `food`.
-2. Cria o plano pelo `CreatePlanUseCase`, com as mesmas regras de sempre (unidade, substituições, limites).
-3. Tudo roda numa transação: um erro em qualquer passo desfaz também os alimentos criados.
+2. Numa transação curta:
+   - Personalizado: usa um alimento personalizado da conta com o mesmo nome (sem diferenciar maiúsculas), porção de referência e nutrientes; se não houver, cria um. A comparação é `Food.hasSameDataAs`, no domínio de `food`. Os alimentos da conta são lidos uma vez por importação.
+   - Medidas: cria as que o alimento ainda não tem ([ADR-029](029-household-measures.md)), também com uma leitura só.
+   - Cria o plano pelo `CreatePlanUseCase`, com as mesmas regras de sempre (unidade, substituições, limites).
+3. Um erro desfaz o plano, os alimentos personalizados e as medidas. Os produtos já encontrados ficam no cache compartilhado ([ADR-013](013-open-food-facts-barcode-lookup.md)), então tentar de novo não repete as consultas.
+4. Cada usuário tem uma importação por vez. Uma segunda, enquanto a primeira roda, responde `409`. O controle fica na memória do servidor, o que vale enquanto houver um só.
 
 ### Alimentos
 
@@ -95,4 +98,4 @@ Opção 2.
 - Bom: nada de esquema novo no banco.
 - Ruim: o adaptador web do plano ganha uma cópia de `NutrientsJson`, pela mesma razão das cópias de `QuantityJson` (ADR-010).
 - Ruim: para gerar um plano fora do Lyra é preciso consultar o `taco-foods.tsv` para achar os números.
-- Ruim: importar um produto que ainda não está no banco chama o Open Food Facts dentro da transação, que fica aberta durante a chamada.
+- Ruim: com mais de um servidor, o limite de uma importação por usuário precisa sair da memória.
