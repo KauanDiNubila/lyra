@@ -14,6 +14,7 @@ import app.lyra.shared.domain.UserId;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -60,6 +61,51 @@ class HouseholdMeasureServiceTest {
         assertThatThrownBy(() -> service.add(USER, WRAP.getId(), SLICE))
                 .isInstanceOf(InvalidInputException.class)
                 .hasMessage("Only a food measured in grams or milliliters has household measures");
+    }
+
+    @Test
+    void addsOnlyTheMeasuresTheFoodDoesNotHave() {
+        HouseholdMeasure seeded = new HouseholdMeasure(UUID.randomUUID(), BREAD.getId(), SLICE, false);
+        repository.seedMeasure(seeded);
+        HouseholdMeasure sameName = HouseholdMeasure.create(BREAD.getId(), new Measure("FATIA", "FATIAS", BigDecimal.TEN));
+        HouseholdMeasure loaf = HouseholdMeasure.create(BREAD.getId(), new Measure("pacote", "pacotes", new BigDecimal("500")));
+        HouseholdMeasure loafAgain = HouseholdMeasure.create(BREAD.getId(), new Measure("Pacote", "Pacotes", new BigDecimal("400")));
+
+        service.addMissing(USER, List.of(sameName, loaf, loafAgain));
+
+        assertThat(service.findMeasures(USER, List.of(BREAD.getId())).get(BREAD.getId())).containsExactly(seeded, loaf);
+    }
+
+    @Test
+    void readsTheStoredMeasuresOnceForTheWholeList() {
+        int[] reads = {0};
+        InMemoryFoodRepository counting = new InMemoryFoodRepository() {
+            @Override
+            public List<HouseholdMeasure> findMeasures(UserId user, Collection<UUID> foodIds) {
+                reads[0]++;
+                return super.findMeasures(user, foodIds);
+            }
+        };
+        counting.seedTaco(BREAD);
+
+        new HouseholdMeasureService(counting).addMissing(USER, List.of(HouseholdMeasure.create(BREAD.getId(), SLICE),
+                HouseholdMeasure.create(BREAD.getId(), new Measure("pacote", "pacotes", new BigDecimal("500")))));
+
+        assertThat(reads[0]).isEqualTo(1);
+    }
+
+    @Test
+    void refusesToAddAMissingMeasureToAFoodMeasuredInPortions() {
+        assertThatThrownBy(() -> service.addMissing(USER, List.of(HouseholdMeasure.create(WRAP.getId(), SLICE))))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("Only a food measured in grams or milliliters has household measures");
+    }
+
+    @Test
+    void refusesToAddAMissingMeasureToAnUnknownFood() {
+        List<HouseholdMeasure> ofAnUnknownFood = List.of(HouseholdMeasure.create(UUID.randomUUID(), SLICE));
+
+        assertThatThrownBy(() -> service.addMissing(USER, ofAnUnknownFood)).isInstanceOf(FoodNotFoundException.class);
     }
 
     @Test

@@ -1,6 +1,7 @@
 package app.lyra.plan.domain;
 
 import app.lyra.food.domain.MeasurementUnit;
+import app.lyra.food.domain.Nutrients;
 import app.lyra.food.domain.Quantity;
 import app.lyra.shared.domain.InvalidInputException;
 import org.junit.jupiter.api.Test;
@@ -31,6 +32,16 @@ class PlanFileTest {
 
         assertThat(file.foods()).containsExactly(RICE, POTATO, BEANS);
         assertThat(beans.alternatives()).isEmpty();
+    }
+
+    @Test
+    void listsItsCustomFoodsOnce() {
+        PlanFileFood whey = new PlanFileFood.Custom("Whey", GRAMS, new Nutrients(BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, null, null));
+        PlanFile file = new PlanFile("Cutting", TARGETS, List.of(
+                new PlanFileMeal("Almoço", null, List.of(new PlanFileItem(RICE, GRAMS, null), new PlanFileItem(whey, GRAMS, null)), null),
+                new PlanFileMeal("Jantar", null, List.of(new PlanFileItem(whey, GRAMS, null)), null)));
+
+        assertThat(file.customFoods()).hasSize(1).first().isEqualTo(whey);
     }
 
     @Test

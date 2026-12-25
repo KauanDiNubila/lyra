@@ -1,7 +1,7 @@
 package app.lyra.food.application.service;
 
 import app.lyra.food.application.port.in.CreateCustomFoodUseCase;
-import app.lyra.food.application.port.in.FindOrCreateCustomFoodUseCase;
+import app.lyra.food.application.port.in.FindOrCreateCustomFoodsUseCase;
 import app.lyra.food.application.port.out.FoodRepository;
 import app.lyra.food.domain.Food;
 import app.lyra.food.domain.Nutrients;
@@ -9,10 +9,18 @@ import app.lyra.food.domain.Quantity;
 import app.lyra.shared.domain.UserId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-class CustomFoodService implements CreateCustomFoodUseCase, FindOrCreateCustomFoodUseCase {
+class CustomFoodService implements CreateCustomFoodUseCase, FindOrCreateCustomFoodsUseCase {
 
     private final FoodRepository foodRepository;
 
@@ -24,14 +32,18 @@ class CustomFoodService implements CreateCustomFoodUseCase, FindOrCreateCustomFo
     }
 
     @Override
-    public Food findOrCreate(UserId userId, String name, Quantity referenceAmount, Nutrients nutrients) {
-        Food candidate = Food.custom(name, referenceAmount, nutrients);
-        return foodRepository.findCustom(userId).stream()
-                .filter(candidate::hasSameDataAs)
-                .findFirst()
-                .orElseGet(() -> {
-                    foodRepository.save(userId, candidate);
-                    return candidate;
-                });
+    @Transactional
+    public Map<Food, Food> findOrCreate(UserId userId, Collection<Food> candidates) {
+        List<Food> known = new ArrayList<>(foodRepository.findCustom(userId));
+        Map<Food, Food> storedByCandidate = new HashMap<>();
+        for (Food candidate : candidates) {
+            Optional<Food> stored = known.stream().filter(candidate::hasSameDataAs).findFirst();
+            if (stored.isEmpty()) {
+                foodRepository.save(userId, candidate);
+                known.add(candidate);
+            }
+            storedByCandidate.put(candidate, stored.orElse(candidate));
+        }
+        return storedByCandidate;
     }
 }

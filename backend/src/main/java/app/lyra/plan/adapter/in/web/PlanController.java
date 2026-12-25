@@ -8,10 +8,13 @@ import app.lyra.plan.application.port.in.GetPlanUseCase;
 import app.lyra.plan.application.port.in.ImportPlanUseCase;
 import app.lyra.plan.application.port.in.ListPlansUseCase;
 import app.lyra.plan.application.port.in.ReplacePlanUseCase;
+import app.lyra.plan.domain.ImportAlreadyRunningException;
 import app.lyra.shared.domain.UserId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -77,6 +80,14 @@ class PlanController {
     @ResponseStatus(HttpStatus.CREATED)
     PlanResponse importPlan(UserId userId, @RequestBody PlanFileJson file) {
         return responses.of(userId, importPlanUseCase.importPlan(userId, file.toDomain()));
+    }
+
+    @ExceptionHandler(ImportAlreadyRunningException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    ProblemDetail importAlreadyRunning(ImportAlreadyRunningException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+        problem.setTitle("Conflict");
+        return problem;
     }
 
     @PostMapping("/{id}/activation")
