@@ -1,5 +1,6 @@
 package app.lyra.plan.domain;
 
+import app.lyra.food.domain.DecimalLimit;
 import app.lyra.shared.domain.InvalidInputException;
 
 import java.math.BigDecimal;
@@ -17,5 +18,6 @@ public record DailyTargets(BigDecimal kcal, BigDecimal protein, BigDecimal carbo
         if (value == null || value.signum() < 0) {
             throw new InvalidInputException("The " + name + " target must be zero or positive");
         }
+        DecimalLimit.check(value, "The " + name + " target");
     }
 }

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -83,6 +84,31 @@ public interface DiaryEntryRepositoryContract {
         repository().save(owner(), third);
 
         assertThat(repository().findByDate(owner(), DATE)).containsExactly(first, second, third);
+    }
+
+    @Test
+    default void addsSeveralEntriesKeepingTheirOrder() {
+        List<DiaryEntry> entries = List.of(
+                entry(DATE, "Café", "10", nutrients(null, null)),
+                entry(DATE, "Almoço", "20", nutrients(null, null)),
+                entry(DATE, "Jantar", "30", nutrients(null, null)));
+
+        repository().addAll(owner(), entries);
+
+        assertThat(repository().findByDate(owner(), DATE)).extracting(DiaryEntry::getMealName)
+                .containsExactly("Café", "Almoço", "Jantar");
+        assertThat(repository().findByDate(otherOwner(), DATE)).isEmpty();
+    }
+
+    @Test
+    default void addsNothingWhenOneOfTheEntriesAlreadyExists() {
+        DiaryEntry saved = entry(DATE, "Almoço", "100", nutrients(null, null));
+        DiaryEntry added = entry(DATE, "Jantar", "100", nutrients(null, null));
+        repository().save(owner(), saved);
+
+        assertThatThrownBy(() -> repository().addAll(owner(), List.of(added, saved))).isInstanceOf(RuntimeException.class);
+
+        assertThat(repository().findByDate(owner(), DATE)).containsExactly(saved);
     }
 
     @Test

@@ -46,7 +46,9 @@ public class R__Sync_household_measures extends BaseJavaMigration {
                 checked_on = excluded.checked_on
             """;
     private static final String DELETE_MISSING = """
-            delete from household_measure where user_id is null and not (id = any (?))
+            delete from household_measure
+            where user_id is null and not (id = any (?))
+                and food_id in (select id from food where source in ('TACO', 'CATALOG'))
             """;
 
     @Override

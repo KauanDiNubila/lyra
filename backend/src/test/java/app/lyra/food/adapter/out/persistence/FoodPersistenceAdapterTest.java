@@ -1,5 +1,6 @@
 package app.lyra.food.adapter.out.persistence;
 
+import app.lyra.TestMigrations;
 import app.lyra.TestcontainersConfiguration;
 import app.lyra.TestUsers;
 import app.lyra.food.application.port.out.FoodRepository;
@@ -17,8 +18,7 @@ import app.lyra.food.domain.Quantity;
 import app.lyra.food.domain.SearchText;
 import app.lyra.shared.domain.UserId;
 import db.migration.R__Sync_catalog_foods;
-import org.flywaydb.core.api.configuration.Configuration;
-import org.flywaydb.core.api.migration.Context;
+import db.migration.R__Sync_household_measures;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,14 +27,12 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.jdbc.datasource.DataSourceUtils;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.sql.DataSource;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
-import java.sql.Connection;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -100,6 +98,25 @@ class FoodPersistenceAdapterTest implements FoodRepositoryContract {
                 .param("pluralName", measure.measure().pluralName())
                 .param("amount", measure.measure().amount())
                 .update();
+    }
+
+    @Test
+    void theMeasuresSyncRemovesOldSeededMeasuresAndKeepsTheOnesOfOpenFoodFacts() throws Exception {
+        UUID silverBanana = UUID.nameUUIDFromBytes("taco:182".getBytes(StandardCharsets.UTF_8));
+        Measure slice = new Measure("fatia", "fatias", new BigDecimal("15"));
+        Food ham = adapter.saveProduct(new Barcode("7891000100103"), new Product(
+                new Food(UUID.randomUUID(), "Presunto", FoodSource.OPEN_FOOD_FACTS, new Quantity(new BigDecimal("100"), MeasurementUnit.GRAM),
+                        new Nutrients(BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, null, null), "7891000100103"),
+                List.of(slice), "https://example.com"));
+        seedMeasure(new HouseholdMeasure(UUID.randomUUID(), silverBanana, new Measure("cacho", "cachos", new BigDecimal("900")), false));
+        assertThat(adapter.findMeasures(owner, List.of(ham.getId(), silverBanana))).hasSize(3);
+
+        TestMigrations.run(new R__Sync_household_measures(), dataSource);
+
+        assertThat(adapter.findMeasures(owner, List.of(ham.getId()))).extracting(found -> found.measure().name())
+                .containsExactly("fatia");
+        assertThat(adapter.findMeasures(owner, List.of(silverBanana))).extracting(found -> found.measure().name())
+                .containsExactly("unidade");
     }
 
     @Test
@@ -205,19 +222,8 @@ class FoodPersistenceAdapterTest implements FoodRepositoryContract {
                 new Quantity(BigDecimal.ONE, MeasurementUnit.PORTION),
                 new Nutrients(BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, null, null), "test-removida");
         insertCatalog(removed, false);
-        Connection connection = DataSourceUtils.getConnection(dataSource);
 
-        new R__Sync_catalog_foods().migrate(new Context() {
-            @Override
-            public Configuration getConfiguration() {
-                return null;
-            }
-
-            @Override
-            public Connection getConnection() {
-                return connection;
-            }
-        });
+        TestMigrations.run(new R__Sync_catalog_foods(), dataSource);
 
         assertThat(adapter.search(owner, FoodSearchQuery.of("quimera removida do arquivo"), 20)).isEmpty();
         assertThat(adapter.findCatalog("test-removida")).contains(removed);

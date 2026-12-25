@@ -11,6 +11,7 @@ class NutrientsTest {
 
     private static final BigDecimal ONE = BigDecimal.ONE;
     private static final BigDecimal NEGATIVE = new BigDecimal("-0.1");
+    private static final BigDecimal HUGE = new BigDecimal("1E131000");
 
     @Test
     void fiberAndSodiumMayBeUnknown() {
@@ -43,6 +44,18 @@ class NutrientsTest {
         assertThatThrownBy(() -> new Nutrients(ONE, ONE, ONE, NEGATIVE, null, null)).hasMessage("fat must not be negative");
         assertThatThrownBy(() -> new Nutrients(ONE, ONE, ONE, ONE, NEGATIVE, null)).hasMessage("fiber must not be negative");
         assertThatThrownBy(() -> new Nutrients(ONE, ONE, ONE, ONE, null, NEGATIVE)).hasMessage("sodium must not be negative");
+    }
+
+    @Test
+    void noValueMayHaveTooManyDigits() {
+        String limit = " must have at most 10 digits before the decimal point and 100 after it";
+
+        assertThatThrownBy(() -> new Nutrients(HUGE, ONE, ONE, ONE, null, null)).hasMessage("kcal" + limit);
+        assertThatThrownBy(() -> new Nutrients(ONE, HUGE, ONE, ONE, null, null)).hasMessage("protein" + limit);
+        assertThatThrownBy(() -> new Nutrients(ONE, ONE, HUGE, ONE, null, null)).hasMessage("carbohydrate" + limit);
+        assertThatThrownBy(() -> new Nutrients(ONE, ONE, ONE, HUGE, null, null)).hasMessage("fat" + limit);
+        assertThatThrownBy(() -> new Nutrients(ONE, ONE, ONE, ONE, HUGE, null)).hasMessage("fiber" + limit);
+        assertThatThrownBy(() -> new Nutrients(ONE, ONE, ONE, ONE, null, HUGE)).hasMessage("sodium" + limit);
     }
 
     @Test

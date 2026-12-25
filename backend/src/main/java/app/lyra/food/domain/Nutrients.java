@@ -42,8 +42,12 @@ public record Nutrients(
     }
 
     private static void requireNotNegative(BigDecimal value, String name) {
-        if (value != null && value.signum() < 0) {
+        if (value == null) {
+            return;
+        }
+        if (value.signum() < 0) {
             throw new InvalidInputException(name + " must not be negative");
         }
+        DecimalLimit.check(value, name);
     }
 }

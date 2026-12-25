@@ -57,6 +57,14 @@ class OpenFoodFactsProductMapperTest {
     private static final String ALL_MACROS = "\"energy-kcal_100g\": 100, \"proteins_100g\": 1, \"carbohydrates_100g\": 2, \"fat_100g\": 3";
 
     @Test
+    void ignoresAServingTextThatIsTooLong() {
+        String serving = "2 fatias (30 g) ";
+
+        assertThat(measuresOf(serving + "x".repeat(200 - serving.length()), "g")).hasSize(1);
+        assertThat(measuresOf(serving + "x".repeat(201 - serving.length()), "g")).isEmpty();
+    }
+
+    @Test
     void mapsACompleteProductToAFoodPerOneHundredGrams() {
         Food food = map(COMPLETE).orElseThrow();
 
