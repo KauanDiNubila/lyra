@@ -20,12 +20,13 @@ final class OpenFoodFactsServing {
             Pattern.CASE_INSENSITIVE);
     private static final Set<String> WEIGHT_WORDS = Set.of("g", "gm", "gr", "grs", "mg", "kg", "ml", "l");
     private static final BigDecimal HALF = new BigDecimal("0.5");
+    private static final int MAX_LENGTH = 200;
 
     private OpenFoodFactsServing() {
     }
 
     static Optional<Measure> toMeasure(String serving, MeasurementUnit unit) {
-        if (serving == null) {
+        if (serving == null || serving.length() > MAX_LENGTH) {
             return Optional.empty();
         }
         Matcher weight = WEIGHT.matcher(serving);

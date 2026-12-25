@@ -1,11 +1,15 @@
 package app.lyra.diary.adapter.out.persistence;
 
+import app.lyra.TestMigrations;
 import app.lyra.TestcontainersConfiguration;
 import app.lyra.TestUsers;
 import app.lyra.diary.application.port.out.DiaryEntryRepository;
 import app.lyra.diary.application.port.out.DiaryEntryRepositoryContract;
 import app.lyra.diary.domain.DiaryEntry;
 import app.lyra.shared.domain.UserId;
+import jakarta.persistence.EntityManagerFactory;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,12 +22,10 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
-import java.sql.Connection;
+import java.util.stream.IntStream;
 import javax.sql.DataSource;
-import org.springframework.jdbc.datasource.DataSourceUtils;
-import org.flywaydb.core.api.migration.Context;
-import org.flywaydb.core.api.configuration.Configuration;
 import db.migration.R__Sync_taco_names;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,6 +45,9 @@ class DiaryEntryPersistenceAdapterTest implements DiaryEntryRepositoryContract {
 
     @Autowired
     private DataSource dataSource;
+
+    @Autowired
+    private EntityManagerFactory entityManagerFactory;
 
     private UserId owner;
     private UserId otherOwner;
@@ -87,23 +92,29 @@ class DiaryEntryPersistenceAdapterTest implements DiaryEntryRepositoryContract {
     }
 
     @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void addsALargeDayWithFewRoundTripsToTheDatabase() {
+        UUID foodId = savedFoodId();
+        List<DiaryEntry> day = IntStream.range(0, 300)
+                .mapToObj(slot -> planEntry(DATE, "Almoço", foodId, foodId, slot, "100"))
+                .toList();
+        Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        statistics.setStatisticsEnabled(true);
+        statistics.clear();
+
+        adapter.addAll(owner, day);
+
+        assertThat(statistics.getPrepareStatementCount()).isLessThanOrEqualTo(10);
+        assertThat(adapter.findByDate(owner, DATE)).hasSize(300);
+    }
+
+    @Test
     void theTacoNamesSyncRenamesTheCopiesOfTacoFoodsAndLeavesTheOthers() throws Exception {
         String old = "Nome antigo";
         insertEntryNamed(old, "select id from food where source_reference = 'taco:52'", "Almoço");
         insertEntryNamed(old, "select id from food where id = '" + savedFoodId() + "'", "Ceia");
-        Connection connection = DataSourceUtils.getConnection(dataSource);
 
-        new R__Sync_taco_names().migrate(new Context() {
-            @Override
-            public Configuration getConfiguration() {
-                return null;
-            }
-
-            @Override
-            public Connection getConnection() {
-                return connection;
-            }
-        });
+        TestMigrations.run(new R__Sync_taco_names(), dataSource);
 
         assertThat(namesKeptBy("Almoço")).isEqualTo("Pão de forma integral|Pão de forma integral");
         assertThat(namesKeptBy("Ceia")).isEqualTo(old + "|" + old);

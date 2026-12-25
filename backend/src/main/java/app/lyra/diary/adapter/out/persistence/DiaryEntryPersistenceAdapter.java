@@ -48,6 +48,12 @@ class DiaryEntryPersistenceAdapter implements DiaryEntryRepository {
     }
 
     @Override
+    @Transactional
+    public void addAll(UserId owner, List<DiaryEntry> entries) {
+        entries.forEach(entry -> entityManager.persist(toEntity(owner, entry)));
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public Optional<DiaryEntry> findById(UserId user, UUID id) {
         return entityManager
